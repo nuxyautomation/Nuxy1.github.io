@@ -1,0 +1,197 @@
+---
+// The flagship's signature centerpiece (2026-12): a living field of particles that rebuilds itself between three
+// GetLayers Particle Forms archetypes, each a stage of what Nuxy does for a business. Engine: src/lib/getlayers/
+// particle-forms (ported verbatim from the workbench looks "nebula", "synapse" and "ribbon"; only the host is ours).
+// Without WebGL, or before the script runs, the Studio still of the brushed-platinum band stands in (labelled as
+// generated in docs; never presented as client work). The canvas is decoration: aria-hidden, no tab stop. The
+// state buttons and the pause button are real controls (each 44px tall). Screen readers hear a stage's line only
+// when the visitor picks it (the 8 s auto-cycle is not announced). Under reduced motion the field holds still: each
+// stage lands in one frame and nothing drifts (the look itself only slows to 0.12; on this site decoration stops).
+const states = [
+  { kind: "nebula", n: "01", name: "Scattered", line: "Calls, forms and messages arrive from everywhere." },
+  { kind: "synapse", n: "02", name: "Connected", line: "Each one is linked into one system you own." },
+  { kind: "ribbon", n: "03", name: "In motion", line: "Replies, follow-ups and bookings run on their own." },
+];
+---
+<div class="core" data-icore>
+  <img class="core-still" src="/media/flagship/mobius-still.webp" alt="" width="1280" height="720" decoding="async" />
+  <canvas class="core-canvas" aria-hidden="true" tabindex="-1"></canvas>
+  <div class="core-ui" data-core-ui hidden>
+    <p class="core-line mono" data-core-line>{states[0].line}</p>
+    <p class="sr-only" aria-live="polite" data-core-said></p>
+    <div class="core-controls">
+      <div class="core-states" role="group" aria-label="Show a stage">
+        {states.map((s, i) => (
+          <button type="button" class="core-state" data-kind={s.kind} data-name={s.name} data-line={s.line} aria-pressed={i === 0 ? "true" : "false"}>
+            <span class="core-n" aria-hidden="true">{s.n}</span>{s.name}
+          </button>
+        ))}
+      </div>
+      <button type="button" class="core-pause" data-core-pause data-paused="false">
+        <span class="core-pause-icon" aria-hidden="true"></span><span data-core-pause-label>Pause motion</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+  import { whenNear, loop, hasWebGL, settled } from "../../scripts/flagship/stage";
+
+  // The core starts once the first screen is on the glass (stage.ts settled(): on a phone the largest paint is this
+  // still), so the 160 KB of three.js and the GPU work never compete with it; each heavy step then runs as its own task.
+  const host = document.querySelector<HTMLElement>("[data-icore]");
+  const nextTask = () => new Promise<void>((r) => setTimeout(r, 0));
+  if (host) settled().then(() => { if (hasWebGL()) start(host); });
+  function start(host: HTMLElement) {
+    const canvas = host.querySelector<HTMLCanvasElement>(".core-canvas")!;
+    const ui = host.querySelector<HTMLElement>("[data-core-ui]")!;
+    const line = host.querySelector<HTMLElement>("[data-core-line]")!;
+    const said = host.querySelector<HTMLElement>("[data-core-said]")!;
+    const stateButtons = [...host.querySelectorAll<HTMLButtonElement>(".core-state")];
+    const pauseButton = host.querySelector<HTMLButtonElement>("[data-core-pause]")!;
+    const pauseLabel = host.querySelector<HTMLElement>("[data-core-pause-label]")!;
+    const order = stateButtons.map((b) => b.dataset.kind!);
+    const COUNT = { high: 160_000, mid: 70_000, low: 22_000 } as const;
+    const DPR = { high: 1.75, mid: 1.5, low: 1 } as const;
+    const HOLD = 8000; // ms on each stage before it rebuilds into the next
+    let paused = false;
+
+    whenNear(host, async ({ still, tier }) => {
+      const { ParticleStudio } = await import("../../lib/getlayers/particle-forms/engine");
+      const settings = {
+        count: COUNT[tier], size: tier === "low" ? 2.4 : 1.95, speed: 0.45, opacity: 0.7,
+        bloomStrength: 0.75, bloomRadius: 0.08, bloomThreshold: 0.21,
+        // re-tinted through the look's own two colour keys: ice/electric blue and platinum (no violet)
+        colorA: "#3d8bff", colorB: "#dfe8f5", autorotate: false,
+      };
+      await nextTask();
+      const studio = new ParticleStudio(canvas, settings);
+      await nextTask();
+      await studio.warm().catch(() => {}); // (a failed parallel compile only means the first frame compiles)
+      if (still) studio.setSpeed(0); // reduced motion: no drift, no spin (see the header)
+      let ready = false;
+      const size = () => {
+        const r = canvas.getBoundingClientRect(); // (its own box: on a phone it stops above the controls)
+        if (r.width && r.height) studio.resize(r.width, r.height, Math.min(devicePixelRatio || 1, DPR[tier]));
+        if (still && ready) studio.renderFrame(0); // resizing clears the canvas: draw the held frame again
+      };
+      size();
+      const ro = new ResizeObserver(size);
+      ro.observe(canvas);
+
+      // the cursor tilts the whole field a little (the engine's tilt group; its drag-to-orbit is kept)
+      const tilt = (studio as unknown as { tiltGroup: { rotation: { x: number; y: number } } }).tiltGroup;
+      let tx = 0, ty = 0;
+      const fine = matchMedia("(hover: hover) and (pointer: fine)").matches && !still;
+      const onMove = (e: PointerEvent) => {
+        tx = (e.clientX / innerWidth - 0.5) * 0.5;
+        ty = (e.clientY / innerHeight - 0.5) * 0.3;
+      };
+      if (fine) addEventListener("pointermove", onMove, { passive: true });
+
+      let index = 0;
+      let since = performance.now();
+      const show = async (i: number, mode: "gather" | "morph") => {
+        index = (i + order.length) % order.length;
+        since = performance.now();
+        stateButtons.forEach((b, j) => b.setAttribute("aria-pressed", String(j === index)));
+        line.textContent = stateButtons[index].dataset.line ?? "";
+        await studio.showForm(order[index], 7 + index * 13, mode);
+        if (still) studio.renderFrame(10); // one long step lands the whole rebuild at once (speed 0: nothing else moves)
+      };
+      await show(0, "gather");
+      ready = true;
+      host.classList.add("is-drawn");
+      ui.hidden = false;
+
+      const onPick = (e: Event) => {
+        const b = (e.currentTarget as HTMLButtonElement);
+        const i = stateButtons.indexOf(b);
+        if (i === index) return;
+        said.textContent = `${b.dataset.name}: ${b.dataset.line ?? ""}`;
+        show(i, "morph");
+      };
+      stateButtons.forEach((b) => b.addEventListener("click", onPick));
+      const onPause = () => {
+        paused = !paused;
+        pauseButton.dataset.paused = String(paused);
+        pauseLabel.textContent = paused ? "Play motion" : "Pause motion";
+        since = performance.now();
+      };
+      pauseButton.addEventListener("click", onPause);
+
+      if (still) pauseButton.hidden = true; // nothing moves, so there is nothing to pause
+      const stop = still ? () => {} : loop(host, (dt, now) => {
+        if (paused) return;
+        if (now - since > HOLD) show(index + 1, "morph");
+        if (fine) {
+          tilt.rotation.y += (tx - tilt.rotation.y) * 0.04;
+          tilt.rotation.x += (ty - tilt.rotation.x) * 0.04;
+        }
+        studio.renderFrame(dt);
+      });
+
+      return () => {
+        stop();
+        ro.disconnect();
+        removeEventListener("pointermove", onMove);
+        stateButtons.forEach((b) => b.removeEventListener("click", onPick));
+        pauseButton.removeEventListener("click", onPause);
+        ui.hidden = true;
+        pauseButton.hidden = false;
+        host.classList.remove("is-drawn");
+        studio.dispose();
+      };
+    }, "20% 0px");
+  }
+</script>
+
+<style>
+  .core { position: relative; overflow: hidden; background: #000; isolation: isolate; container: icore / inline-size; }
+  .core-still, .core-canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .core-still { object-fit: cover; object-position: 60% 50%; opacity: 0.85; transition: opacity 900ms var(--ease); }
+  .core-canvas { display: block; opacity: 0; transition: opacity 900ms var(--ease); cursor: grab; }
+  .core-canvas:active { cursor: grabbing; }
+  .core.is-drawn .core-canvas { opacity: 1; }
+  .core.is-drawn .core-still { opacity: 0; }
+  .core-ui { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; display: grid; gap: 12px; padding: 16px clamp(16px, 3vw, 28px) clamp(16px, 2.5vw, 24px); background: linear-gradient(to top, rgb(0 0 0 / 0.86), rgb(0 0 0 / 0)); }
+  .core-ui[hidden] { display: none; }
+  .core-line { min-height: 1.4em; color: var(--muted); font-size: 0.8125rem; }
+  .core-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .core-states { display: flex; flex-wrap: wrap; gap: 6px; }
+  .core-state, .core-pause {
+    display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px; border: 1px solid var(--hairline-strong);
+    border-radius: var(--r-full); background: var(--frost-2); backdrop-filter: blur(12px); color: var(--body); font: inherit; font-size: 0.8125rem; cursor: pointer;
+    transition: border-color 160ms ease, color 160ms ease, background-color 160ms ease;
+  }
+  .core-state:hover, .core-pause:hover { border-color: rgb(255 255 255 / 0.45); color: var(--ink); }
+  /* (owner 2026-12-01: the stage buttons stay, as one control) the three stages sit in one track with the shown one
+     lit, so they read as a switch for the picture above them rather than as links to three pages */
+  .core-states { gap: 2px; padding: 3px; border: 1px solid var(--hairline-strong); border-radius: var(--r-full); background: var(--frost-2); backdrop-filter: blur(12px); }
+  .core-state { border-color: transparent; background: transparent; backdrop-filter: none; }
+  .core-state[aria-pressed="true"] { border-color: rgb(var(--cyan-rgb) / 0.6); color: var(--ink); background: rgb(var(--blue-rgb) / 0.14); }
+  .core-n { font-family: var(--mono); font-size: 0.6875rem; color: var(--cyan); }
+  .core-pause { margin-left: auto; }
+  .core-pause-icon { width: 10px; height: 10px; border-inline: 3px solid currentColor; box-sizing: border-box; }
+  .core-pause[hidden] { display: none; }
+  .core-pause[data-paused="true"] .core-pause-icon { border: 0; border-left: 10px solid currentColor; border-block: 5px solid transparent; width: 0; height: 0; }
+  @media (max-width: 479px) { .core-pause { margin-left: 0; } }
+  /* A narrow core (a phone, or the side column on a landscape tablet; measured on the core itself, not the window):
+     the stage line and the pause button share the first row (the pause shows its icon; its words stay for screen
+     readers), the track fills the second, its three stages equal. On a phone that band is 132px (index.astro). */
+  @container icore (max-width: 600px) {
+    /* the two rows are 132px: the picture stops above them, so its fade ends on black and no word sits on a particle
+       (critique item 32) in the side column too (on a phone index.astro sets the same band) */
+    .core-canvas { height: calc(100% - 132px); } /* the still keeps the full height until the controls cover it */
+    .core-ui { grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 10px 12px; padding: 12px 16px 14px; background: #000; }
+    .core-controls { display: contents; }
+    .core-line { grid-column: 1; grid-row: 1; }
+    .core-ui:has(.core-pause[hidden]) .core-line { grid-column: 1 / -1; }
+    .core-pause { grid-column: 2; grid-row: 1; width: 44px; padding: 0; justify-content: center; }
+    .core-pause [data-core-pause-label] { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    .core-states { grid-column: 1 / -1; grid-row: 2; flex-wrap: nowrap; }
+    .core-state { flex: 1 1 0; justify-content: center; gap: 6px; padding: 0 6px; }
+  }
+  @container icore (max-width: 340px) { .core-n { display: none; } }
+  @media (prefers-reduced-motion: reduce) { .core-still, .core-canvas { transition: none; } }
+</style>

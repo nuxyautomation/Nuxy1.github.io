@@ -1,5 +1,6 @@
 ---
 import { titleCase } from "../lib/title-case";
+import Ser from "./Ser.astro";
 // The optional video add-on shown on the website and automation pages (Creative Studio brief, Phase 9). One short
 // block that links to /creative-studio/. It prints no price: creative prices are shown on that page only, so a
 // price is published in exactly one place. It says the videos are made with AI tools and promises no result.
@@ -15,7 +16,7 @@ const gallery = demosReady(demos.map((d) => d.id));
     <div class="panel vu reveal">
       <span class="vu-icon"><Icon name="filmSlate" /></span>
       <div class="vu-text">
-        <h2 id="video-upsell-h">{titleCase(upsell.title)}</h2>
+        <h2 id="video-upsell-h"><Ser text={titleCase(upsell.title)} word="Video" /></h2>
         <p>{upsell.text}</p>
       </div>
       <a class="button secondary" href={gallery ? `${upsell.href}#portfolio` : upsell.href} data-track="cta_video_upsell">{gallery ? upsell.ctaWithDemos : upsell.cta}<Icon name="arrowRight" /></a>

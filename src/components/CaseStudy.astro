@@ -45,8 +45,8 @@ const points = c?.card?.highlights ?? c?.built ?? [];
 <style>
   .cs {
     position: relative; display: grid; gap: clamp(24px, 4vw, 48px); align-items: center; scroll-margin-top: 16px;
-    padding: clamp(20px, 4vw, 40px); border: 1px solid rgb(var(--blue-rgb) / 0.4); border-radius: var(--r-lg);
-    background: linear-gradient(160deg, var(--accent-soft), transparent 55%), var(--panel);
+    padding: clamp(20px, 4vw, 40px); border: 1px solid var(--hairline-strong); border-radius: var(--r-lg);
+    background: radial-gradient(80% 60% at 0% 0%, rgb(var(--blue-rgb) / 0.08), transparent 60%), var(--panel);
     transition: border-color var(--dur-1) ease;
   }
   /* no shadow, glow or lift (DESIGN.md keeps the glow for a hovered filled button, and only the cover and the button

@@ -239,8 +239,8 @@ const plus = (n: number, each = true) => (n ? `+${usd(n)}${each ? " per video" :
   .ce-mark :global(.icon) { width: 15px; height: 15px; }
   .ce-option:hover { border-color: var(--hairline-strong); }
   .ce-option:has(input:checked) { border-color: var(--button); background: rgb(var(--blue-rgb) / 0.08); }
-  .ce-option input:checked + .ce-mark { border-color: var(--button); background: var(--button); color: #fff; }
-  .ce-option input[type="radio"]:checked + .ce-mark { background: radial-gradient(circle, #fff 0 32%, var(--button) 36%); }
+  .ce-option input:checked + .ce-mark { border-color: var(--button); background: var(--button); color: var(--button-ink); }
+  .ce-option input[type="radio"]:checked + .ce-mark { background: radial-gradient(circle, #000 0 32%, var(--button) 36%); }
   .ce-option input:focus-visible + .ce-mark { outline: 2px solid var(--focus); outline-offset: 3px; }
   .ce-name { color: var(--ink); font-weight: 600; line-height: 1.35; }
   .ce-sub { display: block; margin-top: 2px; color: var(--muted); font-size: 0.875rem; font-weight: 400; line-height: 1.45; }

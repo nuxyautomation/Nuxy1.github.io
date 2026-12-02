@@ -1,34 +1,41 @@
 ---
 name: Nuxy Automation
-description: Obsidian and navy layers, platinum text, one electric-blue accent with a little ice cyan, Inter, and the metallic NUXY logo. Calm and plain-spoken, built for owners of small service businesses reading on a phone between jobs.
+description: "Black, platinum and ice light (the GetLayers relay style re-themed for NUXY, 2026-12): pure black layers, white-to-silver display ink, platinum pill buttons with black ink, Inter for the voice, Fragment Mono for readouts, one Instrument Serif italic word per title, electric blue and ice cyan used as light, and the metallic NUXY logo. Calm and plain-spoken, built for owners of small service businesses."
 colors:
-  bg: "#080d17"
-  bg-2: "#101b2d"
-  panel: "#19273c"
-  surface-strong: "#213149"
-  bg-deep: "#060a12"
-  field: "#0c1523"
-  ink: "#e8eef6"
-  body: "#c7d2e1"
-  muted: "#a5b4c8"
-  placeholder: "#8696ad"
-  hairline: "#263a54"
-  hairline-soft: "#1c2b41"
-  hairline-strong: "#375070"
-  field-line: "#5f7697"
-  field-line-hover: "#829abb"
-  blue: "#2563eb"
-  blue-line: "#4f8af5"
-  cyan: "#43c7fa"
-  accent-soft: "rgba(37,99,235,0.16)"
-  button: "#2563eb"
-  button-hover: "#1d4ed8"
-  on-accent: "#ffffff"
-  link: "#7cb3ff"
-  focus: "#93c5fd"
-  ok: "#34d399"
+  bg: "#000000"
+  bg-2: "#050607"
+  panel: "#0b0c0e"
+  surface-strong: "#15171a"
+  bg-deep: "#000000"
+  field: "#08090a"
+  ink: "#ffffff"
+  body: "#c9cdd2"
+  muted: "#9ba0a6"
+  dim: "#80858c"
+  placeholder: "#8a8f96"
+  hairline: "rgba(255,255,255,0.12)"
+  hairline-soft: "rgba(255,255,255,0.08)"
+  hairline-strong: "rgba(255,255,255,0.22)"
+  field-line: "#6b7078"
+  field-line-hover: "#9ba0a6"
+  blue: "#3d7dff"
+  blue-line: "#6a9bff"
+  cyan: "#8fd8ff"
+  accent-soft: "rgba(61,125,255,0.14)"
+  button: "#e9ecef"
+  button-hover: "#ffffff"
+  on-accent: "#000000"
+  button-ink: "#000000"
+  platinum: "linear-gradient(180deg, #ffffff 0%, #e4e7ea 55%, #c9ced4 100%)"
+  frost-1: "rgba(8,9,10,0.22) with a 12px backdrop blur"
+  frost-2: "rgba(14,15,17,0.42) with a 16px backdrop blur"
+  display-ink: "linear-gradient(180deg, #ffffff 30%, #bababa)"
+  serif-word: "#d6dadd"
+  link: "#cfe6ff"
+  focus: "#8fd8ff"
+  ok: "#5ee0a8"
   warn: "#fbbf24"
-  bad: "#f87171"
+  bad: "#ff8a8a"
 typography:
   hero:
     fontFamily: "Inter, ui-sans-serif, system-ui, sans-serif"
@@ -95,11 +102,20 @@ typography:
     fontWeight: 600
     letterSpacing: "0.06em"
   eyebrow:
-    fontFamily: "Inter, ui-sans-serif, system-ui, sans-serif"
+    fontFamily: "Fragment Mono, ui-monospace, Cascadia Code, SF Mono, Menlo, Consolas, monospace"
     fontSize: "0.8125rem"
-    fontWeight: 600
+    fontWeight: 400
     letterSpacing: "0.08em"
     textTransform: "uppercase"
+  mono:
+    fontFamily: "Fragment Mono, ui-monospace, Cascadia Code, SF Mono, Menlo, Consolas, monospace"
+    fontSize: "0.75rem"
+    fontWeight: 400
+    letterSpacing: "0.02em"
+  serif-word:
+    fontFamily: "Instrument Serif, ui-serif, Georgia, Times New Roman, serif"
+    fontStyle: "italic"
+    fontWeight: 400
   button:
     fontFamily: "Inter, ui-sans-serif, system-ui, sans-serif"
     fontSize: "1rem"
@@ -120,10 +136,10 @@ spacing:
   tap-target: "44px for buttons, toggles, menu links and form fields (main buttons 48px); 24px with spacing for text links"
 components:
   button-primary:
-    backgroundColor: "{colors.button}"
-    textColor: "{colors.on-accent}"
+    backgroundColor: "{colors.platinum}"
+    textColor: "{colors.button-ink}"
     typography: "{typography.button}"
-    rounded: "{rounded.button}"
+    rounded: "{rounded.full}"
     minHeight: "48px"
   button-secondary:
     backgroundColor: "transparent"
@@ -173,9 +189,29 @@ level's example. Nuxy's own pages stay flat: the level pages, `/web-design/` and
 below, and the only "deeper" motion on them is the CSS-only three-levels café (ThreeLevels). The 3D is held to the
 rules under "Halvane 3D" in Motion. "Make everything 3D" stays a don't.
 
+A third exception, and the current one, from the owner's flagship brief (2026-12-01, "NUXY AUTOMATION — DEFINITIVE
+FLAGSHIP WEBSITE REDESIGN"): the site's own pages are rebuilt as "living computational intelligence" with GetLayers.
+The palette moves from navy to pure black (the GetLayers relay style, re-themed by its own rule so the action colour
+is platinum, the logo's chrome, and the signal light is NUXY electric blue and ice); the home hero's centerpiece is a
+live particle field (GetLayers Particle Forms); and each of the other eleven GetLayers workbenches appears once, as a
+captioned piece of decoration beside a section head (list and rules: `docs/flagship-redesign-2026-12.md`). Where
+the paragraphs above say "no glowing gradients", "no 3D" or "Nuxy's own pages stay flat", this brief overrides them
+for those placements only. What stays: plain words, real prices, no robots, no invented numbers, logos or reviews,
+real screenshots for real demos, and every effect is decoration that a visitor can pause, that holds still under
+reduced motion, and that never carries information the text does not.
+
 ## Colors
 
-- **The owner's palette (2026-11-13), by name:** Obsidian `bg` #080D17, Midnight Navy `bg-2` #101B2D, Titanium
+- **Since the flagship redesign (2026-12-01):** pure black layers (`bg` #000, `bg-2` #050607, `panel` #0B0C0E,
+  `surface-strong` #15171A), white alphas for edges, `ink` #FFF, `body` #C9CDD2, `muted` #9BA0A6, `dim` #80858C.
+  Text on the lightest layer (`surface-strong`): 17.96, 11.24, 6.82 and 4.83 to 1; on the page 21, 13.15, 7.97 and
+  5.65. `placeholder` 5.52 or better; `link` #CFE6FF 14.04 or better; `field-line` #6B7078 3.60 or better (1.4.11).
+  Buttons are platinum (`--platinum`, #FFF to #C9CED4) with black ink: 13.26:1 at the darkest point of the
+  gradient. h1 and h2 are painted with `display-ink` (white to #BABABA, 10.82:1 at its darkest on black) and
+  carry one word in `serif-word`. Electric blue #3D7DFF and ice #8FD8FF are light, not surfaces: dots, rings, live
+  readouts, the effects. The items below describe the earlier navy palette; their rules still apply where they do
+  not name a value (one accent, edges that carry meaning, focus, status).
+- **The owner's palette (2026-11-13), by name (before the flagship redesign):** Obsidian `bg` #080D17, Midnight Navy `bg-2` #101B2D, Titanium
   Slate `panel` #19273C, Electric Blue `blue` #2563EB, Ice Cyan `cyan` #43C7FA, Platinum White `ink` #E8EEF6, Muted
   Silver `muted` #A5B4C8, Subtle Borders `hairline` #263A54. The other tokens are steps derived from these.
 - **Dark layers:** `bg` for the page, `bg-2` for alternating sections, `panel` for cards, `surface-strong` for
@@ -204,6 +240,11 @@ rules under "Halvane 3D" in Motion. "Make everything 3D" stays a don't.
 
 ## Typography
 
+- **Since the flagship redesign (2026-12-01)** the relay style's type system: Inter stays the voice; **Fragment Mono**
+  (OFL, self-hosted `public/fonts/fragment-mono-latin.woff2`, preloaded) sets eyebrows, prices, captions and live
+  readouts; **Instrument Serif** italic (OFL, self-hosted `public/fonts/instrument-serif-italic-latin.woff2`,
+  preloaded on the home page, where it sits in the hero title) sets exactly one word of a page or section title
+  (`<span class="ser">`), never a whole line and never body text. No font is requested from another site.
 - **Inter** (variable, latin subset), self-hosted at `public/fonts/inter-var-latin.woff2` and preloaded, with a
   metric-matched "Inter Fallback" face so text doesn't jump when the font arrives. No font requests to other sites.
 - Headings 650-700 weight with slight negative tracking; `text-wrap: balance` on headings.
@@ -286,6 +327,8 @@ New text uses one of these steps; sizes outside them (a few 1.3125 and 1.625rem)
 
 ## Components
 
+- **Buttons (since 2026-12-01):** primary = a platinum pill with black ink (`--platinum`, `--button-ink`), secondary =
+  a frosted pill with a white hairline. The rest of this item still holds.
 - **Buttons:** primary (filled blue) for the one main action in a view; secondary (outlined) for the alternative.
   One primary per view where possible. `.small`, `.wide` and `.pill` are size and shape variants. A filled button
   takes `--glow` on hover; nothing else does, except the featured plan.

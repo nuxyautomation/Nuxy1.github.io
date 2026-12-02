@@ -10,6 +10,7 @@ import { titleCase } from "../../lib/title-case";
 // plan" steps of /websites/ that are themselves waiting for the owner's yes.
 import Base from "../../layouts/Base.astro";
 import Icon from "../../components/Icon.astro";
+import DitherPanel from "../../components/flagship/DitherPanel.astro";
 import { callbackForm, inbox } from "../../data/site";
 import { faqs, plans, serviceById } from "../../data/services";
 import { arrangements, arrangementsNote, delivery, dependsNote, leaving, nuxyHandles, youDo } from "../../data/handover";
@@ -59,7 +60,7 @@ const crumbs = {
     <div class="wrap hd-hero-grid">
       <div>
         <p class="eyebrow">Easy handover</p>
-        <h1>How Your Website Is Handed Over</h1>
+        <h1>How Your Website Is Handed <span class="ser">Over</span></h1>
         <p class="lead">What we do, what you do, who owns and pays for what, and how to change things or leave later. Written for someone who has never owned a website.</p>
         <div class="hd-actions">
           <a class="button" href="/contact/" data-track="cta_handover_quote">Get a Free Quote<Icon name="arrowRight" /></a>
@@ -86,10 +87,13 @@ const crumbs = {
 
   <section class="section band" id="delivery" aria-labelledby="delivery-h">
     <div class="wrap">
-      <div class="section-head">
-        <p class="eyebrow">How delivery works</p>
-        <h2 id="delivery-h">From Finished Website to Yours, in Six Steps</h2>
-        <p>The same order for every website. Your written plan says what is included at each step.</p>
+      <div class="fx-head">
+        <div class="section-head">
+          <p class="eyebrow">How delivery works</p>
+          <h2 id="delivery-h">From Finished Website to <span class="ser">Yours</span>, in Six Steps</h2>
+          <p>The same order for every website. Your written plan says what is included at each step.</p>
+        </div>
+        <DitherPanel caption="A grid that bends and holds its shape: the same plan, step by step, for every website." />
       </div>
       <ol class="hd-flow">
         {delivery.map((s, i) => (
@@ -106,7 +110,7 @@ const crumbs = {
     <div class="wrap">
       <div class="section-head">
         <p class="eyebrow">Who does what</p>
-        <h2 id="who-h">We Do the Technical Work. You Make the Decisions.</h2>
+        <h2 id="who-h">We Do the Technical Work. You Make the <span class="ser">Decisions.</span></h2>
       </div>
       <div class="grid-2 hd-two">
         <article class="panel hd-card">
@@ -126,7 +130,7 @@ const crumbs = {
     <div class="wrap">
       <div class="section-head">
         <p class="eyebrow">Account ownership</p>
-        <h2 id="own-h">Two Arrangements, Written Down Before You Start</h2>
+        <h2 id="own-h">Two Arrangements, <span class="ser">Written</span> Down Before You Start</h2>
         <p>Every website is delivered the first way. The second is an optional monthly plan on top of it.</p>
       </div>
       <div class="grid-2 hd-two">
@@ -148,7 +152,7 @@ const crumbs = {
     <div class="wrap hd-split">
       <div class="section-head">
         <p class="eyebrow">Other companies’ costs</p>
-        <h2 id="costs-h">What You Pay Others, Named Before You Pay Us</h2>
+        <h2 id="costs-h">What You Pay Others, <span class="ser">Named</span> Before You Pay Us</h2>
       </div>
       <div class="hd-prose">
         <p>{otherCosts}</p>
@@ -162,7 +166,7 @@ const crumbs = {
     <div class="wrap hd-split">
       <div class="section-head">
         <p class="eyebrow">Care after launch</p>
-        <h2 id="care-h">Optional, Month to Month</h2>
+        <h2 id="care-h"><span class="ser">Optional,</span> Month to Month</h2>
         <p>Every website includes the 30-day launch watch. After that you can look after it yourself, or have us keep watching it.</p>
       </div>
       <article class="panel hd-card">
@@ -181,7 +185,7 @@ const crumbs = {
     <div class="wrap">
       <div class="section-head">
         <p class="eyebrow">Asking for changes</p>
-        <h2 id="changes-h">Four Ways a Change Gets Made</h2>
+        <h2 id="changes-h">Four Ways a Change Gets <span class="ser">Made</span></h2>
         <p>Ask by email at <a href={`mailto:${inbox}`}>{inbox}</a>. You get the answer, and any price, in writing.</p>
       </div>
       <dl class="hd-changes">
@@ -195,7 +199,7 @@ const crumbs = {
       <div>
         <div class="section-head">
           <p class="eyebrow">Leaving or moving</p>
-          <h2 id="leave-h">You Can Leave Whenever You Like</h2>
+          <h2 id="leave-h">You Can Leave <span class="ser">Whenever</span> You Like</h2>
         </div>
         <div class="hd-prose">
           <p>Without a monthly plan there is nothing to cancel. Your website already runs in your own accounts, and you can remove our access at any time.</p>
@@ -215,7 +219,7 @@ const crumbs = {
   <section class="section" aria-labelledby="hd-cta-h">
     <div class="wrap">
       <div class="hd-cta">
-        <h2 id="hd-cta-h">Want to See What Yours Would Take?</h2>
+        <h2 id="hd-cta-h">Want to See What <span class="ser">Yours</span> Would Take?</h2>
         <p>Tell us about your business. You’ll get a written plan and a fixed price within one business day, with what you would need to set up named in it.</p>
         <div class="hd-actions center">
           <a class="button" href="/contact/" data-track="cta_handover_final">Get a Free Quote<Icon name="arrowRight" /></a>
@@ -290,4 +294,8 @@ const crumbs = {
 
   .hd-cta { max-width: 760px; margin-inline: auto; text-align: center; }
   .hd-cta p { margin: 14px auto 0; max-width: 60ch; color: var(--body); font-size: 1.0625rem; }
+  /* (flagship 2026-12) a section head beside its GetLayers visual */
+  .fx-head { display: grid; gap: 28px; margin-bottom: clamp(32px, 4vw, 48px); }
+  .fx-head .section-head { margin-bottom: 0; }
+  @media (min-width: 1024px) { .fx-head { grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr); align-items: center; gap: 56px; } }
 </style>

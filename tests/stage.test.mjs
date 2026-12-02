@@ -57,10 +57,12 @@ test("every client project has its project page with the seven sections, its car
       assert.match(own, new RegExp(`rel="canonical" href="https://nuxyautomation\\.com/portfolio/${c.slug}/"`), `${c.slug}: its canonical address`);
       assert.match(own, /application\/ld\+json[^>]*>[^<]*CreativeWork/, `${c.slug}: its structured data`);
     }
+    // headings by their words (a title carries one word in a serif span, DESIGN.md)
+    const titles = [...own.matchAll(/<h2[^>]*>([\s\S]*?)<\/h2>/g)].map((m) => m[1].replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim());
     for (const h of ["Project Overview", "The Challenge", "The Solution", "Features", "Design Showcase", "Technology", "Project Outcome"]) {
-      assert.match(own, new RegExp(`<h2[^>]*>${h}</h2>`), `${c.slug}: the "${h}" section`);
+      assert.ok(titles.includes(h), `${c.slug}: the "${h}" section`);
     }
-    assert.match(own, /Want a Website Built for Your Business\?/, `${c.slug}: the closing call to action`);
+    assert.ok(titles.includes("Want a Website Built for Your Business?"), `${c.slug}: the closing call to action`);
     assert.match(own, /From online booking to fully custom sites, we build each website around the way your business already works\./);
     if (c.lead) assert.ok(own.includes(`/contact/?want=new-website&amp;from=${c.lead.id}`), `${c.slug}: Get a Free Quote carries the lead source`);
     // one quote button at the top and one in the closing band, not a third in between

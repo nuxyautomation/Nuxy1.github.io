@@ -102,7 +102,7 @@ const compare: [string, string, string][] = [
   <section class="pr-hero">
     <div class="wrap">
       <p class="eyebrow">Pricing</p>
-      <h1>Clear Prices, Agreed Before You Pay</h1>
+      <h1>Clear Prices, Agreed <span class="ser">Before</span> You Pay</h1>
       <p class="lead">Every setup has a one-time price, written into your plan before any work starts. Monthly plans are optional, for when you’d like your website or automations watched and fixed after launch.</p>
       <ul class="paying" role="list">
         {paying.map((p) => (
@@ -119,7 +119,7 @@ const compare: [string, string, string][] = [
     <div class="wrap">
       <div class="section-head">
         <p class="eyebrow">Business solutions</p>
-        <h2 id="bundles-h">Three Bundles That Solve One Problem Each</h2>
+        <h2 id="bundles-h">Three Bundles That Solve <span class="ser">One</span> Problem Each</h2>
         <p>Whole services from the price list below, set up together for less. One-time prices; a monthly plan is optional.</p>
       </div>
       <ul class="bundles" role="list">
@@ -146,7 +146,7 @@ const compare: [string, string, string][] = [
     <div class="wrap">
       <div class="section-head">
         <p class="eyebrow">One-time prices</p>
-        <h2 id="prices-h">Every Service and Its Price</h2>
+        <h2 id="prices-h">Every Service and Its <span class="ser">Price</span></h2>
         <p>A plain price is fixed. A “from” price is where it starts; the exact price is in your written plan before you pay. What other companies charge, like a website builder’s plan, is paid to them directly. The services page shows what each one fixes and needs.</p>
       </div>
       <div class="price-lists">
@@ -182,7 +182,7 @@ const compare: [string, string, string][] = [
       {Object.keys(retired).map((old) => <span id={old} class="old-anchor" />)}
       <div class="section-head">
         <p class="eyebrow">Optional monthly plans</p>
-        <h2 id="plans-h">Want It Looked After Once It’s Live?</h2>
+        <h2 id="plans-h">Want It Looked After Once It’s <span class="ser">Live?</span></h2>
         <p>Not required: everything we build is yours, with or without a plan. Plans are billed monthly by Stripe; cancel any time and the plan ends with the month already paid.</p>
       </div>
       <ul class="plans" role="list">
@@ -231,7 +231,7 @@ const compare: [string, string, string][] = [
     <div class="wrap">
       <div class="section-head">
         <p class="eyebrow">Custom projects</p>
-        <h2 id="custom-h">Bigger Systems, Quoted in Writing</h2>
+        <h2 id="custom-h">Bigger Systems, Quoted in <span class="ser">Writing</span></h2>
         <p>These depend on your phone system, your tools and how many locations you have, so the price shown is where they start. You get a written scope and a fixed price before you pay anything; work outside it is quoted separately, never added to the bill.</p>
       </div>
       <ul class="custom-list" role="list">
@@ -255,7 +255,7 @@ const compare: [string, string, string][] = [
     <div class="wrap faq-wrap">
       <div class="section-head">
         <p class="eyebrow">Questions</p>
-        <h2 id="faq-h">Questions About Prices and Paying</h2>
+        <h2 id="faq-h">Questions About Prices and <span class="ser">Paying</span></h2>
       </div>
       <div class="faq">
         {faqs.map(([q, a]) => (
@@ -272,7 +272,7 @@ const compare: [string, string, string][] = [
     <div class="wrap">
       <div class="cta-band">
         <div>
-          <h2>Get Your Plan and Price in Writing</h2>
+          <h2>Get Your <span class="ser">Plan</span> and Price in Writing</h2>
           <p>Tell us what slows you down or what you’d like built. Within one business day you’ll get a written plan with the exact price. No call needed.</p>
         </div>
         <div class="cta-actions">

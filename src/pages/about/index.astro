@@ -7,6 +7,7 @@ import { titleCase } from "../../lib/title-case";
 import Base from "../../layouts/Base.astro";
 import Icon from "../../components/Icon.astro";
 import Logo from "../../components/Logo.astro";
+import RingObject from "../../components/flagship/RingObject.astro";
 import { steps, keep, areas, tools } from "../../data/services";
 import { inbox, team } from "../../data/site";
 import type { IconName } from "../../components/Icon.astro";
@@ -53,7 +54,7 @@ const data = {
     <div class="wrap ab-grid">
       <div>
       <p class="eyebrow"><Icon name="mapPin" />Faribault, Minnesota</p>
-      <h1>A Small, Local Business That Builds Websites and Automations</h1>
+      <h1>A Small, <span class="ser">Local</span> Business That Builds Websites and Automations</h1>
       <p class="lead">Nuxy Automation helps small service businesses answer every inquiry, book jobs without phone tag and stop typing the same details twice. You deal directly with the person who builds your project, from your first question to handover, and every answer comes in writing.</p>
       {team.length > 0 && (
         <ul class="team" role="list">
@@ -76,9 +77,12 @@ const data = {
 
   <section class="section band" aria-labelledby="values-h">
     <div class="wrap">
-      <div class="section-head">
-        <p class="eyebrow">What you can count on</p>
-        <h2 id="values-h">Straight Answers, Fair Prices, Work You Own</h2>
+      <div class="fx-head">
+        <div class="section-head">
+          <p class="eyebrow">What you can count on</p>
+          <h2 id="values-h">Straight Answers, Fair Prices, Work You <span class="ser">Own</span></h2>
+        </div>
+        <RingObject caption="A closed ring: one person, from your first question to the handover." />
       </div>
       <ul class="values" role="list">
         {values.map((v) => (
@@ -95,7 +99,7 @@ const data = {
     <div class="wrap">
       <div class="section-head">
         <p class="eyebrow">How we work</p>
-        <h2 id="how-h">Five Steps, All in Writing</h2>
+        <h2 id="how-h">Five Steps, All in <span class="ser">Writing</span></h2>
         <p>No sales call and no long contract. Nothing is charged until you agree to the written plan.</p>
       </div>
       <ol class="steps" role="list">
@@ -123,7 +127,7 @@ const data = {
     <div class="wrap split">
       <div>
         <p class="eyebrow">Where we work</p>
-        <h2 id="areas-h">Southern Minnesota, the Twin Cities and Anywhere in the US</h2>
+        <h2 id="areas-h">Southern Minnesota, the Twin Cities and <span class="ser">Anywhere</span> in the US</h2>
       </div>
       <div class="split-text">
         <p>Nuxy Automation is based in Faribault and works with businesses in {areaText}, and remotely anywhere in the US.</p>
@@ -137,7 +141,7 @@ const data = {
     <div class="wrap">
       <div class="section-head">
         <p class="eyebrow">The tools</p>
-        <h2 id="tools-h">Built in the Tools You Already Use</h2>
+        <h2 id="tools-h">Built in the Tools You <span class="ser">Already</span> Use</h2>
         <p>We set things up inside your own accounts with these and similar tools. Nuxy Automation isn’t a partner of, or endorsed by, any of these companies.</p>
       </div>
       <ul class="tools" role="list">{tools.map((t) => <li>{t}</li>)}</ul>
@@ -148,7 +152,7 @@ const data = {
     <div class="wrap split">
       <div>
         <p class="eyebrow">Plainly</p>
-        <h2 id="wont-h">What We Won’t Do</h2>
+        <h2 id="wont-h">What We <span class="ser">Won’t</span> Do</h2>
         <p class="split-sub">The full terms, refunds and privacy policy are on the <a href="/policies/">policies page</a>.</p>
       </div>
       <ul class="wont" role="list">
@@ -159,11 +163,12 @@ const data = {
 
   <section class="section ab-close">
     <div class="wrap">
-      {/* the logo with its tagline: its panel is the page colour, so it sits here with no visible edge */}
+      {/* the logo with its tagline. The file's panel (#080d17) matched the old navy page; on the flagship's black it is
+          shown as a plate in its own colour (padding, hairline, rounded corners), so the edge reads as meant. */}
       <Logo variant="dark" class="ab-brand" alt="Nuxy Automation. Intelligence in motion." sizes="(max-width: 592px) calc(100vw - 32px), 560px" />
       <div class="cta-band">
         <div>
-          <h2>Tell Us What Slows You Down</h2>
+          <h2>Tell Us What <span class="ser">Slows</span> You Down</h2>
           <p>A short form, then a written plan and a fixed price within one business day, or an honest “this isn’t worth automating”.</p>
         </div>
         <div class="cta-actions">
@@ -176,7 +181,7 @@ const data = {
 </Base>
 
 <style>
-  .ab-close :global(.ab-brand) { width: min(560px, 100%); height: auto; margin: 0 auto clamp(28px, 4vw, 44px); }
+  .ab-close :global(.ab-brand) { box-sizing: border-box; width: min(560px, 100%); height: auto; margin: 0 auto clamp(28px, 4vw, 44px); padding: clamp(14px, 2.4vw, 24px) clamp(18px, 3vw, 32px); background: #080d17; border: 1px solid var(--hairline); border-radius: var(--r-lg); }
   .ab-hero { padding-block: clamp(40px, 6vw, 80px) clamp(48px, 7vw, 88px); }
   .ab-grid { display: grid; gap: 32px 64px; }
   @media (min-width: 1024px) { .ab-grid { grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr); align-items: center; } }
@@ -206,7 +211,7 @@ const data = {
   .steps { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--hairline); }
   .page .steps li + li, .steps li + li { margin-top: 0; }
   .step { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 10px 20px; align-items: center; padding: 22px 0; border-bottom: 1px solid var(--hairline); }
-  .step-num { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--button); color: #fff; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .step-num { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--button); color: var(--button-ink); font-weight: 700; font-variant-numeric: tabular-nums; }
   .step h3 { font-size: 1.1875rem; }
   .step p { grid-column: 2; color: var(--body); }
   @media (min-width: 880px) {
@@ -231,4 +236,8 @@ const data = {
   .wont { display: grid; gap: 14px; margin: 0; padding: 0; list-style: none; }
   .wont li { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 12px; color: var(--body); }
   .wont li :global(.icon) { width: 20px; height: 20px; margin-top: 0.15em; color: var(--muted); }
+  /* (flagship 2026-12) a section head beside its GetLayers visual */
+  .fx-head { display: grid; gap: 28px; margin-bottom: clamp(32px, 4vw, 48px); }
+  .fx-head .section-head { margin-bottom: 0; }
+  @media (min-width: 1024px) { .fx-head { grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr); align-items: center; gap: 56px; } }
 </style>

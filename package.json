@@ -14,6 +14,7 @@
     "astro": "^7.4.7",
     "gsap": "3.15.1",
     "lenis": "^1.3.26",
+    "orbloom": "0.1.0",
     "three": "0.181.2"
   },
   "devDependencies": {

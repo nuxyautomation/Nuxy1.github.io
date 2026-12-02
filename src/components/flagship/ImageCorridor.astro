@@ -1,0 +1,89 @@
+---
+// GetLayers Image Motion, template "card-tunnel" (Corridor), built to its prompt: the template's render function
+// verbatim (src/lib/getlayers/image-motion/template.js), the host loop and params exactly as given (20 s loop,
+// 8 slots, #0c0b10 painted behind, reduced motion = one still frame at t = 0.12). The slots hold the site's own
+// screenshots of its concept demonstrations (made-up businesses, labelled as such in the caption). Before the
+// script runs, without JavaScript, or if an image fails, the first screenshot stands still in the box.
+interface Props { images: string[]; caption: string }
+const { images, caption } = Astro.props;
+---
+<figure class="corridor" data-corridor data-images={JSON.stringify(images)}>
+  <div class="corridor-box">
+    <img class="corridor-still" src={images[0]} alt="" width="640" height="400" loading="lazy" decoding="async" />
+    <canvas aria-hidden="true"></canvas>
+    <button type="button" class="fx-pause" data-fx-pause hidden><span class="fx-pause-icon" aria-hidden="true"></span><span data-fx-pause-label>Pause motion</span></button>
+  </div>
+  <figcaption class="mono">{caption}</figcaption>
+</figure>
+
+<script>
+  import { whenNear, loop } from "../../scripts/flagship/stage";
+
+  const DPR_CAP = 2;
+  const LOOP_SECONDS = 20.0;
+  const PARAMS = { cornerRadius: 1.5, padding: 6, shadowEnabled: false, tunnelSize: 90, cardLength: 55, gap: 10, depthFade: 45, direction: "forward", backgroundType: "color", background: "rgba(0,0,0,0)" };
+  const BACKGROUND = "#0c0b10";
+
+  for (const fig of document.querySelectorAll<HTMLElement>("[data-corridor]")) {
+    const box = fig.querySelector<HTMLElement>(".corridor-box")!;
+    const canvas = fig.querySelector("canvas")!;
+    const srcs: string[] = JSON.parse(fig.dataset.images || "[]");
+    whenNear(fig, async ({ still }) => {
+      const { default: TEMPLATE } = await import("../../lib/getlayers/image-motion/template.js");
+      // one fully loaded image per slot, in slot order (8 slots, the site's images repeated in order)
+      const loaded = await Promise.all(srcs.map((s) => new Promise<HTMLImageElement>((ok, no) => {
+        const img = new Image();
+        img.decoding = "async";
+        img.onload = () => ok(img);
+        img.onerror = no;
+        img.src = s;
+      })));
+      const images = Array.from({ length: 8 }, (_, i) => loaded[i % loaded.length]);
+      const ctx = canvas.getContext("2d")!;
+      const resize = () => {
+        const dpr = Math.min(devicePixelRatio || 1, DPR_CAP);
+        canvas.width = Math.round(box.clientWidth * dpr);
+        canvas.height = Math.round(box.clientHeight * dpr);
+      };
+      let t = 0.12;
+      const draw = () => {
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        TEMPLATE.render({ ctx, t, width: canvas.width, height: canvas.height, params: PARAMS, images, background: null });
+        ctx.save();
+        ctx.globalCompositeOperation = "destination-over";
+        ctx.fillStyle = BACKGROUND;
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.restore();
+      };
+      resize();
+      draw();
+      fig.classList.add("is-drawn");
+      const ro = new ResizeObserver(() => {
+        resize();
+        draw();
+      });
+      ro.observe(box);
+      const stop = still ? () => {} : loop(fig, (dt) => {
+        t = (t + Math.min(dt, 0.05) / LOOP_SECONDS) % 1;
+        draw();
+      });
+      return () => {
+        stop();
+        ro.disconnect();
+        fig.classList.remove("is-drawn");
+      };
+    });
+  }
+</script>
+
+<style>
+  .corridor { margin: 0; }
+  .corridor-box { position: relative; aspect-ratio: 16 / 9; overflow: hidden; border-radius: var(--r-lg); border: 1px solid var(--hairline); background: #0c0b10; }
+  .corridor-still, .corridor canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .corridor-still { object-fit: cover; object-position: top; opacity: 0.7; }
+  .corridor canvas { display: block; opacity: 0; transition: opacity 600ms var(--ease); }
+  .corridor.is-drawn canvas { opacity: 1; }
+  .corridor figcaption { margin-top: 10px; color: var(--dim); font-size: 0.75rem; line-height: 1.5; }
+  @media (prefers-reduced-motion: reduce) { .corridor canvas { transition: none; } }
+</style>

@@ -1,0 +1,60 @@
+---
+// GetLayers Holographic Cloth, preset "Ice Chrome": a verlet cloth in zero gravity with a holographic-foil chrome
+// finish, the site's own generated image printed on it (src/lib/getlayers/holocloth/holocloth.ts). Drag the cloth
+// to pull it, drag beside it to turn the view; one finger scrolls the page. Before it draws, and wherever it does not
+// run (no JavaScript, no WebGL, the low tier), the poster shows: a frame of this cloth rendered by this same code on a
+// real GPU. Decoration only (aria-hidden). The bump map ships at the 512 x 512 the engine reads it at (18 KB; the
+// 2048 px original, 2.2 MB, is kept with the report): the engine's own first step draws it down to 512.
+interface Props { caption: string }
+const { caption } = Astro.props;
+---
+<figure class="holocloth" data-holocloth>
+  <div class="holocloth-box">
+    <img class="holocloth-poster" src="/media/flagship/holocloth/poster.webp" alt="" width="560" height="350" loading="lazy" decoding="async" />
+    <canvas aria-hidden="true"></canvas>
+    <button type="button" class="fx-pause" data-fx-pause hidden><span class="fx-pause-icon" aria-hidden="true"></span><span data-fx-pause-label>Pause motion</span></button>
+  </div>
+  <figcaption class="mono">{caption}</figcaption>
+</figure>
+
+<script>
+  import { whenNear, loop, freshCanvas } from "../../scripts/flagship/stage";
+  for (const fig of document.querySelectorAll<HTMLElement>("[data-holocloth]")) {
+    const box = fig.querySelector<HTMLElement>(".holocloth-box")!;
+    whenNear(fig, async ({ still, tier }) => {
+      if (tier === "low") return;
+      const canvas = fig.querySelector("canvas")!;
+      const { mountHolocloth } = await import("../../lib/getlayers/holocloth/holocloth");
+      const h = mountHolocloth(canvas, box, { still, dprCap: tier === "high" ? 2 : 1.5, artwork: "/media/flagship/mobius-still.webp" });
+      let live = true;
+      // the cloth is revealed once its artwork and bump have loaded and its shader is compiled
+      h.ready.then(
+        () => live && fig.classList.add("is-drawn"),
+        (e: unknown) => {
+          if (!live) return;
+          console.warn("[flagship] holocloth did not load:", e);
+          fig.classList.add("is-fallback");
+        },
+      );
+      const stop = still ? () => {} : loop(fig, (dt) => h.frame(dt));
+      return () => {
+        live = false;
+        stop();
+        h.dispose();
+        freshCanvas(canvas); // its context was lost on purpose and never comes back: the next mount draws on a blank copy
+        fig.classList.remove("is-drawn");
+      };
+    });
+  }
+</script>
+
+<style>
+  .holocloth { margin: 0; }
+  .holocloth-box { position: relative; aspect-ratio: 16 / 10; max-width: 560px; margin-inline: auto; overflow: hidden; border-radius: var(--r-lg); border: 1px solid var(--hairline); background: #0a1118; }
+  .holocloth-poster, .holocloth canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .holocloth-poster { object-fit: cover; }
+  .holocloth canvas { display: block; opacity: 0; transition: opacity 700ms var(--ease); }
+  .holocloth.is-drawn canvas { opacity: 1; }
+  .holocloth figcaption { margin-top: 10px; color: var(--dim); font-size: 0.75rem; line-height: 1.5; text-align: center; }
+  @media (prefers-reduced-motion: reduce) { .holocloth canvas { transition: none; } }
+</style>

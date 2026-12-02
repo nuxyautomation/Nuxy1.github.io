@@ -1,0 +1,93 @@
+{
+  "version": 1,
+  "project": "NUXY flagship redesign 2026-12 (nuxyautomation.com)",
+  "rules": "Owner ceiling 2000 credits, 200 reserved for corrections. Effective maximum = min(2000, balance at start). Sequential paid runs only. Signed result URLs are never written here.",
+  "startingBalance": {
+    "credits": 2000,
+    "checkedAt": "2026-12-01",
+    "source": "getlayers_generation_models.credits.balance"
+  },
+  "authorizedMaximum": 2000,
+  "correctionReserve": 200,
+  "spendableBeforeReserve": 1800,
+  "entries": [
+    {
+      "id": "S1",
+      "purpose": "Source frame for clip V1; poster/fallback for the ASCII Studio and Refract treatments",
+      "placement": "as built: home hero still (shown until the particle core draws, and wherever it cannot), the Refract still (no-JS / reduced motion / software GPU), artwork printed on the /creative-studio/ holographic cloth; first frame of V1. (Until 2026-12-01 also the ASCII field's still: that field now redraws /automation/'s own hero loop, fix item 28.)",
+      "model": "openai/gpt-image-2.5-sunburst",
+      "settings": {
+        "aspectRatio": "16:9",
+        "quality": "medium",
+        "count": 1
+      },
+      "requestKey": "nuxy-flagship-s1-20261201-a7f3k9",
+      "generationId": "0e0180b0-eb5b-4934-bb2e-a14087a73f8a",
+      "estimate": {
+        "credits": 8,
+        "basis": "creditsHeld at start (catalogue default 7)"
+      },
+      "confirmedCharge": 5,
+      "pending": 0,
+      "refund": 0,
+      "attempt": 1,
+      "status": "accepted",
+      "acceptance": "pure-black ground, one coherent Mobius band, brushed platinum, ice-blue signal points, no text/logo/artefacts",
+      "output": "D:/Work/Business/Nuxy-Flagship-2026-12/studio/s1-mobius-still.png (1536x864); web copies under public/media/flagship/"
+    },
+    {
+      "id": "V1",
+      "purpose": "Moving source for ASCII Studio (machine perception) and Refract (website levels)",
+      "placement": "as built: Refract fluted pane (home, website levels), re-encoded to 1024x576 webm/mp4 ping-pong loops (public/media/flagship/). (Until 2026-12-01 also the ASCII Studio field on /automation/; it now redraws that page's own hero loop so the page fetches one clip, fix item 28; the field keeps V1 as its default source only when no page clip is named.)",
+      "model": "google/veo-3.1-lite",
+      "settings": {
+        "resolution": "720p",
+        "aspectRatio": "16:9",
+        "durationSeconds": 6,
+        "audio": false,
+        "frames": "first_frame = S1 upload"
+      },
+      "requestKey": "nuxy-flagship-v1-20261201-q8m2x4",
+      "generationId": "a59feef3-b58d-4004-9bfa-56c307cf4a60",
+      "estimate": {
+        "credits": 95,
+        "basis": "catalogue creditsAtDefaults (defaults kept except first frame)"
+      },
+      "confirmedCharge": 95,
+      "pending": 0,
+      "refund": 0,
+      "attempt": 1,
+      "status": "accepted",
+      "acceptance": "band geometry stable over 6 s, smooth quarter turn, black ground, no cuts/text",
+      "output": "D:/Work/Business/Nuxy-Flagship-2026-12/studio/v1-mobius-turn.mp4 (1280x720, 24 fps, 6 s)"
+    }
+  ],
+  "totals": {
+    "estimated": 103,
+    "confirmedCharged": 100,
+    "pending": 0,
+    "confirmedRefunds": 0,
+    "paidOutputs": 2,
+    "correctiveGenerations": 0,
+    "remainingAuthorized": 1900
+  },
+  "reconciliation": {
+    "checkedAt": "2026-12-01",
+    "source": "getlayers_generation_models.credits.balance",
+    "balanceNow": 1900,
+    "expected": 1900,
+    "matches": true,
+    "paidOutputs": 2,
+    "correctionReserveUsed": 0,
+    "note": "No further paid runs: every remaining visual is a GetLayers workbench effect built from its free prompt. Nothing pending, nothing refunded.",
+    "finalCheck": {
+      "at": "2026-12-01T20:40-06:00",
+      "how": "getlayers_generation_models (free): credits.balance",
+      "balance": 1900,
+      "expected": 1900,
+      "matches": true,
+      "spentSinceLastCheck": 0,
+      "note": "no paid call after V1; the tool_look tuning of the ASCII field (2026-12-01) is free"
+    }
+  }
+}

@@ -48,7 +48,7 @@ const nodes: { icon: IconName; title: string; detail: string; time: string }[] =
   }
   .flow-dot { position: relative; z-index: 1; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--field); border: 1px solid var(--hairline-strong); color: var(--link); }
   .flow-dot :global(.icon) { width: 19px; height: 19px; }
-  .flow-node:last-child .flow-dot { background: var(--button); border-color: var(--button); color: #fff; }
+  .flow-node:last-child .flow-dot { background: var(--button); border-color: var(--button); color: var(--button-ink); }
   .flow-text { display: grid; min-width: 0; }
   .flow-name { color: var(--ink); font-size: 0.9375rem; font-weight: 600; line-height: 1.35; }
   .flow-detail { color: var(--muted); font-size: 0.8125rem; line-height: 1.4; overflow-wrap: anywhere; }
@@ -59,7 +59,7 @@ const nodes: { icon: IconName; title: string; detail: string; time: string }[] =
     .flow-node:last-child .flow-dot { animation: done 600ms var(--ease) both; animation-delay: 900ms; }
   }
   @keyframes node-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
-  @keyframes done { from { background: var(--field); border-color: var(--hairline-strong); color: var(--link); } to { background: var(--button); border-color: var(--button); color: #fff; } }
+  @keyframes done { from { background: var(--field); border-color: var(--hairline-strong); color: var(--link); } to { background: var(--button); border-color: var(--button); color: var(--button-ink); } }
   @media (max-width: 380px) {
     .flow { padding: 16px; }
     .flow-node { grid-template-columns: 40px minmax(0, 1fr); }

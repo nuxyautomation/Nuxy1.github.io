@@ -55,7 +55,7 @@ const small = `(max-width: ${loop?.stillBelow ? loop.stillBelow - 1 : 640}px)`;
   @media print { .cine video { display: none; } }
 
   /* the pause button: quiet, round, 44px (the site's touch size); on a backdrop it sits at the bottom right of the content column */
-  .cine-toggle:not([hidden]) { display: inline-grid; place-items: center; width: 44px; height: 44px; margin-top: 8px; padding: 0; border: 1px solid var(--hairline-strong); border-radius: 50%; background: rgb(8 13 23 / 0.72); color: var(--ink); cursor: pointer; transition: border-color var(--dur-2, 200ms) ease, color var(--dur-2, 200ms) ease; }
+  .cine-toggle:not([hidden]) { display: inline-grid; place-items: center; width: 44px; height: 44px; margin-top: 8px; padding: 0; border: 1px solid var(--hairline-strong); border-radius: 50%; background: rgb(0 0 0 / 0.72); color: var(--ink); cursor: pointer; transition: border-color var(--dur-2, 200ms) ease, color var(--dur-2, 200ms) ease; }
   .cine-toggle:hover { border-color: var(--link); color: #fff; }
   .cine-toggle:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
   .cine-toggle.cine-toggle-backdrop { position: absolute; z-index: 2; margin: 0; right: max(16px, calc(50% - 600px + clamp(16px, 4vw, 40px))); bottom: clamp(16px, 2vw, 24px); }

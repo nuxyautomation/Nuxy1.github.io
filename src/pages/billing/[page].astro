@@ -27,7 +27,7 @@ const thanks = page === "thanks";
     <span class="badge"><Icon name={thanks ? "clock" : "arrowCounterClockwise"} /></span>
     {thanks ? (
       <>
-        <h1>Thanks, We’re Confirming Your Payment</h1>
+        <h1>Thanks, We’re <span class="ser">Confirming</span> Your Payment</h1>
         <p class="lead">Stripe sent you back to us, which means checkout finished on their side.</p>
         <p class="plan-line" hidden data-plan-line data-plans={JSON.stringify(planLines)}>Your plan: <strong data-plan></strong></p>
         <h2 class="next-h">What happens next</h2>
@@ -39,7 +39,7 @@ const thanks = page === "thanks";
       </>
     ) : (
       <>
-        <h1>Checkout Cancelled</h1>
+        <h1>Checkout <span class="ser">Cancelled</span></h1>
         <p class="lead">You left checkout before paying, so nothing was charged and no plan has started.</p>
         <p>Your answers are saved with us under the reference below. To try again, start the sign-up again (in the tab you checked out from, the button below fills your answers back in); the earlier checkout link only works once.</p>
       </>

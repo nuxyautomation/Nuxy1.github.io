@@ -4,8 +4,9 @@ import { examples } from "../data/examples";
 import { demoSites } from "../data/demo-sites";
 import { caseStudies, publishable } from "../data/case-studies";
 
-// (pages marked noindex stay out: the thank-you page, the 404 page and the demonstration websites)
-const unlisted = ["/contact/thanks/", "/404/", "/example-sites/"];
+// (pages marked noindex stay out: the thank-you page, the 404 page, the demonstration websites and the consultation
+// booking page, which booking emails link to)
+const unlisted = ["/contact/thanks/", "/404/", "/example-sites/", "/book/"];
 // (a page made from data, like work/[slug] or examples/[slug], is listed once per page it makes)
 const paths = Object.keys(import.meta.glob("./**/*.{astro,md}"))
   .map((file) => file.slice(1).replace(/(index)?\.(astro|md)$/, "").replace(/([^/])$/, "$1/"))

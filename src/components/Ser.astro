@@ -1,0 +1,18 @@
+---
+// One word of a title in the serif, for titles that come from data (DESIGN.md: one Instrument Serif italic word per
+// title; Base.astro styles .ser). `word` names it: the first whole word that matches it once its punctuation is set
+// aside, which then goes into the serif with that punctuation. Without `word` it is the last word. A title that does
+// not hold the word stays plain rather than guessing (owner 2026-12-01: the serif word on inner-page titles).
+interface Props { text: string; word?: string }
+const { text, word } = Astro.props;
+const parts = text.split(/(\s+)/);
+const bare = (w: string) => w.replace(/[^\p{L}\p{N}’'-]/gu, "");
+let at = -1;
+if (word === undefined) {
+  for (let k = parts.length - 1; k >= 0; k--) if (parts[k].trim()) { at = k; break; }
+} else at = parts.findIndex((w) => bare(w) === word);
+const before = at < 0 ? text : parts.slice(0, at).join("");
+const ser = at < 0 ? "" : parts[at];
+const after = at < 0 ? "" : parts.slice(at + 1).join("");
+---
+{before}{ser && <span class:list={["ser", { nowrap: ser.includes("-") }]}>{ser}</span>}{after}

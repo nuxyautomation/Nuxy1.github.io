@@ -9,6 +9,7 @@
 // The walkthrough video loads nothing until it is played (preload="none"; lazy, so the poster also waits until near).
 // "Get a Free Quote" opens the existing quote form with the project's lead source (?from=<lead id>, see `lead`).
 import Base from "../../layouts/Base.astro";
+import Ser from "../../components/Ser.astro";
 import Icon from "../../components/Icon.astro";
 import CaseCover from "../../components/CaseCover.astro";
 import CaseFrame from "../../components/CaseFrame.astro";
@@ -126,18 +127,18 @@ const ld = staged ? [] : [
       <div class="wrap">
         {c.overview && (
           <div class="cs-overview reveal">
-            <h2 id="overview-h">Project Overview</h2>
+            <h2 id="overview-h">Project <span class="ser">Overview</span></h2>
             <p>{c.overview}</p>
           </div>
         )}
         <div class="cs-pair">
           <div class="cs-panel reveal">
-            <h2 id="challenge-h">The Challenge</h2>
+            <h2 id="challenge-h">The <span class="ser">Challenge</span></h2>
             <p>{c.problem}</p>
           </div>
           {c.solution && (
             <div class="cs-panel is-solution reveal">
-              <h2 id="solution-h">The Solution</h2>
+              <h2 id="solution-h">The <span class="ser">Solution</span></h2>
               <p>{c.solution}</p>
             </div>
           )}
@@ -168,7 +169,7 @@ const ld = staged ? [] : [
     <section class="section" aria-labelledby="showcase-h">
       <div class="wrap">
         <div class="section-head reveal">
-          <h2 id="showcase-h">Design Showcase</h2>
+          <h2 id="showcase-h">Design <span class="ser">Showcase</span></h2>
           <p>Screenshots of the real website, on a phone and on a computer. Select a picture to see it larger.</p>
         </div>
         <div class="cs-show">
@@ -368,7 +369,7 @@ const ld = staged ? [] : [
         )}
         {(c.outcome || (c.results && c.results.length > 0) || c.quote) && (
           <div class="reveal">
-            <h2 id="outcome-h">Project Outcome</h2>
+            <h2 id="outcome-h">Project <span class="ser">Outcome</span></h2>
             {c.outcome && <p>{c.outcome}</p>}
             {c.results && c.results.length > 0 && (
               <dl class="cs-results">
@@ -395,7 +396,7 @@ const ld = staged ? [] : [
     <div class="wrap">
       <div class="cta-band reveal">
         <div>
-          <h2>{titleCase("Want a website built for your business?")}</h2>
+          <h2><Ser text={titleCase("Want a website built for your business?")} /></h2>
           <p>From online booking to fully custom sites, we build each website around the way your business already works.</p>
           <a class="cs-levels" href="/web-design/" data-track="cta_case_levels">Compare website levels and prices<Icon name="arrowRight" /></a>
         </div>

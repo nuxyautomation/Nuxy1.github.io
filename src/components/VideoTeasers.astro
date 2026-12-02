@@ -11,6 +11,7 @@ import { titleCase } from "../lib/title-case";
 // A demo that a shown client project takes the place of (`replaces` in data/case-studies.ts) is left out here; it stays
 // on /creative-studio/ and its files stay. The default intro names only the demos shown.
 import Icon from "./Icon.astro";
+import Ser from "./Ser.astro";
 import { demos, demoLabel } from "../data/creative";
 import { demoOf, demosReady, clock } from "../data/cinematic";
 import { replacedDemos } from "../data/case-studies";
@@ -39,7 +40,7 @@ const shown = (m: DemoCut) => (!m.posterMobile ? undefined : m.height > m.width 
     <div class="vt-head">
       <div class="vt-intro">
         {level === 2 && <p class="eyebrow">Video work</p>}
-        <Heading id={headingId}>{titleCase(title)}</Heading>
+        <Heading id={headingId}>{level === 2 ? <Ser text={titleCase(title)} /> : titleCase(title)}</Heading>
         <slot name="intro"><p>{intro}</p></slot>
       </div>
       <a class="button secondary" href={href} data-track="cta_video_teasers">Watch the Videos<Icon name="arrowRight" /></a>
@@ -91,7 +92,7 @@ const shown = (m: DemoCut) => (!m.posterMobile ? undefined : m.height > m.width 
   /* (a 9:16 demo keeps its whole frame; the same poster, blurred, fills the sides: one file, one request) */
   .vt-shot.tall img { object-fit: contain; }
   .vt-shot.tall img.vt-back { object-fit: cover; filter: blur(22px) brightness(1.5) saturate(1.15); transform: scale(1.3); }
-  .vt-play { position: absolute; top: 50%; left: 50%; display: grid; place-items: center; width: 36px; height: 36px; margin: -18px 0 0 -18px; border-radius: 50%; background: var(--button); color: #fff; }
+  .vt-play { position: absolute; top: 50%; left: 50%; display: grid; place-items: center; width: 36px; height: 36px; margin: -18px 0 0 -18px; border-radius: 50%; background: var(--button); color: var(--button-ink); }
   .vt-play :global(.icon) { width: 16px; height: 16px; margin-left: 2px; }
   .vt-time { position: absolute; right: 8px; bottom: 6px; padding: 1px 7px; border-radius: var(--r-full); background: rgba(6, 11, 22, 0.8); color: #fff; font-size: 0.75rem; font-variant-numeric: tabular-nums; }
   @media (max-width: 719px) { .vt-time { display: none; } }

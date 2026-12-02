@@ -4,6 +4,7 @@
 import Logo from "../components/Logo.astro";
 import Icon from "../components/Icon.astro";
 import MotionControl from "../components/MotionControl.astro";
+import ShaderField from "../components/flagship/ShaderField.astro";
 import "../styles/motion.css";
 import { inbox } from "../data/site";
 import { groups, plans, retired } from "../data/services";
@@ -14,6 +15,8 @@ interface Props {
   wide?: boolean;
   noindex?: boolean;
   image?: string;
+  /** the graphite sheen behind the top of an inner page (GetLayers Shader Backgrounds); off on home, which has its own centerpiece */
+  field?: boolean;
 }
 const {
   title,
@@ -65,6 +68,7 @@ for (const g of groups) {
 for (const p of plans) legacy[p.id] = `/pricing/#${p.id}`;
 for (const [old, now] of Object.entries(retired)) legacy[old] = `/pricing/#${now}`;
 const isHome = path === "/";
+const showField = (Astro.props.field ?? true) && !isHome;
 ---
 <!doctype html>
 <html lang="en">
@@ -74,7 +78,7 @@ const isHome = path === "/";
     <title>{title}</title>
     <meta name="description" content={description} />
     {noindex ? <meta name="robots" content="noindex, nofollow" /> : <link rel="canonical" href={canonical} />}
-    <meta name="theme-color" content="#080D17" />
+    <meta name="theme-color" content="#000000" />
     <meta name="color-scheme" content="dark" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Nuxy Automation" />
@@ -89,6 +93,8 @@ const isHome = path === "/";
     <link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="preload" href="/fonts/inter-var-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/fragment-mono-latin.woff2" as="font" type="font/woff2" crossorigin />
+    {isHome && <link rel="preload" href="/fonts/instrument-serif-italic-latin.woff2" as="font" type="font/woff2" crossorigin />}
     {isHome && <script is:inline define:vars={{ legacy }}>
       // (runs before the page draws, so an old link never flashes the homepage first)
       // (only the old names listed above: "constructor" and the like are on every object and are not a link, and a
@@ -138,6 +144,7 @@ const isHome = path === "/";
       </div>
     </header>
 
+    {showField && <div class="field-anchor"><ShaderField /></div>}
     <main id="main" class={wide ? "" : "wrap page"}>
       <slot />
     </main>
@@ -241,6 +248,15 @@ const isHome = path === "/";
       // Motion level, section reveals and the footer's Motion choice (src/scripts/motion.ts)
       import "../scripts/motion";
     </script>
+    <!-- flagship 2026-12: GetLayers Custom Cursors "Dot & Ring" and Text Animations "Blur In" (src/scripts/flagship).
+         Separate blocks on purpose: each stays small enough for Astro to inline and hash, so no page waits for an extra
+         script file (tests/cinematic.test.mjs counts the files on the quote form). -->
+    <script>
+      import "../scripts/flagship/cursor";
+    </script>
+    <script>
+      import "../scripts/flagship/headings";
+    </script>
   </body>
 </html>
 
@@ -262,55 +278,67 @@ const isHome = path === "/";
     line-gap-override: 0%;
     size-adjust: 107.06%;
   }
+  /* the relay style's two supporting faces (GetLayers relay-style, flagship 2026-12), self-hosted, OFL: Fragment Mono for
+     readouts and prices, Instrument Serif italic for the one quiet word in a title */
+  @font-face { font-family: "Fragment Mono"; src: url("/fonts/fragment-mono-latin.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; unicode-range: U+0000-00FF, U+2013-2014, U+2019, U+201C-201D, U+2022, U+2026, U+2192, U+2212; }
+  @font-face { font-family: "Instrument Serif"; src: url("/fonts/instrument-serif-italic-latin.woff2") format("woff2"); font-weight: 400; font-style: italic; font-display: swap; unicode-range: U+0000-00FF, U+2013-2014, U+2019, U+201C-201D, U+2026; }
 
   :root {
     color-scheme: dark;
-    /* the brand palette (owner, 2026-11-13), matched to the metallic NUXY logo */
-    --bg: #080d17;            /* Obsidian: the page */
-    --bg-2: #101b2d;          /* Midnight Navy: alternating sections */
-    --panel: #19273c;         /* Titanium Slate: cards */
-    --blue: #2563eb;          /* Electric Blue: fills, glow, the one accent */
-    --cyan: #43c7fa;          /* Ice Cyan: small labels and highlights */
-    --ink: #e8eef6;           /* Platinum White: headings */
-    --muted: #a5b4c8;         /* Muted Silver: supporting text */
-    --hairline: #263a54;      /* Subtle Borders */
-    /* derived from the palette */
-    --body: #c7d2e1;
+    /* Flagship 2026-12: GetLayers "relay-style", re-themed by its own rule ("move the lime and the two frosts"): the
+       action colour is platinum (the logo's chrome) and the signal light is NUXY ice blue, used as light, never as a
+       fill. The owner's 11-13 roles hold: Obsidian page, Platinum and Muted Silver text, one Electric Blue / Ice accent. */
+    --bg: #000000;            /* the page: pure black, so the light reads as light */
+    --bg-2: #050607;          /* a quieter band (relay draws sections apart with hairlines, not fills) */
+    --panel: #0b0c0e;         /* a surface that holds something: forms, demos, a level */
+    --blue: #3d7dff;          /* Electric Blue: the signal, as light (glows, the live dot, a focus ring) */
+    --cyan: #8fd8ff;          /* Ice: small readouts and labels on black */
+    --ink: #ffffff;           /* headings */
+    --muted: #9ba0a6;         /* supporting text (7.9:1 on black) */
+    --dim: #80858c;           /* the quietest readable text (5.4:1 on black) */
+    --hairline: rgb(255 255 255 / 0.12);
+    --body: #c9cdd2;
     --surface: var(--bg-2);
-    --surface-strong: #213149;
-    --bg-deep: #060a12;       /* footer and code blocks: one step under the page */
-    --hairline-soft: #1c2b41;
-    --hairline-strong: #375070;
-    --field: #0c1523;         /* form fields */
-    --field-line: #5f7697;    /* the edge of a form control: 3:1 or better on --field, --panel and --bg-2 (WCAG 1.4.11) */
-    --field-line-hover: #829abb;
-    --placeholder: #8696ad;
+    --surface-strong: #15171a;
+    --bg-deep: #000000;
+    --hairline-soft: rgb(255 255 255 / 0.08);
+    --hairline-strong: rgb(255 255 255 / 0.22);
+    --field: #08090a;
+    --field-line: #6b7078;    /* a form control's edge: 3.9:1 on --field, --panel and black (WCAG 1.4.11) */
+    --field-line-hover: #9ba0a6;
+    --placeholder: #8a8f96;
     --accent: var(--blue);
-    --blue-line: #4f8af5;     /* Electric Blue lifted, for edges that must hold 3:1 on the dark layers */
-    --blue-rgb: 37 99 235;
-    --cyan-rgb: 67 199 250;
-    --silver-rgb: 165 180 200;
-    --bg-rgb: 8 13 23;
-    --ink-rgb: 232 238 246;
-    --accent-soft: rgb(var(--blue-rgb) / 0.16);
-    --glow: 0 0 0 1px rgb(var(--blue-rgb) / 0.4), 0 10px 36px -8px rgb(var(--blue-rgb) / 0.45); /* the only glow: primary actions and one featured card */
-    --on-accent: #ffffff;
-    --button: #2563eb;
-    --button-hover: #1d4ed8;
-    --link: #7cb3ff;
-    --focus: #93c5fd;
-    --ok: #34d399;
+    --blue-line: #6a9bff;
+    --blue-rgb: 61 125 255;
+    --cyan-rgb: 143 216 255;
+    --silver-rgb: 200 205 212;
+    --bg-rgb: 0 0 0;
+    --ink-rgb: 255 255 255;
+    --accent-soft: rgb(var(--blue-rgb) / 0.14);
+    --glow: 0 0 0 1px rgb(var(--cyan-rgb) / 0.35), 0 0 32px -6px rgb(var(--blue-rgb) / 0.55);
+    --on-accent: #000000;
+    /* the action colour: a platinum pill with black type (16:1) */
+    --button: #e9ecef;
+    --button-hover: #ffffff;
+    --button-ink: #000000;
+    --platinum: linear-gradient(180deg, #ffffff 0%, #e4e7ea 55%, #c9ced4 100%);
+    --link: #cfe6ff;
+    --focus: #8fd8ff;
+    --ok: #5ee0a8;
     --warn: #fbbf24;
-    --bad: #f87171;
-    --shadow: 0 1px 2px rgb(2 5 12 / 0.5), 0 12px 32px rgb(2 5 12 / 0.35);
+    --bad: #ff8a8a;
+    --shadow: 0 1px 2px rgb(0 0 0 / 0.6), 0 16px 40px rgb(0 0 0 / 0.55);
+    --frost-1: rgb(8 9 10 / 0.22);
+    --frost-2: rgb(14 15 17 / 0.42);
     --r-sm: 8px;
     --r-md: 12px;
-    --r-lg: 18px;
+    --r-lg: 16px;
     --r-full: 999px;
     --nav-h: 64px;
     --ease: cubic-bezier(0.16, 1, 0.3, 1);
     --font: "Inter", "Inter Fallback", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-    --mono: ui-monospace, "Cascadia Code", "SF Mono", Menlo, Consolas, monospace;
+    --mono: "Fragment Mono", ui-monospace, "Cascadia Code", "SF Mono", Menlo, Consolas, monospace;
+    --serif: "Instrument Serif", ui-serif, Georgia, "Times New Roman", serif;
   }
 
   *, *::before, *::after { box-sizing: border-box; }
@@ -328,9 +356,23 @@ const isHome = path === "/";
   main { flex: 1; }
   img, svg, video { display: block; max-width: 100%; }
   img, video { height: auto; }
-  h1, h2, h3, h4 { color: var(--ink); margin: 0; font-weight: 650; letter-spacing: -0.02em; line-height: 1.2; text-wrap: balance; }
-  h1 { font-size: clamp(2.25rem, 1.3rem + 3.6vw, 3.75rem); font-weight: 700; letter-spacing: -0.035em; line-height: 1.06; }
-  h2 { font-size: clamp(1.75rem, 1.25rem + 1.9vw, 2.5rem); letter-spacing: -0.03em; line-height: 1.12; }
+  h1, h2, h3, h4 { color: var(--ink); margin: 0; font-weight: 560; letter-spacing: -0.02em; line-height: 1.2; text-wrap: balance; }
+  h1 { font-size: clamp(2.25rem, 1.3rem + 3.6vw, 3.75rem); font-weight: 520; letter-spacing: -0.045em; line-height: 1.04; }
+  h2 { font-size: clamp(1.75rem, 1.25rem + 1.9vw, 2.75rem); font-weight: 520; letter-spacing: -0.04em; line-height: 1.08; }
+  /* relay's display ink: white falling to #bababa down the line (a vertical gradient), on h1 and h2 */
+  :where(h1, h2) { background: linear-gradient(180deg, #ffffff 30%, #bababa 100%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+  :where(h1, h2) :where(a, .ser, em, .icon) { -webkit-text-fill-color: currentColor; }
+  /* the one quiet word in a title (relay: "ONE Instrument Serif italic word per title") */
+  .ser { font-family: var(--serif); font-style: italic; font-weight: 400; letter-spacing: -0.01em; color: #d6dadd; -webkit-text-fill-color: #d6dadd; padding-right: 0.04em; }
+  /* a hyphenated serif word (Made-Up, Follow-Up) never breaks at its hyphen */
+  .ser.nowrap { white-space: nowrap; }
+  .field-anchor { position: relative; height: 0; }
+  .mono { font-family: var(--mono); font-feature-settings: normal; letter-spacing: 0; }
+  /* a heading while its letters blur in (scripts/flagship/headings.ts): each letter carries its own ink */
+  .blur-run, .blur-run :not(.bl) { background-image: none !important; }
+  .bw { display: inline-block; white-space: nowrap; }
+  .bl { display: inline-block; opacity: 0; filter: blur(8px); background-repeat: no-repeat; -webkit-background-clip: text; background-clip: text; }
+  @media (forced-colors: active) { :where(h1, h2) { background: none; -webkit-text-fill-color: CanvasText; } .ser { -webkit-text-fill-color: CanvasText; } }
   h3 { font-size: 1.1875rem; }
   h4 { font-size: 1.0625rem; }
   p { margin: 0; text-wrap: pretty; }
@@ -342,10 +384,20 @@ const isHome = path === "/";
   ul, ol { margin: 0; padding: 0; }
   button, input, select, textarea { font: inherit; color: inherit; }
   :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 4px; }
-  ::selection { background: rgb(var(--blue-rgb) / 0.4); color: #fff; }
+  ::selection { background: rgb(var(--blue-rgb) / 0.45); color: #fff; -webkit-text-fill-color: #fff; }
 
   .wrap { width: 100%; max-width: 1200px; margin-inline: auto; padding-inline: clamp(16px, 4vw, 40px); }
   .icon { width: 1.25em; height: 1.25em; flex: none; }
+  /* (flagship 2026-12) the Pause motion button every looping GetLayers visual carries (WCAG 2.2.2, scripts/flagship/stage.ts) */
+  .fx-pause {
+    position: absolute; right: 10px; bottom: 10px; z-index: 2; display: inline-flex; align-items: center; gap: 8px; min-height: 44px;
+    padding: 0 14px; border: 1px solid var(--hairline-strong); border-radius: var(--r-full); background: rgb(0 0 0 / 0.78);
+    color: var(--body); font: 400 0.75rem/1 var(--mono); letter-spacing: 0.02em; cursor: pointer; transition: border-color 160ms ease, color 160ms ease;
+  }
+  .fx-pause[hidden] { display: none; }
+  .fx-pause:hover { border-color: rgb(255 255 255 / 0.45); color: var(--ink); }
+  .fx-pause-icon { width: 9px; height: 10px; border-inline: 3px solid currentColor; box-sizing: border-box; }
+  .fx-pause[data-paused="true"] .fx-pause-icon { width: 0; height: 0; border: 0; border-left: 9px solid currentColor; border-block: 5px solid transparent; }
   .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
   .skip { position: absolute; left: 16px; top: -80px; z-index: 100; padding: 10px 16px; border-radius: var(--r-sm); background: var(--ink); color: var(--bg); font-weight: 600; }
   .skip:focus { top: 12px; }
@@ -354,18 +406,19 @@ const isHome = path === "/";
   .tap { position: relative; }
   .tap::after { content: ""; position: absolute; left: -4px; right: -4px; top: calc(50% - 22px); height: 44px; }
 
-  /* Buttons */
+  /* Buttons. The platinum gradient sits on a solid platinum colour: the black ink keeps its contrast if the gradient
+     is not painted, and the cinematic test reads the solid colour as a covered panel, not words over a backdrop. */
   .button {
     display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-    min-height: 48px; padding: 0 22px; border: 1px solid transparent; border-radius: 10px;
-    background: var(--button); color: #fff; font-weight: 600; font-size: 1rem; line-height: 1.2; text-align: center;
+    min-height: 48px; padding: 0 24px; border: 1px solid transparent; border-radius: var(--r-full);
+    background: var(--platinum); background-color: #e4e7ea; color: var(--button-ink); font-weight: 560; font-size: 1rem; line-height: 1.2; text-align: center; letter-spacing: -0.01em;
     text-decoration: none; cursor: pointer; transition: background-color 160ms ease-out, border-color 160ms ease-out, box-shadow 160ms ease-out, transform 160ms var(--ease);
   }
-  .button:hover { background: var(--button-hover); color: #fff; }
+  .button:hover { background: var(--button-hover); color: var(--button-ink); }
   .button:not(.secondary):hover { box-shadow: var(--glow); } /* the restrained glow: filled buttons under the pointer, and the one featured plan */
   .button:active { transform: translateY(1px); }
-  .button.secondary { background: transparent; border-color: var(--hairline-strong); color: var(--ink); }
-  .button.secondary:hover { background: rgb(var(--silver-rgb) / 0.08); border-color: var(--field-line-hover); }
+  .button.secondary { background: var(--frost-1); border-color: var(--hairline-strong); color: var(--ink); backdrop-filter: blur(12px); }
+  .button.secondary:hover { background: rgb(255 255 255 / 0.08); border-color: rgb(255 255 255 / 0.45); color: var(--ink); box-shadow: none; }
   .button.small { min-height: 44px; padding: 0 16px; font-size: 0.9375rem; }
   .button.wide { width: 100%; }
   .button.pill { border-radius: var(--r-full); }
@@ -381,9 +434,10 @@ const isHome = path === "/";
   .section-head { max-width: 720px; margin-bottom: clamp(32px, 4vw, 48px); }
   .section-head.center { margin-inline: auto; text-align: center; }
   .section-head p:not(.eyebrow) { margin-top: 14px; max-width: 64ch; font-size: 1.125rem; color: var(--muted); }
-  .eyebrow { display: inline-flex; align-items: center; gap: 8px; margin: 0 0 14px; color: var(--cyan); font-size: 0.8125rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; }
+  .eyebrow { display: inline-flex; align-items: center; gap: 10px; margin: 0 0 16px; color: var(--cyan); font: 400 0.75rem/1.4 var(--mono); letter-spacing: 0.06em; text-transform: uppercase; }
+  .eyebrow::before { content: ""; flex: none; width: 6px; height: 6px; border-radius: 50%; background: var(--cyan); box-shadow: 0 0 10px 1px rgb(var(--blue-rgb) / 0.9); }
   .panel { background: var(--panel); border: 1px solid var(--hairline); border-radius: var(--r-lg); }
-  .chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: var(--r-full); background: rgb(var(--cyan-rgb) / 0.1); color: var(--cyan); font-size: 0.8125rem; font-weight: 600; line-height: 1.3; }
+  .chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: var(--r-full); border: 1px solid rgb(var(--cyan-rgb) / 0.22); background: rgb(var(--cyan-rgb) / 0.06); color: var(--cyan); font: 400 0.75rem/1.3 var(--mono); letter-spacing: 0.02em; }
   .chip.blue { background: var(--accent-soft); color: var(--link); }
   .chip.plain { background: var(--surface-strong); color: var(--body); }
   .ticks { display: grid; gap: 10px; list-style: none; }
@@ -409,7 +463,7 @@ const isHome = path === "/";
   .faq details p { padding: 0 0 20px; max-width: 70ch; color: var(--body); }
   @media (prefers-reduced-motion: reduce) { .faq summary .icon { transition: none; } }
 
-  .cta-band { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 20px 32px; padding: clamp(24px, 4vw, 40px); border: 1px solid rgb(var(--blue-rgb) / 0.4); border-radius: var(--r-lg); background: rgb(var(--blue-rgb) / 0.1); }
+  .cta-band { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 20px 32px; padding: clamp(24px, 4vw, 40px); border: 1px solid var(--hairline-strong); border-radius: var(--r-lg); background: radial-gradient(120% 140% at 0% 0%, rgb(var(--blue-rgb) / 0.16), transparent 60%), var(--panel); }
   .cta-band h2 { font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2rem); }
   .cta-band p { margin-top: 8px; max-width: 60ch; color: var(--body); }
   .cta-actions { display: flex; flex-wrap: wrap; gap: 12px; }
@@ -420,8 +474,8 @@ const isHome = path === "/";
   /* Header */
   .site-head {
     position: sticky; top: 0; z-index: 50; height: var(--nav-h);
-    background: rgb(var(--bg-rgb) / 0.86); border-bottom: 1px solid var(--hairline-soft);
-    backdrop-filter: saturate(140%) blur(12px);
+    background: rgb(0 0 0 / 0.62); border-bottom: 1px solid var(--hairline-soft);
+    backdrop-filter: saturate(120%) blur(14px);
   }
   .head-row { display: flex; align-items: center; gap: 16px; height: 100%; }
   .brand { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); font-weight: 650; font-size: 1.0625rem; letter-spacing: -0.01em; text-decoration: none; white-space: nowrap; }
@@ -434,7 +488,7 @@ const isHome = path === "/";
   @media (max-width: 559px) { .site-head .brand-logo { height: 40px; } }
   .nav { display: none; margin-left: auto; }
   .nav-list { display: flex; gap: 4px; list-style: none; }
-  .nav-link { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; border-radius: var(--r-sm); color: var(--body); font-size: 0.9375rem; font-weight: 500; text-decoration: none; white-space: nowrap; transition: color var(--dur-1) ease, background-color var(--dur-1) ease; }
+  .nav-link { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; border-radius: var(--r-full); color: var(--body); font-size: 0.9375rem; font-weight: 500; text-decoration: none; white-space: nowrap; transition: color var(--dur-1) ease, background-color var(--dur-1) ease; }
   .nav-link:hover { color: var(--ink); background: rgb(var(--silver-rgb) / 0.08); }
   .nav-link[aria-current], .nav-link.is-current { color: var(--ink); background: rgb(var(--silver-rgb) / 0.1); }
   /* Services: a short list under its button */
@@ -446,7 +500,7 @@ const isHome = path === "/";
   .drop[open] > summary .icon { transform: rotate(180deg); }
   .drop-panel {
     position: absolute; top: calc(100% + 10px); left: 0; z-index: 60; display: grid; min-width: 272px; padding: 8px;
-    list-style: none; border: 1px solid var(--hairline-strong); border-radius: var(--r-md); background: var(--panel); box-shadow: var(--shadow);
+    list-style: none; border: 1px solid var(--hairline-strong); border-radius: var(--r-md); background: rgb(11 12 14 / 0.96); box-shadow: var(--shadow); backdrop-filter: blur(16px);
   }
   .drop[open] > .drop-panel { animation: drop-in var(--dur-1) var(--ease-out); }
   @keyframes drop-in { from { opacity: 0; transform: translateY(-4px); } }
@@ -570,12 +624,12 @@ const isHome = path === "/";
   th { color: var(--ink); font-weight: 600; }
 
   /* Footer */
-  .site-foot { margin-top: auto; padding: clamp(48px, 6vw, 72px) 0 28px; background: var(--bg-deep); border-top: 1px solid var(--hairline-soft); font-size: 0.9375rem; }
+  .site-foot { margin-top: auto; padding: clamp(56px, 7vw, 88px) 0 28px; background: radial-gradient(60% 80% at 15% 0%, rgb(var(--blue-rgb) / 0.07), transparent 70%), #000; border-top: 1px solid var(--hairline-soft); font-size: 0.9375rem; }
   .foot-top { display: grid; gap: 40px; }
   .foot-brand p { max-width: 36ch; margin: 14px 0 16px; color: var(--muted); }
   .foot-mail { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-weight: 600; text-decoration: none; overflow-wrap: anywhere; }
   .foot-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 20px; }
-  .foot-cols h2 { margin-bottom: 10px; font-size: 0.8125rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+  .foot-cols h2 { margin-bottom: 10px; font: 400 0.75rem/1.4 var(--mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--dim); background: none; -webkit-text-fill-color: currentColor; }
   .foot-cols ul { list-style: none; }
   /* (critique round 7: on a phone a link that wraps to two lines lost its spacing, so the rows ran 30/36px) the space
      above and below each link is padding, so a wrapped link keeps the same gap to its neighbours as a one-line link */

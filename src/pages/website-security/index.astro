@@ -71,14 +71,16 @@ const pageData = {
   areaServed: [{ "@type": "AdministrativeArea", name: "Southern Minnesota" }, { "@type": "Country", name: "United States" }],
 };
 ---
-<Base title="Website Security Checks & Repairs · Nuxy Automation" description="Free website health consultation, repairs at a fixed written price, and security assessments done only with the owner’s written authorization." wide>
+{/* no graphite field: this hero's own clip is the moving background (a field under it would be hidden and
+    still cost the GPU, and a black frame of the clip must leave the page as it was: tests/cinematic.test.mjs) */}
+<Base field={false} title="Website Security Checks & Repairs · Nuxy Automation" description="Free website health consultation, repairs at a fixed written price, and security assessments done only with the owner’s written authorization." wide>
   <script slot="head" type="application/ld+json" set:html={JSON.stringify(pageData)} />
   <div class="wrap ws">
   <section class="ws-hero cine-host">
     <CinematicLoop id="security" backdrop eager />
     <div class="ws-hero-copy">
     <p class="eyebrow">Website security &amp; repairs</p>
-    <h1>Protect Your Website. Fix Problems. Keep Your Business Running.</h1>
+    <h1>Protect Your Website. Fix Problems. Keep Your Business <span class="ser">Running.</span></h1>
     <p class="lead">Nuxy helps businesses identify technical problems, improve website reliability, and address verified security concerns through authorized assessments and professional repairs.</p>
     <div class="ws-actions">
       <a class="button" href={ask(check.want)} data-track="cta_ws_check">{check.cta}</a>
@@ -97,7 +99,7 @@ const pageData = {
   </section>
 
   <section class="ws-section" id="services" aria-labelledby="offers-h">
-    <h2 id="offers-h">Four Ways We Can Help</h2>
+    <h2 id="offers-h">Four Ways We Can <span class="ser">Help</span></h2>
     <p class="ws-sub">Start with the free look. Everything after it is optional, and priced in writing before it starts.</p>
     <div class="ws-offers">
       {health.map((o) => (
@@ -124,7 +126,7 @@ const pageData = {
   </section>
 
   <section class="ws-section" id="authorization" aria-labelledby="auth-h">
-    <h2 id="auth-h">What Needs Your Written Authorization</h2>
+    <h2 id="auth-h">What Needs Your Written <span class="ser">Authorization</span></h2>
     <p class="ws-sub">A public website is not an invitation to test it. Here is exactly where the line is.</p>
     <div class="ws-lines">
       <div class="panel ws-line">
@@ -144,7 +146,7 @@ const pageData = {
   </section>
 
   <section class="ws-section" aria-labelledby="flow-h">
-    <h2 id="flow-h">How It Works</h2>
+    <h2 id="flow-h">How It <span class="ser">Works</span></h2>
     <ol class="ws-flow" role="list">
       {flow.map((s, i) => (
         <li><span class="ws-num" aria-hidden="true">{i + 1}</span><div><h3>{titleCase(s.title)}</h3><p>{s.text}</p></div></li>
@@ -153,7 +155,7 @@ const pageData = {
   </section>
 
   <section class="ws-section" aria-labelledby="limits-h">
-    <h2 id="limits-h">What We Promise, and What We Don’t</h2>
+    <h2 id="limits-h">What We Promise, and What We <span class="ser">Don’t</span></h2>
     <ul class="ws-limits" role="list">
       {limits.map((l) => (
         <li><Icon name={l.icon} /><div><h3>{titleCase(l.title)}</h3><p>{l.text}</p></div></li>
@@ -162,14 +164,14 @@ const pageData = {
   </section>
 
   <section class="ws-section" aria-labelledby="ws-faq-h">
-    <h2 id="ws-faq-h">Common Questions</h2>
+    <h2 id="ws-faq-h">Common <span class="ser">Questions</span></h2>
     <dl class="ws-faq">
       {faqs.map(([q, a]) => (<div><dt>{q}</dt><dd>{a}</dd></div>))}
     </dl>
   </section>
 
   <section class="ws-section ws-cta" aria-labelledby="ws-cta-h">
-    <h2 id="ws-cta-h">Start with a Free Look at Your Website</h2>
+    <h2 id="ws-cta-h">Start with a <span class="ser">Free</span> Look at Your Website</h2>
     <p>Tell us your website’s address and what worries you. Within one business day you’ll hear back from a person, with what we saw and what we’d do first. Nothing is tested, changed or charged until you agree in writing.</p>
     <div class="ws-actions">
       <a class="button" href={ask(check.want)} data-track="cta_ws_check">{check.cta}</a>

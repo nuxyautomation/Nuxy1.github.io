@@ -57,6 +57,10 @@ async function open({ width = 390, height = 800, base = site, ...options } = {})
       tab.beacons.push(Object.fromEntries(new URLSearchParams(req.postData() ?? "")));
       return route.fulfill({ status: 204 });
     }
+    // /book/ asks the inquiry service for open times as it loads: answered here with none (test data, nothing sent)
+    if (new URL(req.url()).pathname === "/api/consultations/availability") {
+      return route.fulfill({ status: 200, contentType: "application/json", headers: { "access-control-allow-origin": "*" }, body: '{"starts":[]}' });
+    }
     tab.outside.push(`${req.method()} ${req.url()}`);
     return route.abort();
   });

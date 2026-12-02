@@ -94,7 +94,11 @@ test("the published build holds exactly the video files the manifest lists, each
   const media = join(dist, "media");
   // a published client project keeps its pictures in a folder of its own (/media/<client>/, checked by stage.test.mjs)
   const clientDirs = new Set(caseStudies.flatMap((c) => [...(c.shots ?? []).map((s) => s.src), c.video?.src].filter(Boolean)).map((s) => s.split("/").slice(0, 3).join("/")));
-  const there = existsSync(media) ? readdirSync(media).map((n) => `/media/${n}`).filter((p) => !clientDirs.has(p)).sort() : [];
+  const there = existsSync(media) ? readdirSync(media).map((n) => `/media/${n}`).filter((p) => !clientDirs.has(p) && p !== "/media/flagship").sort() : [];
+  // (flagship 2026-12: the GetLayers Studio clip, its still and the effects' posters and texture live in a folder of
+  // their own, recorded in docs/flagship/studio-credit-ledger.json and getlayers.json; nothing else may sit there)
+  const flagship = (d, at = "") => readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? flagship(join(d, e.name), `${at}${e.name}/`) : [`${at}${e.name}`]));
+  assert.deepEqual(existsSync(join(media, "flagship")) ? flagship(join(media, "flagship")).sort() : [], ["holocloth/bump-scratches.jpg", "holocloth/poster.webp", "mobius-loop.mp4", "mobius-loop.webm", "mobius-still.webp", "ring-poster.webp"], "the flagship media folder holds exactly its files");
   assert.deepEqual(there, [...new Set(listed.map((f) => f.src))].sort(), "nothing else is in dist/media");
   // No demo is claimed until all three have real files: the portfolio and its player are then not on the page at all.
   const html = readFileSync(join(dist, "creative-studio", "index.html"), "utf8");
@@ -428,10 +432,12 @@ test("the visitor's pause button stops the loop for good (WCAG 2.2.2), works by 
 });
 
 // ---------------------------------------------------------------------------------------------------------------
-// Backdrops: the loop behind the words of the home, websites, automation and security heroes
+// Backdrops: the loop behind the words of the websites, automation and security heroes
 // ---------------------------------------------------------------------------------------------------------------
 
-const BACKDROPS = { "/": "hero", "/websites/": "web-development", "/automation/": "automation", "/website-security/": "security" };
+// (flagship 2026-12: the home hero no longer plays a clip behind its words; its centerpiece is the particle core in a
+// column of its own, tested in flagship.test.mjs. The "hero" clip and its files stay for any page that wants it.)
+const BACKDROPS = { "/websites/": "web-development", "/automation/": "automation", "/website-security/": "security" };
 const backdrop = ".cine-host > .cine.backdrop";
 // (a hero whose words stack over its clip below this width shows no clip there: websites/index.astro, site audit 2026-11-21)
 const STACKED = { "/websites/": 1024 };

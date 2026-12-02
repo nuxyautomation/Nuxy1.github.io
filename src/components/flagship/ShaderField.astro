@@ -1,0 +1,138 @@
+---
+// GetLayers Shader Backgrounds, preset "gradient-graphite" (Graphite), built to its prompt: the shader verbatim
+// (src/lib/getlayers/shader-bg/shaders.ts) fed the preset's exact uniforms (uniforms.ts, generated from the prompt).
+// Used selectively, as a brushed-graphite sheen behind the top of an inner page: low opacity, faded into the black
+// at its edges, so the words above it keep the page's contrast. Decoration only (aria-hidden). Without WebGL2 or
+// JavaScript nothing shows and the page is plain black.
+---
+<div class="field" aria-hidden="true" data-shader-field><canvas></canvas></div>
+
+<script>
+  import { whenNear, loop, loseContext, freshCanvas } from "../../scripts/flagship/stage";
+  import { VERT, FRAG } from "../../lib/getlayers/shader-bg/shaders";
+  import { UNIFORMS } from "../../lib/getlayers/shader-bg/uniforms";
+  import { specialise } from "../../lib/getlayers/shader-bg/specialise";
+  // the preset's int switches as constants (same values): see specialise.ts for why
+  const FRAG_FOR_PRESET = specialise(FRAG, UNIFORMS);
+
+  const host = document.querySelector<HTMLElement>("[data-shader-field]");
+  if (host) {
+    whenNear(host, async ({ still, tier }) => {
+      const canvas = host.querySelector("canvas")!;
+      if (tier === "low") return; // a software GPU draws it on the processor: the page stays plain black
+      const gl = canvas.getContext("webgl2", { alpha: false, antialias: false, depth: false, stencil: false, premultipliedAlpha: false, preserveDrawingBuffer: false });
+      if (!gl) throw new Error("no WebGL2");
+      const sh = (type: number, src: string) => {
+        const s = gl.createShader(type)!;
+        gl.shaderSource(s, src);
+        gl.compileShader(s);
+        return s;
+      };
+      const prog = gl.createProgram()!;
+      const shaders = [sh(gl.VERTEX_SHADER, VERT), sh(gl.FRAGMENT_SHADER, FRAG_FOR_PRESET)];
+      shaders.forEach((s) => gl.attachShader(prog, s));
+      gl.linkProgram(prog);
+      // compile off the main thread where the browser can (KHR_parallel_shader_compile): the page never waits on it
+      const parallel = gl.getExtension("KHR_parallel_shader_compile");
+      if (parallel) {
+        const started = performance.now();
+        while (!gl.getProgramParameter(prog, parallel.COMPLETION_STATUS_KHR)) {
+          if (performance.now() - started > 8000 || gl.isContextLost()) {
+            loseContext(gl);
+            freshCanvas(canvas);
+            throw new Error("graphite shader took too long to compile");
+          }
+          await new Promise((r) => requestAnimationFrame(r));
+        }
+      }
+      if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) {
+        const log = gl.getProgramInfoLog(prog) || shaders.map((s) => gl.getShaderInfoLog(s)).join(" ");
+        loseContext(gl);
+        freshCanvas(canvas);
+        throw new Error(log || "link");
+      }
+      gl.useProgram(prog);
+      const buf = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+      const aPos = gl.getAttribLocation(prog, "aPos");
+      gl.enableVertexAttribArray(aPos);
+      gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0);
+
+      // the preset's uniforms, exactly as the prompt lists them
+      for (const [name, type, value] of UNIFORMS) {
+        const at = gl.getUniformLocation(prog, name);
+        if (!at) continue;
+        const v = value as number & number[];
+        if (type === "int") gl.uniform1i(at, v);
+        else if (type === "float") gl.uniform1f(at, v);
+        else if (type === "vec2") gl.uniform2fv(at, v);
+        else if (type === "vec3") gl.uniform3fv(at, v);
+        else if (type === "vec3[8]") gl.uniform3fv(at, new Float32Array(v));
+        else if (type === "float[8]") gl.uniform1fv(at, new Float32Array(v));
+      }
+      // samplers: unit 0 the photo (none: a 1x1 opaque-black texture, u_image = 0), unit 1 the ASCII atlas. ASCII is
+      // off in this preset (u_ascii = 0), so the atlas is never read; a 1x1 placeholder keeps the sampler complete.
+      const tex = [0, 1].map((unit) => {
+        const t = gl.createTexture();
+        gl.activeTexture(gl.TEXTURE0 + unit);
+        gl.bindTexture(gl.TEXTURE_2D, t);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([0, 0, 0, 255]));
+        return t;
+      });
+      gl.uniform1i(gl.getUniformLocation(prog, "u_photo"), 0);
+      gl.uniform1i(gl.getUniformLocation(prog, "u_asciiAtlas"), 1);
+      const uRes = gl.getUniformLocation(prog, "u_res");
+      const uTime = gl.getUniformLocation(prog, "u_time");
+
+      // backing store: CSS size x min(dpr, 2), scaled down so the long edge is at most 1600px
+      const size = () => {
+        const r = host.getBoundingClientRect();
+        let w = r.width * Math.min(devicePixelRatio || 1, 2), h = r.height * Math.min(devicePixelRatio || 1, 2);
+        const k = Math.min(1, 1600 / Math.max(w, h, 1));
+        canvas.width = Math.max(1, Math.round(w * k));
+        canvas.height = Math.max(1, Math.round(h * k));
+        gl.viewport(0, 0, canvas.width, canvas.height);
+        gl.uniform2f(uRes, canvas.width, canvas.height);
+      };
+      let time = 0;
+      const draw = () => {
+        gl.uniform1f(uTime, time);
+        gl.drawArrays(gl.TRIANGLES, 0, 3);
+      };
+      size();
+      draw();
+      host.classList.add("is-drawn");
+      const ro = new ResizeObserver(() => {
+        size();
+        draw();
+      });
+      ro.observe(host);
+      // 1 rad/s, mod 2π: one seamless loop every 6.283 s. Reduced motion: time frozen, drawn only on change.
+      const stop = still ? () => {} : loop(host, (dt) => {
+        time = (time + Math.min(dt, 0.1)) % (Math.PI * 2);
+        draw();
+      });
+      return () => {
+        stop();
+        ro.disconnect();
+        tex.forEach((t) => gl.deleteTexture(t));
+        gl.deleteBuffer(buf);
+        gl.deleteProgram(prog);
+        loseContext(gl);
+        freshCanvas(canvas); // a context lost on purpose never comes back: the next mount draws on a blank copy
+        host.classList.remove("is-drawn");
+      };
+    });
+  }
+</script>
+
+<style>
+  .field {
+    position: absolute; inset: 0 0 auto; z-index: -1; height: min(78vh, 720px); pointer-events: none; overflow: hidden;
+    -webkit-mask-image: radial-gradient(90% 100% at 70% 0%, #000 0%, transparent 75%); mask-image: radial-gradient(90% 100% at 70% 0%, #000 0%, transparent 75%);
+  }
+  .field canvas { display: block; width: 100%; height: 100%; opacity: 0; transition: opacity 1200ms var(--ease); }
+  .field.is-drawn canvas { opacity: 0.2; }
+  @media (prefers-reduced-motion: reduce) { .field canvas { transition: none; } }
+</style>

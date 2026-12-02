@@ -1,5 +1,6 @@
 ---
 import { titleCase } from "../../lib/title-case";
+import Ser from "../../components/Ser.astro";
 import { noWidow } from "../../lib/no-widow";
 // Portfolio: the example websites and the example store (data/demo-sites.ts), each with its industry, project type,
 // features, the services it shows, a computer-and-phone picture, the viewer (/examples/<slug>/) and the demo itself.
@@ -14,6 +15,7 @@ import Base from "../../layouts/Base.astro";
 import Icon from "../../components/Icon.astro";
 import DeviceShot from "../../components/DeviceShot.astro";
 import CaseStudy from "../../components/CaseStudy.astro";
+import ImageCorridor from "../../components/flagship/ImageCorridor.astro";
 import VideoTeasers from "../../components/VideoTeasers.astro";
 import { demos } from "../../data/creative";
 import { demosReady } from "../../data/cinematic";
@@ -90,7 +92,7 @@ const count = (n: number, one: string, many: string) => `${["no", "one", "two", 
     <div class="wrap pf-grid">
       <div>
         <p class="eyebrow">Our work</p>
-        <h1>{clients.length === 0 ? "Concept Demonstrations You Can Click Through" : "Client Projects and Concept Demonstrations You Can Click Through"}</h1>
+        <h1>{clients.length === 0 ? "Concept Demonstrations You Can Click" : "Client Projects and Concept Demonstrations You Can Click"} <span class="ser">Through</span></h1>
         {/* (critique 11-17: two sentences, so "each built for a made-up business" can't be read as covering the client) */}
         <p class="lead">{clients.length > 0 && `${count(clients.length, "real client website", "real client websites").replace(/^\w/, (c) => c.toUpperCase())} ${clients.length === 1 ? "comes" : "come"} first. Then `}{clients.length > 0 ? count(sites, "business website", "business websites") : count(sites, "business website", "business websites").replace(/^\w/, (c) => c.toUpperCase())} and {count(stores, "online store", "online stores")}, each built for a made-up business so you can see the layout, features and finish we aim for. Open any of them on a computer or a phone, and try the forms.</p>
         {clients.length === 0 ? (
@@ -120,7 +122,7 @@ const count = (n: number, one: string, many: string) => `${["no", "one", "two", 
       <div class="wrap">
         <div class="section-head">
           <p class="eyebrow">{clients.length === 1 ? "Real client project" : "Real client projects"}</p>
-          <h2 id="clients-h">{clients.length === 1 ? "Work for a Real Business" : "Work for Real Businesses"}</h2>
+          <h2 id="clients-h"><Ser text={clients.length === 1 ? "Work for a Real Business" : "Work for Real Businesses"} /></h2>
           <p>{anyStaged ? "Real websites for real businesses. This is a staged preview: a project goes live here only once its client approves it in writing." : clients.length === 1 ? "Shown with the client's permission." : "Each one is shown with the client's permission."}</p>
         </div>
         <div class="clients">{clients.map((c) => <CaseStudy study={c} />)}</div>
@@ -130,10 +132,13 @@ const count = (n: number, one: string, many: string) => `${["no", "one", "two", 
 
   <section class="section cases" id="concepts" aria-labelledby="concepts-h">
     <div class="wrap">
-      <div class="section-head">
-        <p class="eyebrow">Concept demonstrations</p>
-        <h2 id="concepts-h">Made-Up Businesses, Real Websites</h2>
-        <p>Each one shows what a website level can do, and each is a working site you can open and try.</p>
+      <div class="fx-head">
+        <div class="section-head">
+          <p class="eyebrow">Concept demonstrations</p>
+          <h2 id="concepts-h">Made-Up Businesses, Real <span class="ser">Websites</span></h2>
+          <p>Each one shows what a website level can do, and each is a working site you can open and try.</p>
+        </div>
+        <ImageCorridor images={["fernway-lawn", "mossgate-cleaning", "quillfern-candles", "halvane-audio", "lantern-row-barbers"].map((n) => `/images/examples/${n}-desktop-640.webp`)} caption="The concept demonstrations below, in one corridor. All five are made-up businesses." />
       </div>
       <div class="pf-tools" data-pf-tools hidden>
         <div class="pf-filter" role="group" aria-label="Show examples by website level" data-pf-filter>
@@ -192,7 +197,7 @@ const count = (n: number, one: string, many: string) => `${["no", "one", "two", 
     <div class="wrap">
       <div class="section-head">
         <p class="eyebrow">Technical work</p>
-        <h2 id="technical-h">Automations, with the Code</h2>
+        <h2 id="technical-h">Automations, with the <span class="ser">Code</span></h2>
         <p>Technical work, kept apart from the website concepts: {count(examples.length, "working automation", "working automations")}, published as open source with automated tests and plain-English docs. Each example page walks through a sample business’s week, start to finish.</p>
       </div>
       <ul class="tech grid-2" role="list">
@@ -215,7 +220,7 @@ const count = (n: number, one: string, many: string) => `${["no", "one", "two", 
     <div class="wrap">
       <div class="cta-band">
         <div>
-          <h2>Want Something Like This for Your Business?</h2>
+          <h2>Want Something Like This for Your <span class="ser">Business?</span></h2>
           <p>Tell us what you need. Within one business day you’ll get a written plan and a fixed price, with nothing charged until you agree.</p>
         </div>
         <div class="cta-actions">
@@ -375,6 +380,10 @@ const count = (n: number, one: string, many: string) => `${["no", "one", "two", 
   .tech-item .tech-svc { margin-top: auto; padding-top: 10px; border-top: 1px solid var(--hairline-soft); color: var(--muted); }
   .tech-links { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
   @media (max-width: 479px) { .tech-links .button { width: 100%; } }
+  /* (flagship 2026-12) a section head beside its GetLayers visual */
+  .fx-head { display: grid; gap: 28px; margin-bottom: clamp(32px, 4vw, 48px); }
+  .fx-head .section-head { margin-bottom: 0; }
+  @media (min-width: 1024px) { .fx-head { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: 56px; } }
 </style>
 
 <script>

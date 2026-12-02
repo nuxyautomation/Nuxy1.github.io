@@ -12,11 +12,11 @@ const price = (id: string) => serviceById[id].price;
 ---
 <Base title="Demo salon · Nuxy Automation" description="See online booking, reminders, missed-call text-back, instant replies and review requests working on a made-up salon.">
   <script slot="head" type="application/ld+json" set:html={JSON.stringify(crumbs([["Demo salon", "/demo/"]]))} />
-  <h1>See It Working</h1>
+  <h1>See It <span class="ser">Working</span></h1>
   <p class="lead">{salon} is a made-up salon: no real business, people or phone numbers. This is what the services look like once they’re set up. The highlighted parts are filled in automatically for each client.</p>
 
   <section class="exhibit" aria-labelledby="ex-booking">
-    <h2 id="ex-booking">Online Booking</h2>
+    <h2 id="ex-booking">Online <span class="ser">Booking</span></h2>
     <p class="note">Before, clients had to call. After, they book themselves from the website, Google and Instagram. <a href="/solutions/#booking">{serviceById.booking.name}: {price("booking")}</a></p>
     <div class="switch">
       <input class="sr" type="radio" name="booking-view" id="view-before" checked />
@@ -93,7 +93,7 @@ const price = (id: string) => serviceById[id].price;
   </section>
 
   <section class="close" aria-labelledby="ex-yours">
-    <h2 id="ex-yours">Want This for Your Business?</h2>
+    <h2 id="ex-yours">Want This for Your <span class="ser">Business?</span></h2>
     <p>Everything above is built inside your own accounts, with the booking tool you already use where possible. Fixed prices, in writing, no calls needed.</p>
     <p class="actions"><a class="button" href="/contact/?want=automation" data-track="cta_demo_quote">Get a Free Quote</a> <a href="/solutions/">See all services and prices</a></p>
   </section>

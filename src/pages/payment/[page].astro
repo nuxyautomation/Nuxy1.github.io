@@ -20,7 +20,7 @@ const thanks = page === "thanks";
     <span class="badge"><Icon name={thanks ? "clock" : "arrowCounterClockwise"} /></span>
     {thanks ? (
       <>
-        <h1>Thanks, We’re Confirming Your Payment</h1>
+        <h1>Thanks, We’re <span class="ser">Confirming</span> Your Payment</h1>
         <p class="lead">Stripe sent you back to us, which means the payment finished on their side.</p>
         <h2 class="next-h">What happens next</h2>
         <ol class="next" role="list">
@@ -31,7 +31,7 @@ const thanks = page === "thanks";
       </>
     ) : (
       <>
-        <h1>Payment Not Finished</h1>
+        <h1>Payment Not <span class="ser">Finished</span></h1>
         <p class="lead">You left Stripe’s page before paying, so nothing was charged.</p>
         <p>The payment link NUXY sent you works for 24 hours from when it was made: open it again to finish. After that, ask us for a new one.</p>
       </>

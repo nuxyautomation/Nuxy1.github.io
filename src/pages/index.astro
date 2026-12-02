@@ -14,7 +14,9 @@ import { noWidow } from "../lib/no-widow";
 // "faq", "work", ...), or the forwarding script would send the visitor away.
 import Base from "../layouts/Base.astro";
 import Icon from "../components/Icon.astro";
-import CinematicLoop from "../components/CinematicLoop.astro";
+import IntelligenceCore from "../components/flagship/IntelligenceCore.astro";
+import RefractPane from "../components/flagship/RefractPane.astro";
+import AuroraField from "../components/flagship/AuroraField.astro";
 import AutopilotDemos from "../components/AutopilotDemos.astro";
 import DemoStrip from "../components/DemoStrip.astro";
 import CaseStudy from "../components/CaseStudy.astro";
@@ -113,12 +115,13 @@ const business = {
 <Base title="Nuxy Automation · Websites, Automation & Website Care" wide>
   <script slot="head" type="application/ld+json" set:html={JSON.stringify(business)} />
 
-  <section class="hero cine-host" data-hero>
-    <CinematicLoop id="hero" backdrop eager />
+  {/* Flagship 2026-12: the copy on pure black beside the living intelligence core (GetLayers Particle Forms), which
+      rebuilds itself through three stages of the work. The words never sit over the particles (the core's own column). */}
+  <section class="hero" data-hero>
     <div class="wrap hero-grid">
       <div class="hero-copy">
-        <p class="eyebrow">Websites, automation & website care<span class="ey-sep"> · </span><span class="ey-place">Faribault, MN</span></p>
-        <h1><span>Websites That Stand Out.</span> <span>Systems That Save You Time.</span></h1>
+        <p class="eyebrow"><span class="ey-what">Websites, automation & website care</span><span class="ey-sep"> · </span><span class="ey-place">Faribault, MN</span></p>
+        <h1><span>Websites That Stand Out.</span> <span>Systems That Save You <span class="ser">Time.</span></span></h1>
         <p class="hero-lead">Custom websites and practical automation built around your business. Clear prices in writing, and everything set up in your own accounts.</p>
         <div class="hero-actions">
           <a class="button" href="/contact/" data-track="cta_hero">Get a Free Quote<Icon name="arrowRight" /></a>
@@ -126,6 +129,7 @@ const business = {
         </div>
         <div class="hero-price-clip"><ul class="hero-price" aria-label="Starting prices">{startPrices.map((p) => <li>{p.href ? <a href={p.href}>{p.text}</a> : p.text}</li>)}</ul></div>
       </div>
+      <div class="hero-core"><IntelligenceCore /></div>
     </div>
   </section>
 
@@ -133,13 +137,13 @@ const business = {
     <div class="wrap">
       <div class="section-head">
         <p class="eyebrow">What we do</p>
-        <h2 id="do-h">What Can Nuxy Do for Your Business?</h2>
+        <h2 id="do-h">What Can Nuxy Do for Your <span class="ser">Business?</span></h2>
         <p>Three kinds of work, each with its starting price.</p>
       </div>
       <div class="grid-3">
-        {categories.map((c) => (
+        {categories.map((c, i) => (
           <article class="prim cat reveal">
-            <div class="prim-head"><span class="prim-icon"><Icon name={c.icon} /></span><h3>{titleCase(c.title)}</h3></div>
+            <div class="prim-head"><span class="prim-n" aria-hidden="true">0{i + 1}</span><span class="prim-icon"><Icon name={c.icon} /></span><h3>{titleCase(c.title)}</h3></div>
             <p>{c.text}</p>
             <p class="prim-price">{c.price}</p>
             <a class="text-link" href={c.href} data-track={c.track}>{c.cta}<Icon name="arrowRight" /></a>
@@ -156,7 +160,7 @@ const business = {
       <div class="web-head">
         <div class="section-head">
           <p class="eyebrow">Our work</p>
-          <h2 id="portfolio-h">{hasClients ? "Client Projects and Concept Demonstrations" : "Concept Demonstrations: Real Websites for Made-Up Businesses"}</h2>
+          <h2 id="portfolio-h">{hasClients ? <>Client <span class="ser">Projects</span> and Concept Demonstrations</> : <>Concept Demonstrations: Real Websites for Made-Up <span class="ser">Businesses</span></>}</h2>
           <p>{hasClients
             ? `Real client work first, ${anyStaged ? "published only once the client approves in writing" : "shown with permission"}. After it, concept demonstrations: websites for made-up businesses that you can open and try.`
             : "None of them is a client project. They are websites and an online store built to show what Nuxy can build. Open one to try it at full size, on a computer or a phone."}</p>
@@ -173,10 +177,13 @@ const business = {
 
   <section class="section" id="website-levels" aria-labelledby="levels-h">
     <div class="wrap">
-      <div class="section-head">
-        <p class="eyebrow">Website levels and prices</p>
-        <h2 id="levels-h">Four Website Levels, From Simple to Bespoke</h2>
-        <p>Each level adds design, motion and engineering, and the price follows the work. Interactive 3D and scroll storytelling (a page that unfolds scene by scene as you scroll) start at Immersive: they are not part of Business or Signature.</p>
+      <div class="lv-head">
+        <div class="section-head">
+          <p class="eyebrow">Website levels and prices</p>
+          <h2 id="levels-h">Four Website Levels, From Simple to <span class="ser">Bespoke</span></h2>
+          <p>Each level adds design, motion and engineering, and the price follows the work. Interactive 3D and scroll storytelling (a page that unfolds scene by scene as you scroll) start at Immersive: they are not part of Business or Signature.</p>
+        </div>
+        <RefractPane caption="An Immersive-level layer: a clip made with an AI design studio, seen through live fluted glass." hint="Move the pointer over it." />
       </div>
       <LevelRail compact />
       <p class="more">
@@ -199,7 +206,7 @@ const business = {
     <div class="wrap">
       <div class="section-head">
         <p class="eyebrow">Why Nuxy</p>
-        <h2 id="why-h">Fair Prices, Work You Own, One Person to Talk To</h2>
+        <h2 id="why-h">Fair Prices, Work You <span class="ser">Own</span>, One Person to Talk To</h2>
       </div>
       <ul class="trust">
         {trust.map((t) => (
@@ -218,7 +225,7 @@ const business = {
     <div class="wrap">
       <div class="section-head">
         <p class="eyebrow">Easy handover</p>
-        <h2 id="handover-h">Your Website. Your Control. <span class="nw-line">None of the Technical Headaches.</span></h2>
+        <h2 id="handover-h">Your Website. Your <span class="ser">Control.</span> <span class="nw-line">None of the Technical Headaches.</span></h2>
         <p>From getting your website online to connecting your business tools, Nuxy helps make the complicated parts simple. We guide you through the decisions that matter and handle the technical work covered by your project. No sales call and no long contract: nothing is charged until you agree to the written plan (<a href="/about/#how-we-work">how a job runs</a>).</p>
       </div>
       <ol class="ho-steps" role="list">
@@ -229,8 +236,9 @@ const business = {
   </section>
 
   <section class="final" aria-labelledby="final-h" data-final>
+    <AuroraField />
     <div class="wrap"><div class="final-box">
-      <h2 id="final-h">A Fixed Price in Writing Within One Business Day</h2>
+      <h2 id="final-h">A Fixed Price in <span class="ser">Writing</span> Within One Business Day</h2>
       <p>Tell us about your business and what you need. The price comes with a written recommendation, and no sales call is required.</p>
       <div class="final-actions">
         <a class="button" href="/contact/" data-track="cta_final">Get a Free Quote<Icon name="arrowRight" /></a>
@@ -279,78 +287,65 @@ const business = {
 
 
 <style>
-  /* (2026-11-17) The studio hero: the copy in one column on the page colour, the graphite object (H1/H3, a 16:9 loop)
-     at full brightness to its right. No part of the picture sits under a word: from 1200px a page-colour band
-     (::before) covers the copy column and fades out past it, so the text contrast is the page's own. */
-  .hero { position: relative; padding: clamp(40px, 7vw, 72px) 0 clamp(48px, 7vw, 72px); overflow: hidden; }
-  .hero-grid { position: relative; display: grid; }
-  .hero-copy { max-width: 36rem; }
-  .hero :global(.cine.backdrop)::after { background: none; }
-  /* (critique round 5) the two mask gradients must intersect: by default mask layers add up, so wherever one gradient was
-     solid the other's fade did nothing, and the picture kept a hard top edge under the menu (1440) and a hard right and
-     bottom edge on a phone. Intersected, every edge fades into the page. */
-  .hero :global(.cine.backdrop) { -webkit-mask-composite: source-in; mask-composite: intersect; }
-  @media (min-width: 1200px) {
-    /* the hero is at most one 16:9 frame tall; the frame is pinned right and runs a little off the edge (its right strip
-       is empty studio), so the object starts after the copy column at every width from 1200 up */
-    .hero { --hh: clamp(600px, calc(100svh - 72px), 660px); --copy-end: calc(max(40px, 50% - 560px) + 36rem); display: grid; align-items: center; min-height: var(--hh); }
-    .hero::before { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg, var(--bg) 0, var(--bg) var(--copy-end), transparent calc(var(--copy-end) + 96px)); }
-    /* (critique round 13: the straight 96px ramp met the studio grey as a visible column edge at 1440) an eased ramp over
-       176px, starting 64px before the copy column ends: the last letters still sit on 76% page colour or more. The line
-       above stays for a browser without color-mix. */
-    .hero::before { background: linear-gradient(90deg, var(--bg) 0, var(--bg) calc(var(--copy-end) - 64px), color-mix(in srgb, var(--bg) 96%, transparent) calc(var(--copy-end) - 42px), color-mix(in srgb, var(--bg) 84%, transparent) calc(var(--copy-end) - 20px), color-mix(in srgb, var(--bg) 68%, transparent) calc(var(--copy-end) + 2px), color-mix(in srgb, var(--bg) 50%, transparent) calc(var(--copy-end) + 24px), color-mix(in srgb, var(--bg) 32%, transparent) calc(var(--copy-end) + 46px), color-mix(in srgb, var(--bg) 16%, transparent) calc(var(--copy-end) + 68px), color-mix(in srgb, var(--bg) 4%, transparent) calc(var(--copy-end) + 90px), transparent calc(var(--copy-end) + 112px)); }
-    .hero :global(.cine.backdrop) {
-      inset: 0 calc(var(--hh) * 16 / 9 * -0.07) auto auto; width: calc(var(--hh) * 16 / 9); height: var(--hh);
-      -webkit-mask-image: linear-gradient(to bottom, transparent, #000 14%, #000 72%, transparent), linear-gradient(90deg, transparent, #000 20%);
-      mask-image: linear-gradient(to bottom, transparent, #000 14%, #000 72%, transparent), linear-gradient(90deg, transparent, #000 20%);
+  /* Flagship 2026-12 hero: relay's split. The copy holds its own column on pure black; the intelligence core fills
+     the other and bleeds to the window's right edge, its left side fading into the page so no word ever sits on a
+     particle. Under 1100px (a landscape tablet from 900px keeps the split) the core is full width: under the copy on
+     a portrait tablet, above it on a phone; its stage line and buttons sit on their own black band under the
+     particles (--core-band), never over them. */
+  .hero { position: relative; overflow: hidden; padding: clamp(32px, 6vw, 56px) 0 0; }
+  .hero-grid { position: relative; display: grid; gap: clamp(24px, 4vw, 40px); }
+  .hero-copy { position: relative; z-index: 1; max-width: 38rem; }
+  .hero-core { --core-band: 184px; position: relative; margin-inline: calc(-1 * clamp(16px, 4vw, 40px)); }
+  .hero-core :global(.core) { height: calc(clamp(380px, 92vw, 560px) + var(--core-band)); }
+  /* (2026-12-01) a landscape tablet (900-1099px wide) takes the side-by-side hero too: stacked, its core began below
+     a 768px-tall screen; portrait tablets stay stacked, where the core is on the first screen */
+  @media (min-width: 1100px), (min-width: 900px) and (orientation: landscape) {
+    .hero { padding: 0; }
+    .hero-grid { grid-template-columns: minmax(0, 38rem) minmax(0, 1fr); align-items: center; min-height: clamp(620px, calc(100svh - var(--nav-h)), 820px); }
+    .hero-core { align-self: stretch; margin: 0 calc(-1 * max(40px, (100vw - 1200px) / 2 + 40px)) 0 -64px; }
+    .hero-core :global(.core) { height: 100%; min-height: 620px; }
+    .hero-core :global(.core-canvas), .hero-core :global(.core-still) {
+      -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 22%), linear-gradient(to bottom, #000 80%, transparent);
+      mask-image: linear-gradient(90deg, transparent 0, #000 22%), linear-gradient(to bottom, #000 80%, transparent);
+      -webkit-mask-composite: source-in; mask-composite: intersect;
+    }
+    .hero-core :global(.core-ui) { padding-left: 96px; }
+  }
+  @media (min-width: 900px) and (max-width: 1099px) and (orientation: landscape) { .hero-core :global(.core-ui) { padding-left: 24px; } }
+  @media (min-width: 600px) and (max-width: 899px), (min-width: 600px) and (max-width: 1099px) and (orientation: portrait) { .hero-core { --core-band: 128px; } } /* one line, one row of buttons */
+  @media (max-width: 899px), (max-width: 1099px) and (orientation: portrait) {
+    /* only the live picture stops above the band: the still fills it until the core starts (or for good, without
+       WebGL), so the first screen never shows an empty black band; the controls cover it once they appear */
+    .hero-core :global(.core-canvas) { height: calc(100% - var(--core-band)); }
+    .hero-core :global(.core-ui) { height: var(--core-band); align-content: end; background: #000; }
+    .hero-core :global(.core-canvas), .hero-core :global(.core-still) {
+      -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 14%, #000 82%, transparent); mask-image: linear-gradient(to bottom, transparent 0, #000 14%, #000 82%, transparent);
     }
   }
-  /* Under 1200px the 16:9 frame no longer clears the copy: the object is a still made for a narrower shape (H2,
-     cinematic-manifest stillBelow), never behind a word. 900-1199: beside the copy, a narrower copy column. */
-  @media (max-width: 1199px) {
-    /* (the box sits on whole pixels: on a half pixel the picture's top row showed through the mask as a faint line) */
-    .hero :global(.cine.backdrop) {
-      inset: round(down, calc(var(--top)), 1px) 0 auto auto; width: var(--sw); height: var(--sh);
-      -webkit-mask-image: linear-gradient(to bottom, transparent, #000 18%, #000 80%, transparent), linear-gradient(90deg, transparent, #000 14%, #000 88%, transparent);
-      mask-image: linear-gradient(to bottom, transparent, #000 18%, #000 80%, transparent), linear-gradient(90deg, transparent, #000 14%, #000 88%, transparent);
-    }
-  }
-  /* (critique round 6: on a phone the picture's lit right side met the screen edge after a fade only about 37px wide,
-     so it read as cut off) under 900px the right side fades over the last quarter of the picture */
-  @media (max-width: 899px) {
-    .hero :global(.cine.backdrop) {
-      -webkit-mask-image: linear-gradient(to bottom, transparent, #000 18%, #000 80%, transparent), linear-gradient(90deg, transparent, #000 14%, #000 74%, transparent);
-      mask-image: linear-gradient(to bottom, transparent, #000 18%, #000 80%, transparent), linear-gradient(90deg, transparent, #000 14%, #000 74%, transparent);
-    }
-  }
-  @media (min-width: 900px) and (max-width: 1199px) {
-    .hero-copy { max-width: 30rem; }
-    .hero { --sw: round(down, 100vw - 30rem - max(40px, 4vw) - 24px, 2px); --sh: round(down, var(--sw) / 1.1636, 2px); --top: 50% - var(--sh) / 2; }
-  }
-  /* Under 900px: the copy, then the object below it. The work follows. (site audit 2026-11-21: the bottom padding was the
-     still's height less 8-16px, so the still's fading top edge ran under the last line of prices: 4.14:1 on a white
-     frame at 390px. The padding is now the still's full height, so no word sits over it.) */
-  @media (max-width: 899px) {
-    .hero { --sw: round(down, min(100vw, 560px), 2px); --sh: round(down, var(--sw) / 1.1636, 2px); --top: 100% - var(--sh); padding-bottom: var(--sh); }
-  }
-  /* (critique 11-17, round 7) on a phone the full-width object took most of a screen between the offer and the work:
-     a smaller one, set to the right, leaves the work starting about 60px sooner */
+  /* Phone (owner 2026-12-01: the core on the first screen): the core leads, above the copy, and gives up height so the
+     headline still shows under it on a 667px-tall screen. Only the picture moves: the page's order is unchanged, so
+     readers and keyboards meet the headline and its buttons first, then the core's controls. */
   @media (max-width: 599px) {
-    .hero { --sw: round(down, 80vw, 2px); }
-    /* (critique 11-17, round 8) the eyebrow wrapped mid-line and left the "·" dangling: the place gets its own line */
-    /* (round 9) the eyebrow is a flex row, so a block span became a second column: wrap, and give the place the full row */
+    .hero { padding-top: 0; }
+    .hero-core { order: -1; --core-band: 132px; }
+    .hero-core :global(.core) { height: calc(260px + var(--core-band)); height: calc(clamp(170px, 100svh - 470px, 300px) + var(--core-band)); }
     .ey-sep { display: none; }
     .hero .eyebrow { flex-wrap: wrap; }
+    /* (2026-12-01) where the words need two lines (320px), they wrap beside the dot instead of leaving it alone on
+       the first line; the dot stays level with their first line */
+    .ey-what { flex: 1 1 0; min-width: 0; }
+    .hero .eyebrow::before { align-self: flex-start; margin-top: calc((1.4em - 6px) / 2); }
     .ey-place { flex-basis: 100%; }
   }
-  /* the hero already ends in its own space (the copy is centred in a frame-tall box, or the still fades out under it):
-     the work after it takes a shorter top margin, or the two added up to ~190px of nothing on a desktop */
-  .hero + .section { padding-top: clamp(32px, 4.5vw, 64px); }
+  .hero + .section { padding-top: clamp(56px, 7vw, 96px); }
   /* the hero type token from DESIGN.md, to the letter */
   /* Two statements, one per offer: the second line steps back in tone so four wrapped lines still read as two. */
-  .hero h1 { font-size: clamp(2.25rem, 1.3rem + 3.6vw, 3.75rem); line-height: 1.06; letter-spacing: -0.035em; text-wrap: balance; }
-  .hero h1 span + span { color: var(--muted); }
-  .hero h1 span { display: block; }
+  .hero h1 { font-size: clamp(2.5rem, 1.4rem + 4vw, 4.25rem); line-height: 1.02; letter-spacing: -0.05em; }
+  /* each statement is its own balanced block: two lines apiece on a desktop, never a lone word */
+  .hero h1 > span { display: block; text-wrap: balance; }
+  /* the second statement steps back in tone (a dimmer ink), so four wrapped lines still read as two */
+  .hero h1 > span + span { background: linear-gradient(180deg, #b9bec4 20%, #7f858c 100%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+  .hero h1 .ser { -webkit-text-fill-color: #d6dadd; }
   .hero-lead { max-width: 54ch; margin-top: 22px; font-size: clamp(1.0625rem, 1rem + 0.4vw, 1.25rem); color: var(--body); }
   .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
   /* three short facts with a rule between them; the list is pulled left by one item's padding and clipped, so a
@@ -358,7 +353,7 @@ const business = {
   /* (critique round 15: with no room in the clip box its edges cut each 30px link to an 18px target) 6px above and
      below, taken back from the margins so nothing moves */
   .hero-price-clip { margin: 14px 0 -6px; padding-block: 6px; overflow: hidden; }
-  .hero-price { display: flex; flex-wrap: wrap; gap: 6px 0; margin: 0 0 0 -15px; list-style: none; color: var(--body); font-size: 0.875rem; font-weight: 500; }
+  .hero-price { display: flex; flex-wrap: wrap; gap: 6px 0; margin: 0 0 0 -15px; list-style: none; color: var(--body); font: 400 0.8125rem/1.3 var(--mono); }
   .hero-price li { padding: 0 12px 0 14px; border-left: 1px solid var(--hairline-strong); line-height: 1.3; }
   .hero-price a { display: inline-block; padding-block: 6px; margin-block: -6px; color: inherit; text-decoration: underline; text-decoration-color: var(--hairline-strong); text-underline-offset: 3px; }
   .hero-price a:hover { color: var(--ink); text-decoration-color: currentColor; }
@@ -373,25 +368,26 @@ const business = {
   }
   @media (max-width: 479px) { .hero-actions .button { width: 100%; } }
 
-  .prim { display: flex; flex-direction: column; gap: 12px; padding: 24px; border: 1px solid var(--hairline); border-radius: var(--r-lg); background: var(--panel); }
-  /* (critique 11-17) the icon sits beside the heading, not in a tile stacked over it (the stock feature-card shape) */
-  .prim-head { display: flex; align-items: center; gap: 14px; }
-  .prim-icon { flex: none; display: grid; place-items: center; width: 46px; height: 46px; border-radius: 12px; background: var(--accent-soft); color: var(--link); }
-  .prim-icon :global(.icon) { width: 24px; height: 24px; }
-  .prim p { font-size: 0.9375rem; }
+  /* (flagship 2026-12) the three kinds of work read as one instrument: three columns under one hairline, each with
+     its index in mono, no boxes; the price is a readout */
+  .prim { position: relative; display: flex; flex-direction: column; gap: 12px; padding: 22px 0 8px; border-top: 1px solid var(--hairline-strong); }
+  .prim::before { content: ""; position: absolute; top: -1px; left: 0; width: 56px; height: 1px; background: var(--cyan); box-shadow: 0 0 12px rgb(var(--blue-rgb) / 0.9); transition: width var(--dur-2, 300ms) var(--ease); }
+  .prim-head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .prim-n { flex-basis: 100%; color: var(--cyan); font: 400 0.75rem/1 var(--mono); letter-spacing: 0.06em; }
+  .prim-icon { flex: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--hairline-strong); color: var(--ink); }
+  .prim-icon :global(.icon) { width: 18px; height: 18px; }
+  .prim p { font-size: 0.9375rem; color: var(--body); }
   .prim .ticks { font-size: 0.9375rem; gap: 8px; }
   .prim .prim-outcome { margin-bottom: -6px; color: var(--cyan); font-size: 0.875rem; font-weight: 600; }
-  .prim-price { margin-top: auto; padding-top: 14px; border-top: 1px solid var(--hairline-soft); color: var(--ink); font-weight: 650; }
+  .prim-price { margin-top: auto; padding-top: 14px; border-top: 1px dashed var(--hairline); color: var(--ink); font: 400 0.9375rem/1.4 var(--mono); }
   .prim-note { display: block; margin-top: 2px; color: var(--muted); font-size: 0.875rem; font-weight: 500; }
-  .prim .text-link { min-height: 44px; }
-  /* a thin accent line along the top of each card, brighter under a mouse */
-  .prim { position: relative; overflow: hidden; }
-  .prim::before { content: ""; position: absolute; inset: 0 0 auto; height: 2px; background: linear-gradient(90deg, var(--blue), var(--cyan)); opacity: 0.45; transition: opacity var(--dur-2) ease; }
+  .prim .text-link { min-height: 44px; color: var(--ink); }
   @media (hover: hover) and (pointer: fine) {
-    .prim:hover::before { opacity: 1; }
+    .prim:hover::before { width: 100%; }
     .prim .text-link :global(.icon) { transition: transform var(--dur-1) var(--ease-out); }
     .prim:hover .text-link :global(.icon) { transform: translateX(3px); }
   }
+  @media (min-width: 1024px) { #what-we-do .grid-3 { column-gap: 40px; } }
   /* a category card's smaller links: the pages inside that kind of work */
   .cat h3 { font-size: 1.25rem; }
   /* (critique round 16) three across, a title on two lines pushed its card's text and price below the other two:
@@ -404,6 +400,9 @@ const business = {
   .more .text-link { display: inline-flex; align-items: center; min-height: 44px; }
   @media (max-width: 479px) { .more .button { flex: 1 1 100%; } }
 
+  .lv-head { display: grid; gap: 24px; margin-bottom: clamp(32px, 4vw, 48px); }
+  .lv-head .section-head { margin-bottom: 0; }
+  @media (min-width: 1024px) { .lv-head { grid-template-columns: minmax(0, 1fr) minmax(0, 0.95fr); align-items: end; gap: 56px; } }
   .web-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 0 24px; }
   .web-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: clamp(32px, 4vw, 48px); }
   @media (max-width: 479px) { .web-actions .button { flex: 1 1 100%; } }
@@ -437,7 +436,7 @@ const business = {
   .ho-body { display: grid; gap: 4px; padding-top: 3px; }
   .ho-title { color: var(--ink); font-size: 1.125rem; font-weight: 650; letter-spacing: -0.01em; }
   .ho-line { color: var(--body); font-size: 0.9375rem; line-height: 1.5; max-width: 40ch; }
-  .ho-num { flex: none; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--button); color: #fff; font-size: 0.9375rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .ho-num { flex: none; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; border: 1px solid rgb(var(--cyan-rgb) / 0.5); color: var(--cyan); font: 400 0.8125rem/1 var(--mono); box-shadow: 0 0 18px -4px rgb(var(--blue-rgb) / 0.8); }
   @media (min-width: 880px) { .ho-steps { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; } }
 
   /* one trust band: five short promises. One column on a phone, three then two from 720px, five across from 1100px */
@@ -445,7 +444,7 @@ const business = {
   /* (critique 11-17, round 7) five framed tiles with tinted icon squares read as a feature-card grid: now a ruled list,
      one hairline above each reason, the icon plain */
   .trust li { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 4px 14px; align-content: start; padding: 16px 0 4px; border-top: 1px solid var(--hairline-strong); }
-  .trust li > :global(.icon) { grid-row: span 2; width: 22px; height: 22px; margin-top: 2px; color: var(--cyan); }
+  .trust li > :global(.icon) { grid-row: span 2; width: 22px; height: 22px; margin-top: 2px; color: var(--ink); opacity: 0.85; }
   .trust h3 { font-size: 1.0625rem; }
   .trust p { grid-column: 2; color: var(--body); font-size: 0.9375rem; }
   @media (min-width: 720px) {
@@ -462,11 +461,14 @@ const business = {
   .trust-foot { display: flex; align-items: flex-start; gap: 8px; max-width: 110ch; text-wrap: pretty; margin-top: 24px; color: var(--muted); font-size: 0.9375rem; }
   .trust-foot :global(.icon) { flex: none; margin-top: 0.2em; width: 1.05em; height: 1.05em; }
 
-  .final { padding: clamp(64px, 9vw, 112px) 0; }
+  /* the closing light: GetLayers Liquid Colour (aurora "Ice dome") behind a dark frosted box, so the words keep their
+     contrast whatever the light does */
+  .final { position: relative; overflow: hidden; padding: clamp(88px, 12vw, 160px) 0; border-top: 1px solid var(--hairline-soft); }
+  .final > .wrap { position: relative; z-index: 1; }
   .final-box {
     padding: clamp(40px, 6vw, 72px) clamp(20px, 5vw, 64px); text-align: center;
-    border: 1px solid var(--hairline); border-radius: 24px;
-    background: radial-gradient(80% 120% at 50% 0%, rgb(var(--blue-rgb) / 0.18), transparent 70%), var(--bg-2);
+    border: 1px solid var(--hairline-strong); border-radius: 24px;
+    background: rgb(0 0 0 / 0.74); backdrop-filter: blur(18px) saturate(120%);
   }
   .final-box h2 { max-width: 22ch; margin-inline: auto; }
   .final-box > p { max-width: 60ch; margin: 18px auto 0; font-size: 1.0625rem; text-wrap: balance; }

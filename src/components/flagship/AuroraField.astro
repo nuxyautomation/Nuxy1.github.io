@@ -1,0 +1,31 @@
+---
+// GetLayers Liquid Colour, preset "aurora:au6" (Ice dome), mounted with the engine's own mountGradient (verbatim:
+// src/lib/getlayers/aurora/gradient.js) and the recipe from its prompt. It fills its parent (position: absolute) and
+// sits behind the content; the text above it keeps its own dark surface, so contrast never depends on the light.
+// Without JavaScript the parent's CSS background (the engine's backgroundCss for this recipe) shows instead.
+---
+<div class="aurora" aria-hidden="true"><div class="aurora-host" data-aurora></div></div>
+
+<script>
+  import { whenNear } from "../../scripts/flagship/stage";
+  const recipe = {
+    type: "AURORA", animated: true, width: 1920, height: 1080, aspect: 1.7777777777777777, speed: 12, startT: 20.75,
+    blur: 0, fieldBlur: 0, grain: 6, stops: ["#EAFBFF", "#7ADCF0", "#4A6EA8", "#1C2A52"], divs: null,
+    params: { distortion: 30, scale: 65, swirl: 14 },
+  };
+  for (const host of document.querySelectorAll<HTMLElement>("[data-aurora]")) {
+    whenNear(host, async ({ still }) => {
+      const { mountGradient } = await import("../../lib/getlayers/aurora/gradient.js");
+      // the footer's Motion choice "Reduced" holds the light still too (the engine itself follows the device setting)
+      return mountGradient(host, still ? { ...recipe, speed: 0 } : recipe);
+    });
+  }
+</script>
+
+<style>
+  .aurora { position: absolute; inset: 0; z-index: 0; pointer-events: none; background: radial-gradient(120% 90% at 50% 100%, #1c2a52, #000 70%); }
+  /* the light rises out of the black and sinks back into it: no hard band edges */
+  .aurora { -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 30%, #000 70%, transparent 100%); mask-image: linear-gradient(to bottom, transparent 0, #000 30%, #000 70%, transparent 100%); }
+  /* (mountGradient sets its host to position: relative, so it gets a box of its own that fills the layer) */
+  .aurora-host { width: 100%; height: 100%; }
+</style>

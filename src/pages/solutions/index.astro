@@ -1,5 +1,6 @@
 ---
 import { titleCase } from "../../lib/title-case";
+import Ser from "../../components/Ser.astro";
 // Every service, grouped, with search and a "kind of business" filter (brief 1, phase 6). All words, prices and ids
 // come from data/services.ts, so a change there shows up here, on the homepage and in the contact form.
 // - Each card keeps its service id as its anchor: outreach emails and old homepage links (/#follow-up, redirected
@@ -53,7 +54,7 @@ const examples = filterKinds.filter((k) => k.example);
   <section class="sol-hero">
     <div class="wrap">
       <p class="eyebrow">Services and prices</p>
-      <h1>Every Service, with Its Price Written Down</h1>
+      <h1>Every Service, with Its Price Written <span class="ser">Down</span></h1>
       <p class="lead">{services.length} services for small businesses, each with a one-time price. Each shows what it fixes, what you get, what it needs from you, what other companies charge and whether a monthly plan fits. Pick what fits, or tell us the problem and we’ll suggest the smallest fix.</p>
       <ul class="sol-facts" role="list">
         <li><Icon name="sealCheck" />Price agreed in writing before you pay</li>
@@ -102,7 +103,7 @@ const examples = filterKinds.filter((k) => k.example);
           {/* old category anchors (/solutions/#save-time and the like, from before brief 4) land on the new category */}
           {g.legacy.filter((old) => !serviceById[old]).map((old) => <span id={old} class="old-anchor" />)}
           <div class="group-head">
-            <h2 id={`${g.id}-h`}>{titleCase(g.title)}</h2>
+            <h2 id={`${g.id}-h`}><Ser text={titleCase(g.title)} /></h2>
             <p>{g.lead}</p>
           </div>
           <div class="grid-3 cards">
@@ -124,7 +125,7 @@ const examples = filterKinds.filter((k) => k.example);
     <div class="wrap">
       <div class="section-head">
         <p class="eyebrow">By industry</p>
-        <h2 id="ind-h">What Gets Automated, Business by Business</h2>
+        <h2 id="ind-h">What Gets <span class="ser">Automated,</span> Business by Business</h2>
         <p>Examples of what we’d set up and why it helps. They describe how the services work, not results from a client.</p>
       </div>
       <ul class="industries" role="list">
@@ -143,19 +144,19 @@ const examples = filterKinds.filter((k) => k.example);
   <section class="section tight" aria-labelledby="more-h">
     <div class="wrap more-grid">
       <div>
-        <h2 id="more-h">Two or More? It Costs Less.</h2>
+        <h2 id="more-h">Two or More? It Costs <span class="ser">Less.</span></h2>
         <p>{bundle.text} {" "}<a class="text-link" href="/pricing/#bundles">See the bundles<Icon name="arrowRight" /></a></p>
       </div>
       <div>
-        <h2>Want It Looked After?</h2>
+        <h2>Want It Looked <span class="ser">After?</span></h2>
         <p>Every service is a one-time price, and monthly plans are optional. They watch your website or automations after the 30-day launch watch and fix what breaks. {" "}<a class="text-link" href="/pricing/">Pricing and plans<Icon name="arrowRight" /></a></p>
       </div>
       <div id="website-security">
-        <h2>Website Broken, or Worried About Security?</h2>
+        <h2>Website Broken, or <span class="ser">Worried</span> About Security?</h2>
         <p>A free website health consultation, repairs at a fixed written price, and security assessments done only with your written authorization. Larger repairs and assessments are quoted after a free look, so they aren’t in the price list above. {" "}<a class="text-link" href="/website-security/">Website security &amp; repairs<Icon name="arrowRight" /></a></p>
       </div>
       <div id="video-creative">
-        <h2>Need a Video for Your Business?</h2>
+        <h2>Need a <span class="ser">Video</span> for Your Business?</h2>
         <p>Short video ads, moving menus and product showcases, made with AI video tools and finished by a person. Each one gets its own written quote, so they aren’t in the price list above. {" "}<a class="text-link" href="/creative-studio/">Video &amp; creative studio<Icon name="arrowRight" /></a></p>
       </div>
     </div>
@@ -165,7 +166,7 @@ const examples = filterKinds.filter((k) => k.example);
     <div class="wrap">
       <div class="cta-band">
         <div>
-          <h2>Not Sure Which One You Need?</h2>
+          <h2>Not Sure Which One You <span class="ser">Need?</span></h2>
           <p>Tell us what slows you down. Within one business day you’ll get a written plan with what we’d build and the price. No call needed, and nothing is charged until you agree.</p>
         </div>
         <div class="cta-actions">

@@ -75,7 +75,7 @@ const service = {
     <div class="wrap hero-grid">
       <div class="hero-copy">
         <p class="eyebrow">E-commerce stores</p>
-        <h1>An Online Store That’s Yours from Day One</h1>
+        <h1>An Online Store That’s <span class="ser">Yours</span> from Day One</h1>
         <p class="lead">We set up your Shopify or Square Online store in your own account, with your products, payments, and pickup or shipping, ready to take orders. You pay the platform directly, and the store belongs to you.</p>
         <div class="hero-actions">
           <a class="button" href="/contact/?service=online-shop" data-track="cta_shop_quote">Get a Free Store Quote</a>
@@ -95,7 +95,7 @@ const service = {
     <div class="wrap">
       <div class="section-head">
         <p class="eyebrow">Online shop · {shop.price}</p>
-        <h2 id="included-h">Everything a Store Needs to Take Its First Order</h2>
+        <h2 id="included-h">Everything a Store Needs to Take Its <span class="ser">First</span> Order</h2>
         <p>{shop.text}</p>
       </div>
       <ul class="included" role="list">
@@ -116,7 +116,7 @@ const service = {
     <div class="wrap">
       <div class="section-head">
         <p class="eyebrow">Who owns the store</p>
-        <h2 id="ownership-h">Your Store, in Your Account, from the Start</h2>
+        <h2 id="ownership-h">Your Store, in Your Account, from the <span class="ser">Start</span></h2>
         <p>We use the platform’s own access tools, so you never hand over a password, and the store is never in our name.</p>
       </div>
       <div class:list={["paths", { single: !shopifyPartner }]}>
@@ -160,7 +160,7 @@ const service = {
       </a>
       <div class="ex-copy">
         <p class="eyebrow"><Icon name={demo.icon} />{demo.kind} · concept demo</p>
-        <h2 id="example-h">See an Example Store</h2>
+        <h2 id="example-h">See an Example <span class="ser">Store</span></h2>
         <p>{demo.name} is a made-up business. {demo.summary}</p>
         <ul class="ticks">{demo.shows.map((s) => <li><Icon name="check" />{s}</li>)}</ul>
         <p class="note"><Icon name="info" />You can fill its cart and try a demo checkout, but it never asks for a card: nothing can be bought, and every page says it’s a demonstration. {demo.name} shows the {demoLevel.name} level, a custom-designed shop {demoFrom} in a written quote. The Online shop priced on this page is a clean theme set up in your own Shopify or Square Online account, so its details follow what that platform can do.</p>
@@ -173,7 +173,7 @@ const service = {
     <div class="wrap">
       <div class="section-head">
         <p class="eyebrow">Extras for stores</p>
-        <h2 id="extras-h">Already Selling? Keep Orders Moving.</h2>
+        <h2 id="extras-h">Already Selling? Keep Orders <span class="ser">Moving.</span></h2>
         <p>Fixed prices, for a new store or one you already run. Order two one-time services together and save {bundle.two}%; three or more, {bundle.three}% (not on top of a <a href="/pricing/#bundles">preset bundle</a>).</p>
       </div>
       <div class="grid-3">
@@ -186,7 +186,7 @@ const service = {
     <div class="wrap faq-wrap">
       <div class="section-head">
         <p class="eyebrow">Questions</p>
-        <h2 id="faq-h">Online Store Questions, Answered</h2>
+        <h2 id="faq-h">Online Store Questions, <span class="ser">Answered</span></h2>
       </div>
       <div class="faq">
         {questions.map(([q, a]) => (
@@ -203,7 +203,7 @@ const service = {
     <div class="wrap">
       <div class="cta-band">
         <div>
-          <h2>Get a Free Store Quote</h2>
+          <h2>Get a <span class="ser">Free</span> Store Quote</h2>
           <p>Tell us what you sell and how you sell it today. Within one business day you’ll get a written plan with the platform we’d use, the price and the timeline. No call required.</p>
         </div>
         <div class="cta-actions">

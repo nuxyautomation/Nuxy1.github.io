@@ -1,39 +1,215 @@
 {
   "version": 1,
-  "project": "Halvane Audio demo (fictional brand), /example-sites/halvane-audio/",
-  "brief": { "dimensionality": ["3d"], "mood": ["luxe"], "tone": ["dark"], "motionEnergy": ["subtle"], "density": ["sparse"] },
-  "styleId": "obsidian-luxe",
+  "project": "NUXY Automation flagship site (nuxyautomation.com), redesign 2026-12, branch flagship-redesign-2026-12",
+  "brief": {
+    "dimensionality": [
+      "3d",
+      "2.5d"
+    ],
+    "mood": [
+      "cerebral",
+      "precise",
+      "premium"
+    ],
+    "tone": [
+      "dark"
+    ],
+    "motionEnergy": [
+      "calm",
+      "living"
+    ],
+    "density": [
+      "sparse"
+    ],
+    "theme": "living computational intelligence"
+  },
+  "styleId": "relay-style",
+  "styleNote": "relay-style re-themed by its own rule (\"move the lime and the two frosts\"): action colour = platinum (the logo chrome), signal light = NUXY electric blue / ice. Tokens live in src/layouts/Base.astro :root.",
   "tokens": {
-    "gl-bg": "#0a0a0c", "gl-bg-alt": "#101014", "gl-surface": "#141419", "gl-surface-raised": "#1c1c22",
-    "gl-ink": "#f4f1ea", "gl-ink-muted": "#a8a49b", "gl-ink-subtle": "#6b6862",
-    "gl-accent": "#c9a227", "gl-accent-ink": "#0a0a0c", "gl-line": "#26262c", "gl-glow": "#e8c766",
-    "gl-font-display": "'General Sans', ui-sans-serif, system-ui, sans-serif",
-    "gl-font-body": "'Onest', ui-sans-serif, system-ui, sans-serif",
-    "gl-tracking-display": "-0.03em", "gl-weight-display": "500", "gl-weight-body": "400",
-    "gl-radius": "0.25rem", "gl-radius-lg": "0.75rem",
-    "gl-duration-fast": "150ms", "gl-duration": "320ms", "gl-duration-slow": "900ms", "gl-ease": "cubic-bezier(0.22, 1, 0.36, 1)"
+    "gl-bg": "#000000",
+    "gl-bg-alt": "#050607",
+    "gl-surface": "#0b0c0e",
+    "gl-ink": "#ffffff",
+    "gl-ink-body": "#c9cdd2",
+    "gl-ink-muted": "#9ba0a6",
+    "gl-ink-subtle": "#80858c",
+    "gl-accent": "#e9ecef",
+    "gl-accent-ink": "#000000",
+    "gl-signal": "#3d7dff",
+    "gl-signal-ice": "#8fd8ff",
+    "gl-line": "rgba(255,255,255,.12)",
+    "gl-line-strong": "rgba(255,255,255,.22)",
+    "gl-frost-1": "rgba(8,9,10,.22) blur 12px",
+    "gl-frost-2": "rgba(14,15,17,.42) blur 16px",
+    "gl-display-ink": "linear-gradient(180deg,#fff 30%,#bababa)",
+    "gl-serif-word": "#d6dadd",
+    "gl-font-body": "Inter (self-hosted)",
+    "gl-font-mono": "Fragment Mono (self-hosted, OFL)",
+    "gl-font-serif": "Instrument Serif italic (self-hosted, OFL), one word per title",
+    "gl-radius-pill": "999px",
+    "gl-radius-lg": "16px"
   },
-  "tokenOverrides": "Halvane keeps its own approved type (serif display, existing body face) and warm wordmark #cfc9be; gl-glow is unused (the brief bans glow). See docs/halvane-getlayers-2026-11.md.",
-  "activeTemplateId": "artefakt",
+  "activeTemplateId": null,
+  "templateNote": "No template materialized: the materialize/source/Scene Lab quota was spent (50 per 5 days) by earlier sessions on 2026-12-01; the site keeps its own Astro structure and pinned test hooks, re-skinned to relay-style, with sections composed per getlayers_compositions roles (split hero, ruled three-column offer, section head + visual).",
   "placed": [
-    { "sectionId": "artefakt/hero", "slot": "act-1-arrival" },
-    { "sectionId": "artefakt/technology", "slot": "act-2-reveal" },
-    { "sectionId": "artefakt/details", "slot": "act-3-engineered-detail" },
-    { "sectionId": "halvane/listen", "slot": "act-4-sound-visualized", "sceneId": "pendulum-wave", "sceneParams": "tinted through the CONFIG map returned by materialize; shader colours untouched" },
-    { "sectionId": "artefakt/collections", "slot": "act-5-experience + act-6-collection" },
-    { "sectionId": "halvane/specs+reserve", "slot": "act-7-finale" }
+    {
+      "page": "/",
+      "slot": "hero (right column, bleeds to the edge)",
+      "kind": "particle_forms",
+      "presets": [
+        "nebula",
+        "synapse",
+        "ribbon"
+      ],
+      "file": "src/components/flagship/IntelligenceCore.astro",
+      "engine": "src/lib/getlayers/particle-forms/"
+    },
+    {
+      "page": "/",
+      "slot": "#website-levels head",
+      "kind": "refract",
+      "preset": "fluted",
+      "file": "src/components/flagship/RefractPane.astro",
+      "source": "Studio clip V1 (public/media/flagship/mobius-loop.*)",
+      "pause": "Pause motion button (WCAG 2.2.2)"
+    },
+    {
+      "page": "/",
+      "slot": "[data-final] behind the closing box",
+      "kind": "gradient_playground",
+      "preset": "aurora:au6 (Ice dome)",
+      "file": "src/components/flagship/AuroraField.astro"
+    },
+    {
+      "page": "every page",
+      "slot": "pointer overlay (fine pointer, motion allowed)",
+      "kind": "cursor_lab",
+      "preset": "dot-ring",
+      "file": "src/scripts/flagship/cursor.ts"
+    },
+    {
+      "page": "every page",
+      "slot": "h1/h2 below the first screen",
+      "kind": "text_animation",
+      "preset": "blur-in",
+      "file": "src/scripts/flagship/headings.ts",
+      "note": "vanilla port of the React spring (same tension/friction/stagger)"
+    },
+    {
+      "page": "every inner page",
+      "slot": "behind the top of the page",
+      "kind": "shader_preset_lab",
+      "preset": "gradient-graphite",
+      "file": "src/components/flagship/ShaderField.astro",
+      "note": "int switches compiled as constants (specialise.ts) — the verbatim shader crashed pages on Windows/D3D compile"
+    },
+    {
+      "page": "/automation/",
+      "slot": "#how-it-fits head",
+      "kind": "ascii_studio",
+      "preset": "blueprint",
+      "changes": { "settings": { "exposure": 1.8, "gamma": 0.75, "cellSize": 40 } },
+      "file": "src/components/flagship/AsciiField.astro",
+      "pause": "Pause motion button (WCAG 2.2.2)"
+    },
+    {
+      "page": "/automation/",
+      "slot": "#voice head",
+      "kind": "orb_studio",
+      "preset": "deep-field-cyan-01",
+      "file": "src/components/flagship/OrbStage.astro",
+      "package": "orbloom@0.1.0 (MIT, reviewed)",
+      "pause": "Pause motion button (WCAG 2.2.2)"
+    },
+    {
+      "page": "/portfolio/",
+      "slot": "#concepts head",
+      "kind": "motion_showcase",
+      "preset": "card-tunnel (Corridor)",
+      "file": "src/components/flagship/ImageCorridor.astro",
+      "images": "the five concept-demo screenshots",
+      "pause": "Pause motion button (WCAG 2.2.2)"
+    },
+    {
+      "page": "/handover/",
+      "slot": "#delivery head",
+      "kind": "dotforge",
+      "preset": "Toxic Grid (Warp Grid), re-coloured via fgColor/bgColor/accentColor",
+      "file": "src/components/flagship/DitherPanel.astro",
+      "pause": "Pause motion button (WCAG 2.2.2)"
+    },
+    {
+      "page": "/about/",
+      "slot": "values head",
+      "kind": "svg_to_3d",
+      "preset": "ring",
+      "file": "src/components/flagship/RingObject.astro",
+      "note": "sample ring, not the logo (logo is image-only)",
+      "pause": "Pause motion button (WCAG 2.2.2)"
+    },
+    {
+      "page": "/creative-studio/",
+      "slot": "#cs-flow-h head (How a Video Gets Made)",
+      "kind": "holocloth",
+      "preset": "iceChrome",
+      "file": "src/components/flagship/HoloCloth.astro",
+      "artwork": "Studio still S1",
+      "note": "r185 lighting pieces generated from three@0.185.0; bump map shipped at 512 px (the size the engine reads); poster rendered on a real GPU for the low tier",
+      "pause": "Pause motion button (WCAG 2.2.2)"
+    }
   ],
-  "previews": {
-    "artefakt": "https://www.getlayers.ai/?layer=artefakt",
-    "obsidian-luxe": "https://www.getlayers.ai/?layer=obsidian-luxe",
-    "pendulum-wave": "https://www.getlayers.ai/?layer=pendulum-wave"
+  "studio": {
+    "ledger": "docs/flagship/studio-credit-ledger.json",
+    "outputs": [
+      "S1 openai/gpt-image-2.5-sunburst still (5 credits)",
+      "V1 google/veo-3.1-lite 6 s clip (95 credits)"
+    ],
+    "media": "public/media/flagship/"
   },
-  "considered": ["halcyon", "laocoon", "lumi-re", "brewns", "ring-galaxy", "bamboo-grove", "chess-endgame", "deer-in-mist"],
+  "considered": [
+    {
+      "id": "relay",
+      "chosen": true,
+      "why": "written for automation businesses; black + white alphas + one light stream fits the owner palette and the chrome logo"
+    },
+    {
+      "id": "vexon",
+      "chosen": false,
+      "why": "generic AI blue glow"
+    },
+    {
+      "id": "neural-monitor",
+      "chosen": false,
+      "why": "brain cliché"
+    },
+    {
+      "id": "artefakt",
+      "chosen": false,
+      "why": "already the Halvane demo identity"
+    },
+    {
+      "id": "negantropy",
+      "chosen": false,
+      "why": "warm amber/violet clashes with the blue-chrome logo"
+    },
+    {
+      "id": "cortex"
+    },
+    {
+      "id": "vesper"
+    },
+    {
+      "id": "helion"
+    }
+  ],
   "usage": {
-    "mcpCalls": { "start": 1, "plan": 1, "search": 5, "materialize": 3, "state_schema": 1 },
-    "studioCredits": 0,
-    "bulkDownload": false
+    "materializeQuota": "exhausted 2026-12-01 (50 per 5 days, earlier sessions)",
+    "studioCreditsCap": 2000,
+    "studioCreditsSpent": 100
   },
-  "licensing": "Template and scene source was retrieved through the signed-in GetLayers MCP for this project only. None of the MCP results carried licence text, and a web search found no public GetLayers licence page. Commercial reuse terms must be confirmed with GetLayers (account terms) before this pattern is used on paid client work. Signed media URLs are never stored in this repo.",
-  "notes": "Generated files src/lib/halvane/artefakt.{js,css} come from D:/Work/Business/Nuxy-Halvane-GetLayers-2026-11/tools/port-artefakt.mjs; never hand-edit them."
+  "licensing": "Workbench prompts/specs used as GetLayers intends (build-from-prompt). orbloom MIT. Fonts OFL (Fragment Mono, Instrument Serif), Inter OFL. Studio outputs generated on the owner account.",
+  "related": {
+    "halvane-audio demo state": "docs/getlayers/halvane-audio.getlayers.json"
+  },
+  "notes": "Report and specs outside the repo: D:/Work/Business/Nuxy-Flagship-2026-12/ (getlayers/ holds every tool_look prompt and config)."
 }

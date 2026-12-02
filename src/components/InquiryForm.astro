@@ -244,7 +244,7 @@ for (const [id, now] of Object.entries(retired)) asked[id] = { ...asked[now], wa
 
   <div class="inq-done" tabindex="-1" hidden data-done>
     <span class="inq-badge ok"><Icon name="checkCircle" /></span>
-    <h2>Thanks, We Got Your Request</h2>
+    <h2>Thanks, We Got Your <span class="ser">Request</span></h2>
     <p>Your reference is <strong class="inq-ref" data-ref></strong>. We’ll reply to <strong data-email></strong> within one business day with what we’d build, what it costs and what we’d need from you.</p>
     <!-- (critique round 5: a copy of what was sent stays here after sending, folded under one line; filled from the
       answers that actually travelled, as text) -->
@@ -264,7 +264,7 @@ for (const [id, now] of Object.entries(retired)) asked[id] = { ...asked[now], wa
     <span class="inq-badge bad"><Icon name="warningCircle" /></span>
     <!-- (critique round 13: the heading in Title Case like every other; "Try again" sends the same answers again, and
       changing them first is a quieter third choice) -->
-    <h2>Your Request Was Not Sent</h2>
+    <h2>Your Request Was <span class="ser">Not</span> Sent</h2>
     <p data-fail-text>Something went wrong on our side.</p>
     <p>Your answers are still in the form. You can try again, or send them as an email: it opens with everything filled in.</p>
     <div class="inq-fail-actions">

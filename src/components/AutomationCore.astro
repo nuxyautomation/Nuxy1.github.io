@@ -206,14 +206,14 @@ const wires = place.map((p) => {
   .node input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: inherit; }
   .node-dot {
     position: relative; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%;
-    border: 1px solid var(--hairline-strong); background: rgb(16 27 45 / 0.92); color: var(--link);
+    border: 1px solid var(--hairline-strong); background: rgb(11 12 14 / 0.92); color: var(--link);
   }
   .node-dot::after { content: ""; position: absolute; inset: -6px; border-radius: 50%; border: 1px solid rgb(var(--cyan-rgb) / 0.55); opacity: 0; transform: scale(0.85); }
   .node-dot :global(.icon) { width: 22px; height: 22px; }
   /* a dark backing keeps the name readable over the ring and the points behind it */
   .node-name { padding: 2px 7px; border-radius: 6px; background: rgb(var(--bg-rgb) / 0.78); color: var(--body); font-size: 0.8125rem; font-weight: 600; line-height: 1.25; }
   .node:hover .node-dot { border-color: rgb(var(--cyan-rgb) / 0.6); color: var(--ink); }
-  .node:has(input:checked) .node-dot { transform: scale(1.1); border-color: var(--cyan); color: var(--ink); background: #123063; }
+  .node:has(input:checked) .node-dot { transform: scale(1.1); border-color: var(--cyan); color: var(--ink); background: rgb(var(--blue-rgb) / 0.22); }
   .node:has(input:checked) .node-dot::after { opacity: 1; transform: none; }
   .node:has(input:checked) .node-name { color: var(--ink); }
   .node:has(input:focus-visible) .node-dot { outline: 2px solid var(--focus); outline-offset: 3px; }
@@ -227,7 +227,7 @@ const wires = place.map((p) => {
   .panels { display: grid; width: min(100%, 440px); }
   .panel {
     grid-area: 1 / 1; display: flex; flex-direction: column; gap: 8px; padding: 18px 20px;
-    border: 1px solid var(--hairline); border-radius: var(--r-lg); background: rgb(25 39 60 / 0.86);
+    border: 1px solid var(--hairline); border-radius: var(--r-lg); background: rgb(11 12 14 / 0.9);
     visibility: hidden; opacity: 0; transform: translateY(6px);
   }
   .core:has(input[value="leads"]:checked) #core-leads,

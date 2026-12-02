@@ -12,6 +12,7 @@
 // It needs JavaScript (the service answers JSON only, and a GET fallback would put personal details in the URL), so
 // the form stays hidden until the script runs and <noscript> offers the quote form instead.
 import Base from "../../layouts/Base.astro";
+import Ser from "../../components/Ser.astro";
 import Icon from "../../components/Icon.astro";
 import { titleCase } from "../../lib/title-case";
 import { planById, planTerms } from "../../data/services";
@@ -42,11 +43,11 @@ const title = titleCase(plan.name);
 // The result title is the section's h2, so it follows the site's Title Case headings (DESIGN.md).
 const headed = Object.fromEntries(Object.entries(outcomes).map(([k, o]) => [k, { ...o, title: titleCase(o.title) }]));
 ---
-<Base title={`Start ${title} · Nuxy Automation`} description={`Check that ${plan.name} fits, then sign up online.`} noindex wide>
+<Base field={false} title={`Start ${title} · Nuxy Automation`} description={`Check that ${plan.name} fits, then sign up online.`} noindex wide>
   <div class="wrap start" data-signup data-endpoint={billingUrl} data-plan={id} data-outcomes={JSON.stringify(headed)} data-names={JSON.stringify(names)} data-next={JSON.stringify(next)} data-limits={JSON.stringify(workflowLimit)}>
     <header class="start-head">
       <p class="eyebrow">Monthly plan · {website ? "Website" : "Automations"}</p>
-      <h1>Start {title}</h1>
+      <h1>Start <Ser text={title} /></h1>
       <p class="lead">A few questions first, so you only pay for a plan that fits. Nothing is charged until you check out on Stripe’s secure page.</p>
     </header>
 

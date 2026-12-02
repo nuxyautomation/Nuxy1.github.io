@@ -43,13 +43,16 @@ const ldJson = (html) => all(html, /<script type="application\/ld\+json">([\s\S]
 const demoUrls = [...pages.keys()].filter((u) => u.startsWith("/example-sites/"));
 // Pages kept out of search on purpose: the 404, the after-sending page, the pages Stripe returns a client to,
 // and the made-up businesses' full websites.
-const expectedNoindex = new Set(["/404.html", "/contact/thanks/", "/payment/thanks/", "/payment/cancelled/", ...demoUrls]);
+// /book/: the consultation booking page (published 2026-11-27 straight to the Pages repo, carried into the source
+// 2026-12-02), reached from booking emails, not from search
+const expectedNoindex = new Set(["/404.html", "/contact/thanks/", "/payment/thanks/", "/payment/cancelled/", "/book/", ...demoUrls]);
 const indexable = [...pages.keys()].filter((u) => !expectedNoindex.has(u));
 // Old one-page anchors (/#booking...) and where the home page sends them (Base.astro)
 const legacy = JSON.parse(first(pages.get("/"), /const legacy = (\{[^;]*\});/));
 
 test("the build has every page, and the made-up data matches the pages", () => {
-  assert.equal(pages.size, 68 + caseStudies.length, `pages: ${[...pages.keys()].join(" ")}`);
+  // (69: /book/, the consultation booking page, joined 2026-12-02)
+  assert.equal(pages.size, 69 + caseStudies.length, `pages: ${[...pages.keys()].join(" ")}`);
   assert.ok(pages.has("/handover/"), "the handover page");
   for (const p of ["/payment/thanks/", "/payment/cancelled/"]) assert.ok(pages.has(p), `the Stripe return page ${p}`);
   for (const sub of ["quote", "services", "projects", "about", "contact"]) assert.ok(pages.has(`/example-sites/fernway-lawn/${sub}/`), `fernway ${sub}`);
@@ -162,7 +165,8 @@ test("the handover page restates published terms only: published prices, both ar
   const html = pages.get("/handover/");
   const main = html.slice(html.indexOf("<main"), html.indexOf("</main>"));
   const text = visible(main);
-  assert.equal(all(main, /<h1[^>]*>([^<]+)</g).join("|"), "How Your Website Is Handed Over");
+  // (the title's text, read through its markup: the flagship redesign sets one word of each title in the serif face)
+  assert.equal(all(main, /<h1[^>]*>([\s\S]*?)<\/h1>/g).map((h) => h.replace(/<[^>]+>/g, "")).join("|"), "How Your Website Is Handed Over");
   // the eight things the brief asks the page to explain, each a section a link can land on
   for (const id of ["delivery", "who-does-what", "ownership", "costs", "care", "changes", "leaving"]) assert.match(main, new RegExp(`<section[^>]* id="${id}"`), `#${id}`);
   const plain = (line) => line.replace(/’/g, "'"); // visible() writes every apostrophe straight
@@ -425,7 +429,9 @@ test("booking is shown only once a calendar link is set, and then the privacy po
   const contact = readFileSync(join(dist, "contact", "index.html"), "utf8");
   const policies = readFileSync(join(dist, "policies", "index.html"), "utf8");
   if (calUrl === "") {
-    const offering = walk(dist).filter((f) => /book a call|pick a time for a free/i.test(readFileSync(f, "utf8"))).map(urlOf);
+    // (/book/ is NUXY's own consultation booking, run on the inquiry service, not a calendar company's page: the
+    // todo test below holds what the privacy policy still has to say about it)
+    const offering = walk(dist).map((f) => [f, urlOf(f)]).filter(([f, u]) => u !== "/book/" && /book a call|pick a time for a free/i.test(readFileSync(f, "utf8"))).map(([, u]) => u);
     assert.deepEqual(offering, [], "a page offers a call with no calendar set");
     assert.doesNotMatch(policies, /Booking a call/);
   } else {
@@ -434,6 +440,14 @@ test("booking is shown only once a calendar link is set, and then the privacy po
     assert.match(contact, /the form or an email gets the same written plan/, "the call is offered as optional");
     assert.match(policies, /<strong>Booking a call:<\/strong> the booking page is run by \S/);
   }
+});
+
+// Open, for the owner: the consultation booking page (/book/, published 2026-11-27) takes a name and an email and sends
+// them to the inquiry service, but the privacy section names only the contact form and email. The wording is the
+// owner's to approve; until then this is reported as a todo rather than failing the build.
+test("the privacy policy names the consultation booking on /book/", { todo: "privacy wording waits on the owner's yes" }, () => {
+  const policies = readFileSync(join(dist, "policies", "index.html"), "utf8");
+  assert.match(policies, /consultation/i);
 });
 
 // The prices the owner approved in the pricing overhaul brief (2026-11-11). A change here is a price change for new

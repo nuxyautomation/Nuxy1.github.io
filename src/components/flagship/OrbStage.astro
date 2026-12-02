@@ -1,0 +1,73 @@
+---
+// GetLayers Orb Studio, preset "deep-field-cyan-01", built to its prompt with the package it names (orbloom 0.1.0,
+// MIT, reviewed 2026-12-01: no dependencies, no install scripts, no network; the microphone is only reached through
+// attachMicrophone(), which this site never calls). Theme, diameter, quality, state and the ambient-float mapping
+// are the prompt's, exactly. One change, for honesty: the prompt labels the canvas "Voice activity", but here the
+// orb illustrates the AI receptionist and carries no live audio, so the canvas is decoration and a visible caption
+// says what it is. WebGL failure reveals the package's own fallback gradient (orb-no-webgl).
+import "orbloom/styles.css";
+interface Props { caption: string }
+const { caption } = Astro.props;
+---
+<figure class="orb-stage" data-orb-stage>
+  <div class="orb-ground">
+    <div class="orb-motion" data-orb-motion><div class="orb-shell"><div class="orb-clip">
+      <canvas class="orb-canvas" aria-hidden="true"></canvas>
+      <div class="orb-fallback" aria-hidden="true"></div>
+    </div><div class="orb-chrome" aria-hidden="true"></div></div></div>
+    <button type="button" class="fx-pause" data-fx-pause hidden><span class="fx-pause-icon" aria-hidden="true"></span><span data-fx-pause-label>Pause motion</span></button>
+  </div>
+  <figcaption class="mono">{caption}</figcaption>
+</figure>
+
+<script>
+  import { createOrbTheme, createOrb } from "orbloom";
+  import { whenNear } from "../../scripts/flagship/stage";
+
+  // resolved at module scope, so a bad token fails at start-up (the prompt's rule)
+  const theme = createOrbTheme({
+    preset: "deep-field-cyan-01",
+    id: "orb-studio-deep-field-cyan-01",
+    seed: 1,
+    colors: { base: "#0f2024", interior: "#04080a", accents: ["#5fb7c4", "#33808f", "#ddf4f7"] },
+    appearance: { intensity: 0.8, detail: 0.9, glow: 0.7, glass: 0.24 },
+    motion: { speed: 0.6, drift: 0.5 },
+    audioResponse: { brightness: 1.2, motion: 0.55, pulse: 0.85 },
+  });
+
+  for (const stage of document.querySelectorAll<HTMLElement>("[data-orb-stage]")) {
+    const motionEl = stage.querySelector<HTMLElement>("[data-orb-motion]")!;
+    const canvas = stage.querySelector<HTMLCanvasElement>(".orb-canvas")!;
+    const m = theme.ambientMotion;
+    motionEl.style.setProperty("--orb-diameter", "264px");
+    motionEl.style.setProperty("--orb-motion-distance", `${-m.verticalTravel}px`);
+    motionEl.style.setProperty("--orb-motion-scale", String(m.scale));
+    motionEl.style.setProperty("--orb-motion-duration", `${m.durationSeconds}s`);
+    motionEl.style.setProperty("--orb-motion-delay", `${m.delaySeconds}s`);
+    whenNear(stage, ({ still, tier }) => {
+      // the float is the prompt's CSS mapping; it holds still with the orb itself (reduced, light, or paused)
+      motionEl.dataset.ambientMotion = String(m.enabled && !still);
+      if (tier === "low") {
+        motionEl.classList.add("orb-no-webgl");
+        return;
+      }
+      try {
+        const orb = createOrb(canvas, { theme, quality: "balanced", state: "idle", reducedMotion: still ? true : "user" });
+        return () => orb.destroy();
+      } catch {
+        motionEl.classList.add("orb-no-webgl");
+      }
+    });
+  }
+</script>
+
+<style>
+  .orb-stage { margin: 0; display: grid; gap: 12px; justify-items: center; }
+  /* the deep surface the prompt asks for: the base's hue at about 0.19 lightness, cooled toward night at the edge */
+  .orb-ground {
+    position: relative; display: grid; place-items: center; width: 100%; max-width: 420px; aspect-ratio: 1; border-radius: var(--r-lg);
+    border: 1px solid var(--hairline);
+    background: radial-gradient(60% 60% at 50% 48%, oklch(0.19 0.035 205), oklch(0.12 0.03 255) 75%, oklch(0.08 0.02 260));
+  }
+  .orb-stage figcaption { color: var(--dim); font-size: 0.75rem; line-height: 1.5; text-align: center; max-width: 34ch; }
+</style>

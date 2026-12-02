@@ -27,7 +27,7 @@ const rules = { two: bundle.two, three: bundle.three, bundles: bundles.map((b) =
   <div class="wrap">
     <div class="section-head">
       <p class="eyebrow">Price estimator</p>
-      <h2 id="package-h">Build Your Automation Package</h2>
+      <h2 id="package-h">Build Your Automation <span class="ser">Package</span></h2>
       <p>Choose what your business needs and see an estimated starting price. Your final scope and price are confirmed in writing before work begins.</p>
     </div>
 
@@ -186,7 +186,7 @@ const rules = { two: bundle.two, three: bundle.three, bundles: bundles.map((b) =
   .est-box { display: grid; place-items: center; width: 24px; height: 24px; border: 1.5px solid var(--hairline-strong); border-radius: 7px; color: transparent; transition: background-color var(--dur-1) ease, border-color var(--dur-1) ease; }
   .est-box :global(.icon) { width: 16px; height: 16px; }
   .est-item:hover .est-box { border-color: var(--link); }
-  .est-item input:checked + .est-box { border-color: var(--button); background: var(--button); color: #fff; }
+  .est-item input:checked + .est-box { border-color: var(--button); background: var(--button); color: var(--button-ink); }
   .est-item input:focus-visible + .est-box { outline: 2px solid var(--focus); outline-offset: 3px; }
   .est-item:has(input:checked) { background: rgb(var(--blue-rgb) / 0.08); }
   .est-text { display: grid; gap: 2px; min-width: 0; }

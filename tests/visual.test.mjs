@@ -139,9 +139,18 @@ async function shoot(path, screen) {
     const page = await context.newPage();
     await page.goto(web.url + path, { waitUntil: "load" });
     await page.evaluate(() => document.fonts.ready);
-    await page.waitForFunction(() => [...document.images].every((img) => img.complete || img.getBoundingClientRect().top > innerHeight));
+    // (an image inside a hidden section is never drawn, and a lazy one never loads: it has no box, so it is skipped;
+    // its zero-size box used to read as "on screen" and the wait never ended, e.g. /automation/'s desktop-only figure)
+    await page.waitForFunction(() => [...document.images].every((img) => img.complete || !img.getClientRects().length || img.getBoundingClientRect().top > innerHeight));
     // (and decoded: a picture with decoding="async" can be complete and still not drawn when the shot is taken)
-    await page.evaluate(() => Promise.all([...document.images].filter((img) => img.getBoundingClientRect().top < innerHeight).map((img) => img.decode().catch(() => {}))));
+    await page.evaluate(() => Promise.all([...document.images].filter((img) => img.getClientRects().length && img.getBoundingClientRect().top < innerHeight).map((img) => img.decode().catch(() => {}))));
+    // (and every effect on screen has started or fallen back: they start only after the first paint, so without this
+    // the shot caught an effect at the fold drawn on one run and as its still picture on the next, 2026-12-01)
+    await page.waitForFunction(() => [...document.querySelectorAll("[data-near]")].every((el) => {
+      const r = el.getBoundingClientRect();
+      if (!el.getClientRects().length || r.top >= innerHeight || r.bottom <= 0) return true;
+      return el.classList.contains("is-live") || el.classList.contains("is-fallback");
+    }), null, { timeout: 20000 });
     // (then two frames: a large picture drawn small is first scaled roughly and redrawn finely a frame later)
     await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(() => done()))));
     return await page.screenshot({ animations: "disabled", caret: "hide" });
@@ -174,15 +183,16 @@ test("the PNG reader reads a browser screenshot pixel for pixel", async () => {
 for (const [name, path] of Object.entries(PAGES)) {
   for (const screen of SCREENS) {
     const file = `${name}-${screen.width}.png`;
-    test(`${path} at ${screen.width}px looks the same as tests/visual/${file}`, async () => {
-      const png = await shoot(path, screen);
+    test(`${path} at ${screen.width}px looks the same as tests/visual/${file}`, async (t) => {
+      let png = await shoot(path, screen);
       if (UPDATE || !existsSync(join(saved, file))) {
         mkdirSync(saved, { recursive: true });
         writeFileSync(join(saved, file), png);
         if (!UPDATE) assert.fail(`no saved picture yet: saved ${file}; look at it, then run the test again`);
         return;
       }
-      const want = decode(readFileSync(join(saved, file))), got = decode(png);
+      const want = decode(readFileSync(join(saved, file)));
+      let got = decode(png);
       const save = (diff) => {
         mkdirSync(out, { recursive: true });
         writeFileSync(join(out, file), png);
@@ -192,8 +202,19 @@ for (const [name, path] of Object.entries(PAGES)) {
         save();
         assert.fail(`size changed: saved ${want.width}x${want.height}, now ${got.width}x${got.height}${otherSetup}`);
       }
-      const { changed, diff } = compare(want, got);
+      let { changed, diff } = compare(want, got);
       const limit = Math.floor(got.width * got.height * SHARE);
+      // One fresh load before failing. On some loads Chrome draws a frosted button's label a shade heavier while the
+      // page is the same in every other way: the same layout, no animation, the fonts loaded. Seen on the first load in
+      // a new browser (2026-12-01: /website-security/ at 390px, the two secondary buttons, 2,653 pixels, about one run
+      // in six). A real change fails both loads. A retake is reported, with the first count.
+      if (changed > limit) {
+        const first = changed;
+        const retake = await shoot(path, screen), again = decode(retake);
+        if (again.width === want.width && again.height === want.height) { png = retake; got = again; ({ changed, diff } = compare(want, got)); }
+        if (changed <= limit) t.diagnostic(`retook: ${first} pixels changed on the first load, ${changed} on the second`);
+        else t.diagnostic(`both loads changed: ${first}, then ${changed} pixels`);
+      }
       if (changed > limit) save(diff);
       assert.ok(changed <= limit, `${changed} pixels changed (limit ${limit}); see tests/visual/out/${file.replace(".png", "-diff.png")}${otherSetup}`);
     });

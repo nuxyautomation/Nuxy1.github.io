@@ -100,7 +100,9 @@ const service = {
   ],
 };
 ---
-<Base title="Website Development for Small Businesses · Nuxy Automation" description={`Phone-friendly websites for small businesses in southern Minnesota and the US: one page ${starter.price}, up to 4 pages ${web.price}, on your own domain. No monthly plan needed.`} wide>
+{/* no graphite field: this hero's own clip is the moving background (a field under it would be hidden and
+    still cost the GPU, and a black frame of the clip must leave the page as it was: tests/cinematic.test.mjs) */}
+<Base field={false} title="Website Development for Small Businesses · Nuxy Automation" description={`Phone-friendly websites for small businesses in southern Minnesota and the US: one page ${starter.price}, up to 4 pages ${web.price}, on your own domain. No monthly plan needed.`} wide>
   <script slot="head" type="application/ld+json" set:html={JSON.stringify(service)} />
 
   <section class="hero-web cine-host">
@@ -110,7 +112,7 @@ const service = {
     <div class="wrap hero-grid">
       <div class="hero-copy">
         <p class="eyebrow">Website development</p>
-        <h1>Websites That Make It Easy to Choose You</h1>
+        <h1>Websites That Make It Easy to Choose <span class="ser">You</span></h1>
         <p class="lead">A first website or a fresh start for the one you have. We build fast, modern, mobile-friendly websites that help customers find your business, explore your services, and contact you.</p>
         <div class="hero-actions">
           <a class="button" href="/contact/?service=new-website" data-track="cta_web_quote">Get a Free Website Quote</a>
@@ -138,7 +140,7 @@ const service = {
     <div class="wrap">
       <div class="section-head">
         <p class="eyebrow">New website</p>
-        <h2 id="new-h">Everything a Customer Looks For, on Every Screen</h2>
+        <h2 id="new-h">Everything a Customer Looks For, on <span class="ser">Every</span> Screen</h2>
         <p>{web.text}</p>
       </div>
       <div class="new-grid">
@@ -169,7 +171,7 @@ const service = {
     <div class="wrap">
       <div class="section-head">
         <p class="eyebrow">Redesign & modernization</p>
-        <h2 id="redesign-h">Already Have a Website?</h2>
+        <h2 id="redesign-h">Already Have a <span class="ser">Website?</span></h2>
         <p>Keep what works and fix what doesn’t. If your site looks dated or breaks on a phone, quick fixes usually solve it on the site you already have. If it’s past saving, we rebuild it.</p>
       </div>
       <div class="grid-2 svc-pair">
@@ -184,7 +186,7 @@ const service = {
     <div class="wrap">
       <div class="section-head">
         <p class="eyebrow">Example websites</p>
-        <h2 id="examples-h">See What a Nuxy Website Looks Like</h2>
+        <h2 id="examples-h">See What a Nuxy Website <span class="ser">Looks</span> Like</h2>
         <p>{client ? "A real client website first, then three demonstration sites for made-up local businesses." : "Three demonstration sites for made-up local businesses."} Open any demo to see it on a computer and on a phone, buttons and forms included.</p>
       </div>
       {client && (
@@ -207,7 +209,7 @@ const service = {
     <div class="wrap">
       <div class="section-head">
         <p class="eyebrow">Two ways to work with us</p>
-        <h2 id="ownership-h">Buy It Outright, or Let Us Look After It</h2>
+        <h2 id="ownership-h">Buy It <span class="ser">Outright,</span> or Let Us Look After It</h2>
         <p>Either way the website, the domain and the accounts are yours. The monthly plan is optional: most businesses only need the website.</p>
       </div>
       <div class="ways">
@@ -241,7 +243,7 @@ const service = {
       <div>
         <div class="section-head">
           <p class="eyebrow">Ownership</p>
-          <h2 id="own-h">You Own It. Always.</h2>
+          <h2 id="own-h">You Own It. <span class="ser">Always.</span></h2>
           <p>A website should never be something you rent from the person who built it.</p>
         </div>
         <ul class="promises" role="list">
@@ -266,7 +268,7 @@ const service = {
     <div class="wrap faq-wrap">
       <div class="section-head">
         <p class="eyebrow">Questions</p>
-        <h2 id="faq-h">Website Questions, Answered</h2>
+        <h2 id="faq-h">Website Questions, <span class="ser">Answered</span></h2>
       </div>
       <div class="faq">
         {questions.map(([q, a]) => (
@@ -285,7 +287,7 @@ const service = {
     <div class="wrap">
       <div class="cta-band">
         <div>
-          <h2>Get a Free Website Quote</h2>
+          <h2>Get a <span class="ser">Free</span> Website Quote</h2>
           <p>Tell us about your business. Within one business day you’ll get a written plan with what we’d build, the price and the timeline. No call required.</p>
         </div>
         <div class="cta-actions">

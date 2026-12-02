@@ -14,6 +14,10 @@ export function getStaticPaths() {
 const { example: e } = Astro.props as { example: Example };
 const base = import.meta.env.BASE_URL.replace(/\/$/, "");
 const others = examples.filter((x) => x.slug !== e.slug);
+// the title's last word in the serif (DESIGN.md: one per title); hyphenated words never break at the hyphen
+const fullTitle = titleCase(e.title);
+const lastWord = fullTitle.slice(fullTitle.lastIndexOf(" ") + 1);
+const headParts = fullTitle.slice(0, fullTitle.lastIndexOf(" ") + 1).split(/(\S+-\S+)/);
 ---
 <!-- Title Case like the page's heading; "· Example" dropped so the longest title (was 68 characters, now 58) fits a search result. The page itself says the business is made up. -->
 <Base title={`${titleCase(e.title)} · Nuxy Automation`} description={`${e.title}: what goes wrong, what was built and the real output of working, open-source code. The ${e.kind} is made up.`}>
@@ -22,7 +26,7 @@ const others = examples.filter((x) => x.slug !== e.slug);
   <link slot="head" rel="preload" as="image" type="image/webp" href={`${base}/videos/${e.slug}-poster.webp`} fetchpriority="high" />
   <p class="crumbs"><a class="tap" href={`${base}/demos/#technical`}>Open-source automations</a><span aria-hidden="true">/</span>{e.tab}</p>
   <!-- a hyphenated word stays on one line: at 390 px the title broke as "Lead Follow- / Up for a Plumber" -->
-  <h1>{titleCase(e.title).split(/(\S+-\S+)/).map((part, i) => (i % 2 ? <span class="nowrap">{part}</span> : part))}</h1>
+  <h1>{headParts.map((part, i) => (i % 2 ? <span class="nowrap">{part}</span> : part))}<span class:list={["ser", { nowrap: lastWord.includes("-") }]}>{lastWord}</span></h1>
   <p class="made-up"><Icon name="sealCheck" /><span><strong>{e.who}</strong> is made up for this example. The code is real and open: <a href="https://github.com/Nuxy1/small-business-automations">read it or run it</a>.</span></p>
 
   <figure id="video" class="video">
@@ -30,16 +34,16 @@ const others = examples.filter((x) => x.slug !== e.slug);
     <figcaption id="video-note">The week below, in about a minute, with a voice-over (captions in the player). Every line and every email is the code’s real output.</figcaption>
   </figure>
 
-  <h2>The Problem</h2>
+  <h2>The <span class="ser">Problem</span></h2>
   <p class="lead">{e.problem}</p>
 
-  <h2>What It Does</h2>
+  <h2>What It <span class="ser">Does</span></h2>
   <ul class="ticks">{e.built.map((b) => <li><Icon name="check" />{b}</li>)}</ul>
 
-  <h2>The Messy Parts It Handles</h2>
+  <h2>The <span class="ser">Messy</span> Parts It Handles</h2>
   <ul class="ticks">{e.messy.map((m) => <li><Icon name="check" />{m}</li>)}</ul>
 
-  <h2>The Week, Line by Line</h2>
+  <h2>The <span class="ser">Week,</span> Line by Line</h2>
   <figure class="term">
     <p class="term-who">{e.who}</p>
     <ol class="term-lines">
@@ -50,7 +54,7 @@ const others = examples.filter((x) => x.slug !== e.slug);
   <ul class="stats">{e.numbers.map(([n, what]) => <li><strong>{n}</strong><span>{what}</span></li>)}</ul>
   <p class="speed"><Icon name="lightning" /><span><strong>Speed:</strong> {e.speed} on a desktop PC (<code>npm run bench</code>). Thousands of records take seconds, not&nbsp;hours.</span></p>
 
-  <h2>For Your Business</h2>
+  <h2>For Your <span class="ser">Business</span></h2>
   <p>{e.fit}</p>
   <aside class="offer" aria-label={`Request ${e.service.name}`}>
     <div><p class="offer-name">{e.service.name}</p><p class="offer-price">{e.service.price}, fixed · 30-day launch watch included</p></div>
@@ -58,7 +62,7 @@ const others = examples.filter((x) => x.slug !== e.slug);
     <p class="alt">or in <a href={gmail(e.service)} target="_blank" rel="noopener">Gmail</a> or <a href={outlook(e.service)} target="_blank" rel="noopener">Outlook</a> · <a href={`${base}/solutions/#${e.service.id}`}>What’s included</a></p>
   </aside>
 
-  <h2>More Examples</h2>
+  <h2>More <span class="ser">Examples</span></h2>
   <ul class="more">{others.map((o) => <li><a href={`${base}/work/${o.slug}/`}><strong>{o.title}</strong><span>{o.problem}</span></a></li>)}</ul>
 </Base>
 

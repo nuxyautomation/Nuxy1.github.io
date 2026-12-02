@@ -46,7 +46,7 @@ const pageData = {
   <section class="lp-hero">
     <div class="lp-hero-copy">
     <p class="eyebrow">No website yet?</p>
-    <h1>Your Business Deserves a Professional Website</h1>
+    <h1>Your Business <span class="ser">Deserves</span> a Professional Website</h1>
     <p class="lead">We build your first website: fast, easy to use on a phone, and set up so customers can find your business, see your services and contact you.</p>
     <div class="lp-actions">
       <a class="button" href="/contact/?service=new-website" data-track="cta_lp_quote">Get a Free Website Quote</a>
@@ -58,7 +58,7 @@ const pageData = {
   </section>
 
   <section class="lp-section lp-wide" aria-labelledby="why-h">
-    <h2 id="why-h">What a Website Does for a Small Business</h2>
+    <h2 id="why-h">What a Website <span class="ser">Does</span> for a Small Business</h2>
     <ul class="gaps" role="list">
       {gaps.map((g) => (
         <li><Icon name={g.icon} /><div><h3>{titleCase(g.title)}</h3><p>{g.text}</p></div></li>
@@ -68,7 +68,7 @@ const pageData = {
 
   <section class="lp-section lp-wide panel lp-offer" aria-labelledby="offer-h">
     <div class="offer-head">
-      <h2 id="offer-h">What You Get</h2>
+      <h2 id="offer-h">What You <span class="ser">Get</span></h2>
       <p class="offer-price"><strong>{web.price}</strong> one-time</p>
     </div>
     <ul class="ticks offer-list">
@@ -83,7 +83,7 @@ const pageData = {
 
   <div class="wrap">
   <section class="lp-section" id="examples" aria-labelledby="ex-h">
-    <h2 id="ex-h">Example Websites</h2>
+    <h2 id="ex-h">Example <span class="ser">Websites</span></h2>
     <p class="lp-sub">Two Business websites, the kind this page prices. Open one to see it on a computer and on a phone, or <a href="/web-design/">compare the bigger website levels</a>.</p>
     {/* only the Business demos: this page prices the Business website, and Signature or Immersive examples here would set
         the wrong expectation of what that price buys (site audit 2026-11-21, findings 1 and 10). (critique round 14) Mossgate
@@ -95,7 +95,7 @@ const pageData = {
 
   <div class="wrap lp lp-close">
   <section class="lp-section lp-how" aria-labelledby="how-h">
-    <h2 id="how-h">How It Works</h2>
+    <h2 id="how-h">How It <span class="ser">Works</span></h2>
     <ol class="how" role="list">
       {steps.map((s, i) => (
         <li><span class="num" aria-hidden="true">{i + 1}</span><div><h3>{titleCase(s.title)}</h3><p>{s.text}</p></div></li>
@@ -104,12 +104,12 @@ const pageData = {
   </section>
 
   <section class="lp-section lp-own" aria-labelledby="own-h">
-    <h2 id="own-h">It’s Yours, Not Rented</h2>
+    <h2 id="own-h">It’s <span class="ser">Yours,</span> Not Rented</h2>
     <p>Your website is built in your own Squarespace or Wix account and your domain is registered in your name. We work as an invited user, never with your passwords, and remove our access once you confirm everything works, at the latest when the 30-day launch watch ends. If you want, our monthly care plan keeps it watched afterwards, but it is never required, and if you stop it the website stays yours. <a href="/websites/#ownership">How ownership works</a></p>
   </section>
 
   <section class="lp-section lp-cta" aria-labelledby="cta-h">
-    <h2 id="cta-h">Get Your Free Website Quote</h2>
+    <h2 id="cta-h">Get Your <span class="ser">Free</span> Website Quote</h2>
     <p>Tell us your business and what you offer. Within one business day you’ll get a written plan and a fixed price. No call needed, and nothing is charged until you agree.</p>
     <div class="lp-actions">
       <a class="button" href="/contact/?service=new-website" data-track="cta_lp_quote">Get a Free Website Quote</a>
@@ -167,7 +167,7 @@ const pageData = {
 
   .how { display: grid; gap: 22px; margin: 28px 0 0; padding: 0; list-style: none; }
   /* (critique round 14) the same numbered circle as the home page's handover steps (.ho-num in pages/index.astro) */
-  .num { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--button); color: #fff; font-size: 0.9375rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .num { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--button); color: var(--button-ink); font-size: 0.9375rem; font-weight: 700; font-variant-numeric: tabular-nums; }
 
   .lp-own p, .lp-cta p { margin-top: 12px; max-width: 68ch; color: var(--body); }
   .lp-cta { padding-bottom: clamp(64px, 8vw, 96px); }

@@ -1,0 +1,164 @@
+---
+// GetLayers Refract, preset "fluted", built to its prompt (getlayers_tool_look refract, 2026-12-01): a looping video
+// seen through obscure glass. The shaders are the prompt's own GLSL, verbatim (src/lib/getlayers/refract/shaders.ts);
+// the source is NUXY's Studio clip V1 (generated with GetLayers Studio, docs/flagship/studio-credit-ledger.json).
+// Without JavaScript or WebGL the still frame shows. Decoration only: aria-hidden, the caption says what it is.
+// `hint` is a pointer instruction: shown only where there is a pointer that hovers (a finger on a phone cannot)
+interface Props { caption?: string; hint?: string }
+const { caption, hint } = Astro.props;
+---
+<figure class="refract" data-refract>
+  <div class="refract-box">
+    <img class="refract-still" src="/media/flagship/mobius-still.webp" alt="" width="1280" height="720" loading="lazy" decoding="async" />
+    <canvas class="refract-canvas" aria-hidden="true"></canvas>
+    <button type="button" class="fx-pause" data-fx-pause hidden><span class="fx-pause-icon" aria-hidden="true"></span><span data-fx-pause-label>Pause motion</span></button>
+  </div>
+  {caption && <figcaption class="mono">{caption}{hint && <span class="refract-hint"> {hint}</span>}</figcaption>}
+</figure>
+
+<script>
+  import { whenNear, loop, loseContext, hasWebGL, freshCanvas } from "../../scripts/flagship/stage";
+  import { VERT, FRAG } from "../../lib/getlayers/refract/shaders";
+
+  // the look's settings, exactly (baseEdge 1200: lengths are design units against a 1200px long edge)
+  const S = { pattern: 0, scale: 34, relief: 1.2, thickness: 84, angle: 0, dispersion: 0.14, specular: 0.32, gap: 0.06, seed: 7, parallax: 1 };
+  const BASE = 1200;
+
+  for (const fig of document.querySelectorAll<HTMLElement>("[data-refract]")) {
+    const box = fig.querySelector<HTMLElement>(".refract-box")!;
+    whenNear(fig, ({ still }) => new Promise((resolve, reject) => {
+      if (!hasWebGL()) return resolve(undefined); // (checked here, after the first screen: the probe makes a context)
+      const canvas = fig.querySelector<HTMLCanvasElement>(".refract-canvas")!;
+      const opts = { alpha: false, antialias: false, depth: false, stencil: false, premultipliedAlpha: false, preserveDrawingBuffer: false };
+      const gl = (canvas.getContext("webgl2", opts) || canvas.getContext("webgl", opts)) as WebGLRenderingContext | null;
+      if (!gl) return reject(new Error("no WebGL"));
+      const sh = (type: number, src: string) => {
+        const s = gl.createShader(type)!;
+        gl.shaderSource(s, src);
+        gl.compileShader(s);
+        if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s) ?? "shader");
+        return s;
+      };
+      const prog = gl.createProgram()!;
+      gl.attachShader(prog, sh(gl.VERTEX_SHADER, VERT));
+      gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, FRAG));
+      gl.linkProgram(prog);
+      gl.useProgram(prog);
+      const buf = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+      const aPos = gl.getAttribLocation(prog, "aPos");
+      gl.enableVertexAttribArray(aPos);
+      gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0);
+      const u = (n: string) => gl.getUniformLocation(prog, n);
+      const tex = gl.createTexture();
+      gl.bindTexture(gl.TEXTURE_2D, tex);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+
+      // frame: the source's aspect (16:9) with its long edge 1200px; the source is cover-fitted on a 2D scratch canvas
+      canvas.width = BASE;
+      canvas.height = Math.round(BASE * 9 / 16);
+      const scratch = document.createElement("canvas");
+      scratch.width = canvas.width;
+      scratch.height = canvas.height;
+      const sx = scratch.getContext("2d")!;
+      const cover = (src: CanvasImageSource, w: number, h: number) => {
+        const k = Math.max(scratch.width / w, scratch.height / h);
+        sx.drawImage(src, (scratch.width - w * k) / 2, (scratch.height - h * k) / 2, w * k, h * k);
+      };
+
+      let tilt = [0, 0], target = [0, 0];
+      const draw = () => {
+        const unit = Math.max(canvas.width, canvas.height) / 1200;
+        gl.viewport(0, 0, canvas.width, canvas.height);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, scratch);
+        gl.uniform1i(u("uImage"), 0);
+        gl.uniform2f(u("uResolution"), canvas.width, canvas.height);
+        gl.uniform1i(u("uPattern"), S.pattern);
+        gl.uniform1f(u("uScale"), S.scale * unit);
+        gl.uniform1f(u("uThickness"), S.thickness * unit);
+        gl.uniform1f(u("uRelief"), S.relief);
+        gl.uniform1f(u("uAngle"), S.angle);
+        gl.uniform1f(u("uDispersion"), S.dispersion);
+        gl.uniform1f(u("uSpecular"), S.specular);
+        gl.uniform1f(u("uGap"), S.gap);
+        gl.uniform1f(u("uSeed"), S.seed);
+        gl.uniform2f(u("uParallax"), tilt[0], tilt[1]);
+        gl.drawArrays(gl.TRIANGLES, 0, 3);
+      };
+      const onMove = (e: PointerEvent) => {
+        const r = box.getBoundingClientRect();
+        const nx = ((e.clientX - r.left) / r.width) * 2 - 1, ny = ((e.clientY - r.top) / r.height) * 2 - 1;
+        target = [Math.max(-1, Math.min(1, nx)) * 0.12 * S.parallax, -Math.max(-1, Math.min(1, ny)) * 0.12 * S.parallax];
+      };
+      const onLeave = () => (target = [0, 0]);
+
+      const done = (cleanup: () => void) => resolve(() => {
+        cleanup();
+        gl.deleteTexture(tex);
+        gl.deleteBuffer(buf);
+        gl.deleteProgram(prog);
+        loseContext(gl);
+        freshCanvas(canvas); // a context lost on purpose never comes back: the next mount draws on a blank copy
+      });
+
+      if (still) {
+        // reduced motion: a single still frame, no video
+        const img = fig.querySelector<HTMLImageElement>(".refract-still")!;
+        const paint = () => { cover(img, img.naturalWidth, img.naturalHeight); draw(); fig.classList.add("is-drawn"); };
+        if (img.complete && img.naturalWidth) paint(); else img.addEventListener("load", paint, { once: true });
+        return done(() => {});
+      }
+      const video = document.createElement("video");
+      video.muted = true;
+      video.loop = true;
+      video.playsInline = true;
+      video.preload = "auto";
+      for (const [src, type] of [["/media/flagship/mobius-loop.webm", "video/webm"], ["/media/flagship/mobius-loop.mp4", "video/mp4"]]) {
+        const s = document.createElement("source");
+        s.src = src;
+        s.type = type;
+        video.append(s);
+      }
+      video.currentTime = 0;
+      box.addEventListener("pointermove", onMove);
+      box.addEventListener("pointerleave", onLeave);
+      const stop = loop(fig, () => {
+        if (video.readyState < 2) return;
+        const dx = target[0] - tilt[0], dy = target[1] - tilt[1];
+        if (dx * dx + dy * dy < 0.0004) tilt = target.slice(); else tilt = [tilt[0] + dx * 0.16, tilt[1] + dy * 0.16];
+        cover(video, video.videoWidth, video.videoHeight);
+        draw();
+        fig.classList.add("is-drawn");
+      });
+      const io = new IntersectionObserver(([e]) => (e.isIntersecting ? video.play().catch(() => {}) : video.pause()));
+      io.observe(fig);
+      done(() => {
+        stop();
+        io.disconnect();
+        video.pause();
+        video.removeAttribute("src");
+        video.replaceChildren();
+        video.load();
+        box.removeEventListener("pointermove", onMove);
+        box.removeEventListener("pointerleave", onLeave);
+        fig.classList.remove("is-drawn");
+      });
+    }));
+  }
+</script>
+
+<style>
+  .refract { margin: 0; }
+  .refract-box { position: relative; aspect-ratio: 16 / 9; overflow: hidden; border-radius: var(--r-lg); border: 1px solid var(--hairline); background: #000; }
+  .refract-still, .refract-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; object-fit: cover; }
+  .refract-canvas { opacity: 0; transition: opacity 600ms var(--ease); }
+  .refract.is-drawn .refract-canvas { opacity: 1; }
+  .refract figcaption { margin-top: 10px; color: var(--dim); font-size: 0.75rem; line-height: 1.5; }
+  @media (hover: none) { .refract-hint { display: none; } }
+  @media (prefers-reduced-motion: reduce) { .refract-canvas { transition: none; } }
+</style>

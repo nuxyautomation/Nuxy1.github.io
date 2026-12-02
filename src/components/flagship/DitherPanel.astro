@@ -1,0 +1,37 @@
+---
+// GetLayers Dither Art, effect "Warp Grid" (preset Toxic Grid), the workbench's own engine verbatim
+// (src/lib/getlayers/dither-art/*). Re-coloured only through the preset's own colour keys (fgColor, bgColor,
+// accentColor): the toxic green becomes NUXY ice on blueprint navy with an electric-blue accent. Decoration only.
+// Reduced motion: one frame, painted and held. Without JavaScript the navy panel shows.
+interface Props { caption: string }
+const { caption } = Astro.props;
+---
+<figure class="dither" data-dither>
+  <div class="dither-box"><canvas aria-hidden="true"></canvas><button type="button" class="fx-pause" data-fx-pause hidden><span class="fx-pause-icon" aria-hidden="true"></span><span data-fx-pause-label>Pause motion</span></button></div>
+  <figcaption class="mono">{caption}</figcaption>
+</figure>
+
+<script>
+  import { whenNear } from "../../scripts/flagship/stage";
+  for (const fig of document.querySelectorAll<HTMLElement>("[data-dither]")) {
+    const canvas = fig.querySelector("canvas")!;
+    whenNear(fig, async ({ still }) => {
+      const { mountDotforge } = await import("../../lib/getlayers/dither-art/mount");
+      const stop = mountDotforge(canvas, { fgColor: "#8fd8ff", bgColor: "#010816", accentColor: "#3d7dff" }, still);
+      fig.classList.add("is-drawn");
+      return () => {
+        stop();
+        fig.classList.remove("is-drawn");
+      };
+    });
+  }
+</script>
+
+<style>
+  .dither { margin: 0; }
+  .dither-box { position: relative; aspect-ratio: 4 / 3; overflow: hidden; border-radius: var(--r-lg); border: 1px solid var(--hairline); background: #010816; }
+  .dither canvas { display: block; width: 100%; height: 100%; opacity: 0; transition: opacity 600ms var(--ease); }
+  .dither.is-drawn canvas { opacity: 1; }
+  .dither figcaption { margin-top: 10px; color: var(--dim); font-size: 0.75rem; line-height: 1.5; }
+  @media (prefers-reduced-motion: reduce) { .dither canvas { transition: none; } }
+</style>

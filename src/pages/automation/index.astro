@@ -1,4 +1,7 @@
 ---
+import AsciiField from "../../components/flagship/AsciiField.astro";
+import Ser from "../../components/Ser.astro";
+import OrbStage from "../../components/flagship/OrbStage.astro";
 import { createHash } from "node:crypto";
 import { titleCase } from "../../lib/title-case";
 import { noWidow } from "../../lib/no-widow";
@@ -115,7 +118,9 @@ const data = {
   hasOfferCatalog: { "@id": `${site}/solutions/#catalog` },
 };
 ---
-<Base title="Lead Follow-Up & AI Receptionist · Nuxy Automation" description={`Lead follow-up (${flagship.price}), missed-call text-back (${textBack.price}), booking, invoice reminders and an AI Voice Receptionist, built in your own accounts.`} wide>
+{/* no graphite field: this hero's own clip is the moving background (a field under it would be hidden and
+    still cost the GPU, and a black frame of the clip must leave the page as it was: tests/cinematic.test.mjs) */}
+<Base field={false} title="Lead Follow-Up & AI Receptionist · Nuxy Automation" description={`Lead follow-up (${flagship.price}), missed-call text-back (${textBack.price}), booking, invoice reminders and an AI Voice Receptionist, built in your own accounts.`} wide>
   <script slot="head" type="application/ld+json" set:html={JSON.stringify(data)} />
   <script is:inline set:html={fullLayout}></script>
 
@@ -124,7 +129,7 @@ const data = {
     <div class="wrap au-grid">
       <div>
       <p class="eyebrow">AI &amp; business automation</p>
-      <h1>Automations That Answer, Remind and Follow Up for You</h1>
+      <h1>Automations That Answer, Remind and Follow Up for <span class="ser">You</span></h1>
       <p class="lead">Inquiries answered in seconds, missed calls texted back, quotes followed up and invoices that chase themselves. Built in the accounts you already have, at a price agreed in writing first.</p>
       <div class="hero-actions">
         <a class="button" href="/contact/?want=automation" data-track="cta_automation_hero">Get a Free Quote<Icon name="arrowRight" /></a>
@@ -151,10 +156,13 @@ const data = {
   {/* The parts diagram (2026-11-17: moved here from the home page, which was too long; phones skip it, as before) */}
   <section class="section band au-core" id="how-it-fits" aria-labelledby="core-h">
     <div class="wrap">
-      <div class="section-head">
-        <p class="eyebrow">How it fits together</p>
-        <h2 id="core-h">Five Parts, One System</h2>
-        <p>Each part works alone or with the others. Pick one to see its service and price.</p>
+      <div class="fx-head">
+        <div class="section-head">
+          <p class="eyebrow">How it fits together</p>
+          <h2 id="core-h">Five Parts, One <span class="ser">System</span></h2>
+          <p>Each part works alone or with the others. Pick one to see its service and price.</p>
+        </div>
+        <AsciiField follow=".cine.backdrop video" still="/media/loop-automation.webp" caption="This page's own moving picture, redrawn as live marks: each mark's brightness carries the image, the way one system carries many small jobs." />
       </div>
       <AutomationCore />
     </div>
@@ -165,7 +173,7 @@ const data = {
     <div class="wrap flag">
       <div class="flag-copy">
         <p class="eyebrow">Most asked for</p>
-        <h2 id="flag-h">{titleCase(flagship.name)}</h2>
+        <h2 id="flag-h"><Ser text={titleCase(flagship.name)} word="Follow-Up" /></h2>
         <p class="flag-fixes">Fixes: {noWidow(flagship.fixes.charAt(0).toLowerCase() + flagship.fixes.slice(1))}</p>
         <p>{flagship.text}</p>
         <p class="flag-price"><strong>{flagship.price}</strong> one-time</p>
@@ -192,7 +200,7 @@ const data = {
     <div class="wrap">
       <div class="section-head">
         <p class="eyebrow">Leads, quotes &amp; customer follow-ups</p>
-        <h2 id="leads-h">{titleCase(leads.title)}</h2>
+        <h2 id="leads-h"><Ser text={titleCase(leads.title)} word="Customers" /></h2>
         <p>{leads.lead}</p>
       </div>
       <div class="grid-3 cards" data-fold="3" data-fold-label="Lead Automations">
@@ -204,12 +212,15 @@ const data = {
 
   <section class="section band" id="voice" aria-labelledby="voice-h">
     <div class="wrap">
+      <div class="fx-head">
       <div class="section-head">
         <p class="eyebrow">Phone calls</p>
-        <h2 id="voice-h">{titleCase(voice.name)}</h2>
+        <h2 id="voice-h"><Ser text={titleCase(voice.name)} word="Receptionist" /></h2>
         {/* (critique 11-17) what it does only: where emergencies and outages go is in the list beside the price,
             so the catalogue sentence about them is not said twice on one screen */}
         <p>{voice.text.split(" Emergencies ")[0]}</p>
+      </div>
+        <OrbStage caption="An illustration of the receptionist, shown idle. Nothing on this page listens, records or calls." />
       </div>
       <div class="voice-top">
         <div class="voice-offer panel">
@@ -259,7 +270,7 @@ const data = {
     <div class="wrap">
       <div class="section-head">
         <p class="eyebrow">Admin automations</p>
-        <h2 id="admin-h">{titleCase(admin.title)}</h2>
+        <h2 id="admin-h"><Ser text={titleCase(admin.title)} word="Time" /></h2>
         <p>{admin.lead}</p>
       </div>
       <div class="grid-3 cards" data-fold="3" data-fold-label="Admin Automations">
@@ -284,7 +295,7 @@ const data = {
     <div class="wrap">
       <div class="section-head">
         <p class="eyebrow">AI, used carefully</p>
-        <h2 id="ai-h">{titleCase(ai.title)}</h2>
+        <h2 id="ai-h"><Ser text={titleCase(ai.title)} word="Custom" /></h2>
         <p>{ai.lead}</p>
       </div>
       <div class="grid-3 cards" data-fold="3" data-fold-label="AI Systems">
@@ -308,7 +319,7 @@ const data = {
     <div class="wrap">
       <div class="section-head">
         <p class="eyebrow">After launch</p>
-        <h2 id="safe-h">How an Automation Keeps Working</h2>
+        <h2 id="safe-h">How an Automation Keeps <span class="ser">Working</span></h2>
       </div>
       <ul class="keep" role="list">
         {keep.map((k) => (
@@ -326,7 +337,7 @@ const data = {
     <div class="wrap">
       <div class="section-head">
         <p class="eyebrow">Open-source examples</p>
-        <h2 id="ex-h">Four of These, Running on Made-Up Businesses</h2>
+        <h2 id="ex-h">Four of These, <span class="ser">Running</span> on Made-Up Businesses</h2>
         <p>A week of what came in, what went out and how messy data was handled. The code is open source.</p>
       </div>
       <ul class="ex-list" role="list">
@@ -341,7 +352,7 @@ const data = {
     <div class="wrap faq-wrap">
       <div class="section-head">
         <p class="eyebrow">Questions</p>
-        <h2 id="faq-h">Before You Ask</h2>
+        <h2 id="faq-h">Before You <span class="ser">Ask</span></h2>
       </div>
       <div class="faq">
         {questions.map(([q, a]) => (
@@ -361,7 +372,7 @@ const data = {
     <div class="wrap">
       <div class="cta-band">
         <div>
-          <h2>Find Out What You Could Automate</h2>
+          <h2>Find Out What You Could <span class="ser">Automate</span></h2>
           <p>Tell us what takes up your time. A written plan and price within one business day, or an honest “not worth automating”.</p>
         </div>
         <div class="cta-actions">
@@ -437,7 +448,7 @@ const data = {
   .flow { display: grid; gap: 0; margin: 0; padding: 0; list-style: none; }
   .flow li { position: relative; display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 16px; padding-bottom: 24px; }
   .flow li:not(:last-child)::before { content: ""; position: absolute; left: 19px; top: 44px; bottom: 4px; width: 2px; background: var(--hairline); }
-  .flow-num { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--button); color: #fff; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .flow-num { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--button); color: var(--button-ink); font-weight: 700; font-variant-numeric: tabular-nums; }
   .flow h3 { padding-top: 8px; font-size: 1.0625rem; }
   .flow p { margin-top: 4px; color: var(--body); font-size: 0.9375rem; }
 
@@ -517,4 +528,8 @@ const data = {
   .ex-list a:hover { border-color: var(--hairline-strong); color: var(--ink); }
   .ex-list a :global(.icon) { flex: none; color: var(--link); }
   .more-line { margin-top: 24px; }
+  /* (flagship 2026-12) a section head beside its GetLayers visual */
+  .fx-head { display: grid; gap: 28px; margin-bottom: clamp(32px, 4vw, 48px); }
+  .fx-head .section-head { margin-bottom: 0; }
+  @media (min-width: 1024px) { .fx-head { grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); align-items: center; gap: 56px; } }
 </style>

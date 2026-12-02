@@ -1,0 +1,49 @@
+---
+// GetLayers SVG to 3D, preset "Ring": a liquid-chrome ring extruded from an SVG, turning at 0.4 rad/s
+// (src/lib/getlayers/svg-to-3d/ring.ts). The sample shape, not NUXY's logo: the logo is only ever its image file.
+// Before it draws, and wherever it does not run (no JavaScript, no WebGL, the low tier), the poster shows: a frame of
+// this same ring rendered by this same code on a real GPU (qa/poster, 2026-12-01). Decoration only (aria-hidden).
+interface Props { caption: string }
+const { caption } = Astro.props;
+---
+<figure class="ring" data-ring>
+  <div class="ring-box">
+    <img class="ring-poster" src="/media/flagship/ring-poster.webp" alt="" width="420" height="420" loading="lazy" decoding="async" />
+    <canvas aria-hidden="true"></canvas>
+    <button type="button" class="fx-pause" data-fx-pause hidden><span class="fx-pause-icon" aria-hidden="true"></span><span data-fx-pause-label>Pause motion</span></button>
+  </div>
+  <figcaption class="mono">{caption}</figcaption>
+</figure>
+
+<script>
+  import { whenNear, loop, freshCanvas } from "../../scripts/flagship/stage";
+  for (const fig of document.querySelectorAll<HTMLElement>("[data-ring]")) {
+    const box = fig.querySelector<HTMLElement>(".ring-box")!;
+    whenNear(fig, async ({ still, tier }) => {
+      if (tier === "low") return;
+      const canvas = fig.querySelector("canvas")!;
+      const { mountRing } = await import("../../lib/getlayers/svg-to-3d/ring");
+      const ring = mountRing(canvas, box, { still, dprCap: tier === "high" ? 2 : 1.5 });
+      fig.classList.add("is-drawn");
+      const stop = still ? () => {} : loop(fig, (dt) => ring.frame(dt));
+      return () => {
+        stop();
+        ring.dispose();
+        freshCanvas(canvas); // a context lost on purpose never comes back: the next mount draws on a blank copy
+        fig.classList.remove("is-drawn");
+      };
+    });
+  }
+</script>
+
+<style>
+  .ring { margin: 0; }
+  .ring-box { position: relative; aspect-ratio: 1; max-width: 460px; margin-inline: auto; overflow: hidden; border-radius: var(--r-lg); border: 1px solid var(--hairline); background: #07070a; }
+  .ring-poster, .ring canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .ring-poster { object-fit: cover; }
+  .ring canvas { display: block; opacity: 0; transition: opacity 700ms var(--ease); cursor: grab; }
+  .ring canvas:active { cursor: grabbing; }
+  .ring.is-drawn canvas { opacity: 1; }
+  .ring figcaption { margin-top: 10px; color: var(--dim); font-size: 0.75rem; line-height: 1.5; text-align: center; }
+  @media (prefers-reduced-motion: reduce) { .ring canvas { transition: none; } }
+</style>

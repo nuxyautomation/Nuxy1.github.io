@@ -1,5 +1,6 @@
 ---
 import { titleCase } from "../../lib/title-case";
+import Ser from "../Ser.astro";
 import { noWidow } from "../../lib/no-widow";
 const an = (name: string) => (/^[AEIOU]/i.test(name) ? "an" : "a");
 // One website level's page (/business-websites/, /signature-websites/, /immersive-websites/): what it is for, the
@@ -22,9 +23,11 @@ interface Props {
   addOnIds?: string[];
   /** the heading over the page's own proof slot */
   proofHeading?: string;
+  /** the h1's word for the serif (DESIGN.md: one per title); without it, the last word */
+  h1Ser?: string;
   proofText?: string;
 }
-const { id, title, description, h1, lead, addOnIds, proofHeading, proofText } = Astro.props;
+const { id, title, description, h1, lead, addOnIds, proofHeading, proofText, h1Ser } = Astro.props;
 const l = levelById[id];
 const site = "https://nuxyautomation.com";
 const url = `${site}${l.page}`;
@@ -69,7 +72,7 @@ const ld = [
     <div class="wrap lp-hero-grid">
       <div>
         <p class="eyebrow"><a class="tap" href="/web-design/">Website levels</a> · {String(n).padStart(2, "0")} {l.name}</p>
-        <h1>{titleCase(h1)}</h1>
+        <h1><Ser text={titleCase(h1)} word={h1Ser} /></h1>
         <p class="lead">{lead}</p>
         <div class="lp-actions">
           <a class="button" href={l.href} data-track="tier_selected">{l.cta}</a>
@@ -93,7 +96,7 @@ const ld = [
     <div class="wrap lp-two">
       <div>
         <p class="eyebrow">What it includes</p>
-        <h2 id="lp-inc-h">What {an(l.name)} {l.name} Website Includes</h2>
+        <h2 id="lp-inc-h">What {an(l.name)} {l.name} Website <span class="ser">Includes</span></h2>
         <p><strong>Best for:</strong> {l.for}</p>
         <ul class="ticks lp-points" role="list">
           {l.points.map((p) => <li><Icon name="check" />{p}</li>)}
@@ -112,7 +115,7 @@ const ld = [
       <div class="wrap">
         <div class="section-head">
           <p class="eyebrow">What it looks like</p>
-          {proofHeading && <h2 id="lp-proof-h">{titleCase(proofHeading)}</h2>}
+          {proofHeading && <h2 id="lp-proof-h"><Ser text={titleCase(proofHeading)} /></h2>}
           {proofText && <p>{proofText}</p>}
         </div>
         <slot />
@@ -124,7 +127,7 @@ const ld = [
     <div class="wrap lp-two">
       <div>
         <p class="eyebrow">Good to know</p>
-        <h2 id="lp-bound-h">Where {l.name} Ends</h2>
+        <h2 id="lp-bound-h">Where {l.name} <span class="ser">Ends</span></h2>
         <p>So the quote holds no surprises, these sit outside {an(l.name)} {l.name} build. Each of them is available at another level or as an add-on.</p>
         <ul class="lp-bounds" role="list">
           {boundaries[id].map((b) => <li><Icon name="arrowRight" />{b}</li>)}
@@ -145,7 +148,7 @@ const ld = [
   {faq.length > 0 && (
     <section class="section" aria-labelledby="lp-faq-h">
       <div class="wrap faq-wrap">
-        <h2 id="lp-faq-h">Questions About {l.name} Websites</h2>
+        <h2 id="lp-faq-h">Questions About {l.name} <span class="ser">Websites</span></h2>
         <div class="faq">
           {faq.map((f) => (
             <details>
@@ -162,7 +165,7 @@ const ld = [
     <div class="wrap">
       <div class="section-head">
         <p class="eyebrow">Other levels</p>
-        <h2 id="lp-other-h">Not Quite the Right Fit?</h2>
+        <h2 id="lp-other-h">Not Quite the Right <span class="ser">Fit?</span></h2>
         <p class="lp-principle">{principle}</p>
       </div>
       <LevelRail except={id} />
@@ -173,7 +176,7 @@ const ld = [
     <div class="wrap">
       <div class="cta-band">
         <div>
-          <h2>Tell Us About Your Project</h2>
+          <h2>Tell Us About Your <span class="ser">Project</span></h2>
           <p>Within one business day you’ll get a written plan: the level we’d suggest, what we’d build, the price and the timeline. If a smaller level does the job, we’ll say so.</p>
         </div>
         <div class="cta-actions">

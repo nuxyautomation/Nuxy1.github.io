@@ -38,13 +38,13 @@ const pageData = {
   about: { "@id": "https://nuxyautomation.com/#business" },
 };
 ---
-<Base title="Get a Free Quote · Nuxy Automation" description="Tell us what you need and get a written plan and fixed price within one business day. No call needed, and nothing is charged until you agree." wide>
+<Base field={false} title="Get a Free Quote · Nuxy Automation" description="Tell us what you need and get a written plan and fixed price within one business day. No call needed, and nothing is charged until you agree." wide>
   <script slot="head" type="application/ld+json" set:html={JSON.stringify(pageData)} />
   <section class="section contact">
     <div class="wrap contact-grid">
       <div class="contact-main">
         <p class="eyebrow" data-way-eyebrow>Free quote</p>
-        <h1 id="contact-title">Tell Us What You Need</h1>
+        <h1 id="contact-title">Tell Us What You <span class="ser">Need</span></h1>
         <p class="lead">A new website, an online store, an automation or care for the site you have. Tell us about it, and <span data-way-reply>we’ll reply in writing</span>.</p>
         <!-- (site audit 2026-11-21, critique: on a phone the callback came after the whole quote form, and the aside
         offered it a second time; now both ways are named here, before the first field)
@@ -79,7 +79,7 @@ const pageData = {
 
         {callbackForm && (
           <section class="callback way-panel" id="callback" data-way-panel="callback" aria-labelledby="callback-title">
-            <h2 id="callback-title">Rather Talk on the Phone?</h2>
+            <h2 id="callback-title">Rather Talk on the <span class="ser">Phone?</span></h2>
             <p class="lead">Leave your number and the time of day that suits you, and we’ll call you back about it. Texts only if you tick the optional box. This asks for a call; it doesn’t set a time.</p>
             <div class="panel form-panel">
               <CallbackForm />
@@ -249,7 +249,7 @@ const pageData = {
   @media (min-width: 640px) { .next { gap: 16px; } .next p { max-width: 64ch; } }
   .next li { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 12px; align-items: start; }
   /* (critique round 14) the site's numbered circle (home handover, /get-a-website/), a size smaller for these short steps */
-  .num { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--button); color: #fff; font-size: 0.8125rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .num { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--button); color: var(--button-ink); font-size: 0.8125rem; font-weight: 700; font-variant-numeric: tabular-nums; }
   .next h3 { font-size: 0.9375rem; font-weight: 600; line-height: 1.35; }
   .next p { margin-top: 4px; color: var(--muted); font-size: 0.875rem; line-height: 1.5; }
   .ticks.small { font-size: 0.9375rem; }

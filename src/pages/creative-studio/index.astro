@@ -18,6 +18,7 @@ import type { IconName } from "../../components/Icon.astro";
 import CinematicLoop from "../../components/CinematicLoop.astro";
 import CreativeGallery from "../../components/CreativeGallery.astro";
 import CreativeEstimator from "../../components/CreativeEstimator.astro";
+import HoloCloth from "../../components/flagship/HoloCloth.astro";
 import { rules, types, offers, monthly, everyVideo, limits, demos, steps, faqs, priceOf, quoteHref, quoteParam } from "../../data/creative";
 import { check, encode } from "../../data/creative-estimate";
 import { loopOf, demoOf, demosReady } from "../../data/cinematic";
@@ -65,7 +66,7 @@ const pageData = {
   <section class:list={["cs-hero", { screen: reel.length === 3 || Boolean(screen) }]}>
     <div class="cs-hero-copy">
       <p class="eyebrow">AI Creative &amp; Video Advertising</p>
-      <h1>Turn Your Brand Into Something Worth Watching</h1>
+      <h1>Turn Your Brand Into Something Worth <span class="ser">Watching</span></h1>
       <p class="lead">Short video ads, moving menus and product showcases for your business, made with AI video tools and finished by a person. You approve the concept and a fixed written price before anything is made.</p>
       <div class="cs-actions">
         <a class="button" href={quoteHref} data-track="cta_creative_quote">Get a Free Quote</a>
@@ -103,7 +104,7 @@ const pageData = {
   </section>
 
   <section class="cs-section" id="services" aria-labelledby="cs-offers-h">
-    <h2 id="cs-offers-h">Three Kinds of Video Work</h2>
+    <h2 id="cs-offers-h">Three Kinds of <span class="ser">Video</span> Work</h2>
     <p class="cs-sub">Each has a starting price. Your project gets its own written quote, and anything that doesn’t fit these three can still be quoted.</p>
     <div class="cs-offers">
       {offers.map((o) => (
@@ -146,20 +147,25 @@ const pageData = {
 
   {gallery && (
     <section class="cs-section" id="portfolio" aria-labelledby="cs-portfolio-h">
-      <h2 id="cs-portfolio-h">Video Portfolio</h2>
+      <h2 id="cs-portfolio-h">Video <span class="ser">Portfolio</span></h2>
       <p class="cs-sub">Three concept films for supercars, luxury stays and fragrance. Press play to watch with sound.</p>
       <CreativeGallery />
     </section>
   )}
 
   <section class="cs-section" id="estimate" aria-labelledby="cs-estimate-h">
-    <h2 id="cs-estimate-h">Estimate Your Starting Price</h2>
+    <h2 id="cs-estimate-h">Estimate Your Starting <span class="ser">Price</span></h2>
     <p class="cs-sub">Pick what you need and see where the price starts. It uses the same prices as the cards above, and nothing is sent until you fill in the quote form.</p>
     <CreativeEstimator />
   </section>
 
   <section class="cs-section" aria-labelledby="cs-flow-h">
-    <h2 id="cs-flow-h">How a Video Gets Made</h2>
+    <div class="fx-head">
+      <div class="section-head">
+        <h2 id="cs-flow-h">How a Video Gets <span class="ser">Made</span></h2>
+      </div>
+      <HoloCloth caption="A generated image printed on a holographic cloth that moves with you. An illustration made for this page." />
+    </div>
     <ol class="cs-flow" role="list">
       {steps.map((s, i) => (
         <li><span class="cs-num" aria-hidden="true">{i + 1}</span><div><h3>{titleCase(s.title)}</h3><p>{s.text}</p></div></li>
@@ -168,7 +174,7 @@ const pageData = {
   </section>
 
   <section class="cs-section" aria-labelledby="cs-limits-h">
-    <h2 id="cs-limits-h">What This Is, and What It Isn’t</h2>
+    <h2 id="cs-limits-h">What This Is, and What It <span class="ser">Isn’t</span></h2>
     <ul class="cs-limits" role="list">
       {limits.map((l) => (
         <li><Icon name={l.icon} /><div><h3>{titleCase(l.title)}</h3><p>{l.text}</p></div></li>
@@ -177,14 +183,14 @@ const pageData = {
   </section>
 
   <section class="cs-section" aria-labelledby="cs-faq-h">
-    <h2 id="cs-faq-h">Common Questions</h2>
+    <h2 id="cs-faq-h">Common <span class="ser">Questions</span></h2>
     <dl class="cs-faq">
       {faqs.map(([q, a]) => (<div><dt>{q}</dt><dd>{a}</dd></div>))}
     </dl>
   </section>
 
   <section class="cs-section cs-cta" aria-labelledby="cs-cta-h">
-    <h2 id="cs-cta-h">Tell Us What the Video Is For</h2>
+    <h2 id="cs-cta-h">Tell Us What the Video Is <span class="ser">For</span></h2>
     <p>Describe it in a few sentences: what you sell, where the video will run and what it should say. Within one business day you’ll hear back from a person, with questions or a written quote. Nothing is made or charged until you approve it.</p>
     <div class="cs-actions">
       <a class="button" href={quoteHref} data-track="cta_creative_quote">Get a Free Quote</a>
@@ -232,7 +238,9 @@ const pageData = {
   .cs-reel-shot { position: relative; aspect-ratio: 16 / 9; overflow: hidden; border: 1px solid var(--hairline-strong); border-radius: var(--r-md); background: var(--bg-2); }
   .cs-reel-shot.lead { grid-column: 1 / -1; border-radius: var(--r-lg); box-shadow: var(--shadow); }
   .cs-reel-shot img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-  .cs-reel-shot::after { content: ""; position: absolute; inset: 55% 0 0; background: linear-gradient(to top, rgb(6 11 22 / 0.82), transparent); pointer-events: none; }
+  /* the film titles' scrim: black (the flagship ground) and dark through the whole label band, so a bright still never
+     shows through under the 12px title (it measured 3.15:1 at 390; 2026-12-01) */
+  .cs-reel-shot::after { content: ""; position: absolute; inset: 40% 0 0; background: linear-gradient(to top, rgb(0 0 0 / 0.88), rgb(0 0 0 / 0.8) 45%, transparent); pointer-events: none; }
   .cs-reel-title { position: absolute; left: 12px; bottom: 9px; z-index: 1; color: #fff; font-size: 0.75rem; font-weight: 650; letter-spacing: 0.1em; text-transform: uppercase; }
   .cs-reel-shot.lead .cs-reel-title { left: 18px; bottom: 14px; font-size: 0.8125rem; }
   .cs-reel figcaption { margin-top: 12px; color: var(--muted); font-size: 0.8125rem; }
@@ -290,4 +298,7 @@ const pageData = {
 
   .cs-cta { padding-bottom: clamp(56px, 8vw, 96px); }
   .cs-cta p { margin-top: 12px; color: var(--body); max-width: 62ch; }
+  .fx-head { display: grid; gap: 28px; margin-bottom: clamp(32px, 4vw, 48px); }
+  .fx-head .section-head { margin-bottom: 0; }
+  @media (min-width: 1024px) { .fx-head { grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr); align-items: center; gap: 56px; } }
 </style>
