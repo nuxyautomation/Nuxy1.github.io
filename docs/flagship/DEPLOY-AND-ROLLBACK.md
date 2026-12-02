@@ -1,7 +1,9 @@
 # Flagship redesign: deploying and rolling back
 
-The owner said yes on 2026-12-02 ("yes please go ahead push commit and deploy"). What was done and the live checks
-are recorded in the tracker (`docs/flagship-redesign-2026-12.md`, item 45 and after).
+LIVE since 2026-12-02 (owner: "yes please go ahead push commit and deploy"):
+- nuxy-business master 7e21e8b;
+- Pages main ac3ff79, run 46829054534.
+What was done and the live checks are in the tracker (`docs/flagship-redesign-2026-12.md`, items 45-46).
 
 ## What is where
 - Source: branch `flagship-redesign-2026-12` in the worktree `C:\Users\power\Freelance-flagship`, cut from

@@ -177,6 +177,23 @@ Deploy (owner 2026-12-02: "yes please go ahead push commit and deploy"):
     The sitemap now leaves out `/book/`, which is noindex, like the thank-you page. OPEN for the owner: the
     privacy section names only the contact form and email, not the booking page's name and email. The wording is
     the owner's to approve; until then `tests/site.test.mjs` reports it as a todo.
+46. LIVE 2026-12-02 ~01:10 CST.
+    - Source: nuxy-business master c2d3d8f..7e21e8b (fast-forward), branch `flagship-redesign-2026-12` pushed.
+      Before the push: the full suite on the final tree (193 pass + 18 billing, 1 todo), and the secret scan clean.
+    - Clean build: a git archive of 7e21e8b (`npm ci`, 70 pages). Every HTML, JS and CSS file was identical to the
+      tested build; 10 `public/` text files differed only by CR line ends.
+    - Live: Pages main 42fcf05..ac3ff79, run 46829054534 success. All 1,009 files in the Pages tree have the same
+      blob hashes as 7e21e8b:portfolio/site (no CRLF rewrite).
+    - Live checks:
+      - 857 of 857 built files byte-identical on https://nuxyautomation.com;
+      - 69 pages × 390 and 1440 (138), with the visit counter answered locally: 0 console, CSP or 4xx errors, no
+        overflow, one h1 each;
+      - `tools/check-site-headers.mjs`: all checks passed;
+      - the home core live on a real GPU at 390 and 1440 (`is-live`, canvas drawn);
+      - `/book/` on the real domain: 334 open times, form shown, no errors.
+    - Not done: a live quote-form send. It would reach the real inbox. The form's code is byte-identical to the
+      tested build, where contact-form passes 30 of 30 against a stand-in service.
+    - Rollback: in the Pages repo, commit the tree of 42fcf05 on top of main; in nuxy-business, revert 7e21e8b.
 Verified, not a fault: axe-core leaves about 1,390 colour-contrast checks undecided across the 12 pages at 390 and
 1440 (text on gradients, over images and canvases, under other layers). Each was measured from pixels: the page shot
 with and without the node's text, the background taken under the letters only, the ink's least favourable colour
