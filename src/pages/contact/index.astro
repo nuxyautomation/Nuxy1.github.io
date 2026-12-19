@@ -24,7 +24,7 @@ const next = [
   ["We read it", "A person reads every request. There is no sales sequence to sit through."],
   // (critique round 12: on a phone the starting prices sat in the side column, after the Send button) the step before
   // the first field names them, from the same data as the side column
-  ["You get a written plan and price", `Within one business day: what we’d build, what it costs (websites from ${websiteFrom}, automations from ${automationFrom}), what we’d need from you and how long it takes.`],
+  ["You get a written plan and price", `Within one business day we’ll confirm the scope, cost and timing. A one-page Business website is ${websiteFrom}. Automations start at ${automationFrom}.`],
   ["You decide", "Nothing is charged and no work starts until you agree to the plan. If it isn’t a fit, we’ll say so."],
 ];
 
@@ -38,7 +38,7 @@ const pageData = {
   about: { "@id": "https://nuxyautomation.com/#business" },
 };
 ---
-<Base field={false} title="Get a Free Quote · Nuxy Automation" description="Tell us what you need and get a written plan and fixed price within one business day. No call needed, and nothing is charged until you agree." wide>
+<Base field={false} title="Get a Free Quote · Nuxy Automation" description="Tell us what you need and get a written plan and fixed price within one business day. No call needed, and nothing is charged until you agree." quoteHref="#quote-form" wide>
   <script slot="head" type="application/ld+json" set:html={JSON.stringify(pageData)} />
   <section class="section contact">
     <div class="wrap contact-grid">
@@ -72,7 +72,7 @@ const pageData = {
             points to them first. From 1024px they sit beside the form.) -->
             <p class="steps-more">Questions about paying or other costs? <a class="glue" href="#prices-h">See the answers below the form</a></p>
           </section>
-          <div class="panel form-panel" id="quote-form">
+          <div class="panel form-panel" id="quote-form" tabindex="-1">
             <InquiryForm />
           </div>
         </div>
@@ -116,7 +116,7 @@ const pageData = {
              share a name, so opening one closes the other and the block always fits the screen -->
         <div class="aside-block aside-follow">
           <h2 id="prices-h">Prices and Paying</h2>
-          <p>Websites from {websiteFrom}, one-time. Automations from {automationFrom}. The exact price is in your written plan.</p>
+          <p>A one-page Business website is {websiteFrom}. Automations start at {automationFrom}. Your written plan confirms the price. <a href="/pricing/#website-prices" target="_blank" rel="noopener">See website prices<span class="sr-only"> (opens in a new tab)</span></a></p>
           <div class="faq aside-faq">
             {quick.map(([q, a]) => (
               <details name="contact-prices">
@@ -193,6 +193,18 @@ const pageData = {
       show(tabs[(n + tabs.length) % tabs.length], true);
     });
     addEventListener("hashchange", () => { const t = byHash(); if (t) show(t); });
+    // Return to the existing quote, even when the callback tab has hidden it. A navigation to /contact/
+    // would discard the package, price and any words the visitor has already typed.
+    for (const link of document.querySelectorAll<HTMLAnchorElement>('header a[href="#quote-form"]')) {
+      link.addEventListener("click", (e) => {
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+        e.preventDefault();
+        show(tabs[0]);
+        const panel = document.getElementById("quote-form")!;
+        panel.focus({ preventScroll: true });
+        panel.scrollIntoView({ block: "start" });
+      });
+    }
   }
 </script>
 

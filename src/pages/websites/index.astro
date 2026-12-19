@@ -13,9 +13,11 @@ import Icon from "../../components/Icon.astro";
 import ServiceCard from "../../components/ServiceCard.astro";
 import DemoSites from "../../components/DemoSites.astro";
 import DeviceShot from "../../components/DeviceShot.astro";
+import SetupOffer from "../../components/SetupOffer.astro";
+import { levelById } from "../../data/tiers";
 import CinematicLoop from "../../components/CinematicLoop.astro";
 import VideoUpsell from "../../components/VideoUpsell.astro";
-import { serviceById, variantById, plans, faqs, dollars } from "../../data/services";
+import { serviceById, variantById, plans, faqs, dollars, priceWithScope } from "../../data/services";
 import { isStaged, shownCases } from "../../data/case-studies";
 import type { IconName } from "../../components/Icon.astro";
 
@@ -78,8 +80,8 @@ const questions: [string, string][] = [
   ["Do I have to sign up for a monthly plan?", faq("Do I have to sign up for a monthly plan?")],
   ["What will I pay other companies?", `${web.costs} We tell you the exact current price of the plan your site needs in the written plan, before you sign up for anything.`],
   ["Can you promise more customers or a top Google ranking?", faq("Can you promise more customers or a top Google ranking?")],
-  ["How long does it take?", "Your written plan gives the timeline before you agree to anything. The biggest factor is usually how quickly the photos, prices and text come together, and we help with that."],
-  ["I already have a website. Do I need a new one?", `Often not. Quick fixes (${fixes.price}) cover a secure connection (https), a phone-friendly layout, a booking or quote button and a working form on the site you already have. If it’s past saving, a new website is ${web.price}.`],
+  ["How long does it take?", `${levelById.business.timeline}. We confirm your dates in the written plan.`],
+  ["I already have a website. Do I need a new one?", `Often not. Quick fixes (${fixes.price}) cover a secure connection (https), a phone-friendly layout, a booking or quote button and a working form on the site you already have. If you need a new site, we charge ${priceWithScope(starter)} or ${priceWithScope(web)}. We quote larger sites separately.`],
   ["How do I pay?", faq("How do I pay?")],
 ];
 
@@ -94,15 +96,14 @@ const service = {
   provider: { "@id": `${site}/#business` },
   areaServed: [{ "@type": "AdministrativeArea", name: "Southern Minnesota" }, { "@type": "Country", name: "United States" }],
   offers: [
-    { "@type": "Offer", name: web.name, price: String(dollars(web.price)), priceCurrency: "USD", url: `${site}/websites/#new-website` },
-    { "@type": "Offer", name: starter.name, price: String(dollars(starter.price)), priceCurrency: "USD", url: `${site}/websites/#new-website` },
+    ...[web, starter].map((s) => ({ "@type": "Offer", name: s.name, description: s.scope, price: String(dollars(s.price)), priceCurrency: "USD", url: `${site}/websites/#${s.id}` })),
     { "@type": "Offer", name: fixes.name, priceSpecification: { "@type": "PriceSpecification", minPrice: String(dollars(fixes.price)), priceCurrency: "USD" }, url: `${site}/websites/#redesign` },
   ],
 };
 ---
 {/* no graphite field: this hero's own clip is the moving background (a field under it would be hidden and
     still cost the GPU, and a black frame of the clip must leave the page as it was: tests/cinematic.test.mjs) */}
-<Base field={false} title="Website Development for Small Businesses · Nuxy Automation" description={`Phone-friendly websites for small businesses in southern Minnesota and the US: one page ${starter.price}, up to 4 pages ${web.price}, on your own domain. No monthly plan needed.`} wide>
+<Base field={false} title="Website Development for Small Businesses · Nuxy Automation" description={`Business websites on Wix or Squarespace. One page ${starter.price}, up to 4 pages ${web.price}. Your domain and builder subscription are separate. Nuxy care is optional.`} quoteHref={levelById.business.href} wide>
   <script slot="head" type="application/ld+json" set:html={JSON.stringify(service)} />
 
   <section class="hero-web cine-host">
@@ -115,17 +116,17 @@ const service = {
         <h1>Websites That Make It Easy to Choose <span class="ser">You</span></h1>
         <p class="lead">A first website or a fresh start for the one you have. We build fast, modern, mobile-friendly websites that help customers find your business, explore your services, and contact you.</p>
         <div class="hero-actions">
-          <a class="button" href="/contact/?service=new-website" data-track="cta_web_quote">Get a Free Website Quote</a>
+          <a class="button" href={levelById.business.href} data-track="cta_web_quote">Get a Free Website Quote</a>
           <a class="button secondary" href="#examples">See Example Websites</a>
         </div>
         <ul class="hero-facts" role="list">
           <li><Icon name="receipt" /><span><span class="nw"><strong>{starter.price}</strong> one page&nbsp;·</span> <span class="nw"><strong>{web.price}</strong> up to 4 pages, one-time</span></span></li>
           <li><Icon name="globeSimple" /><span>Your domain, your site</span></li>
-          <li><Icon name="creditCard" /><span>No monthly plan required</span></li>
+          <li><Icon name="creditCard" /><span>Builder and domain fees are separate. Nuxy care is optional.</span></li>
         </ul>
       </div>
       <!-- (site audit 2026-11-21: /get-a-website/ shows Fernway; this page shows another example so the two heroes differ) -->
-      <DeviceShot slug="mossgate-cleaning" note={`A ${web.price} website is built in your own Squarespace or Wix account, so its look follows what that builder can do.`} />
+      <DeviceShot slug="mossgate-cleaning" />
     </div>
   </section>
 
@@ -156,11 +157,11 @@ const service = {
           </dl>
         </div>
         <aside class="price-panel panel" aria-labelledby="price-h">
-          <p class="price-name" id="price-h">{web.name}</p>
+          <p class="price-name" id="price-h">{web.name} · {web.scope}</p>
           <p class="price"><span>{web.price}</span> one-time</p>
           <p class="price-sub">Half to start, half at handover, by a secure Stripe invoice. Nothing is charged until you agree to the written plan.</p>
-          <p class="price-alt"><strong>Just need one page?</strong> The {starter.name} is {starter.price}: {starter.text.charAt(0).toLowerCase() + starter.text.slice(1)} <a href={`/contact/?service=${starter.id}`} data-track="cta_web_starter">Get a free quote for the {starter.name}</a></p>
-          <a class="button wide" href="/contact/?service=new-website" data-track="cta_web_quote">Get a Free Website Quote</a>
+          <a class="button wide" href={`/contact/?service=${web.id}`} data-track="cta_web_quote">Get a Free Website Quote<span class="sr-only">: {web.name}</span></a>
+          <SetupOffer offer={starter} track="cta_web_starter" anchor />
           <p class="price-foot">Includes a 30-day launch watch. A monthly plan is optional.</p>
         </aside>
       </div>
@@ -178,7 +179,7 @@ const service = {
         <ServiceCard service={fixes} />
         <ServiceCard service={rebuild} anchor={false} want="redesign" />
       </div>
-      <p class="more-line">Selling online too? See <a href="/ecommerce/">online stores</a> (an online shop is {serviceById["online-shop"].price}) and <a href="/ecommerce/#extras">online gift cards</a> ({serviceById["gift-cards"].price}&nbsp;add-on).</p>
+      <p class="more-line">Selling online too? We set up <a href="/ecommerce/">online stores</a> at {priceWithScope(variantById["mini-store"])} or {priceWithScope(serviceById["online-shop"])}. <a href="/ecommerce/#extras">Online gift cards</a> are a {serviceById["gift-cards"].price}&nbsp;add-on.</p>
     </div>
   </section>
 
@@ -216,7 +217,7 @@ const service = {
         <article class="way panel">
           <h3><Icon name="handshake" />{titleCase(owned.title)}</h3>
           <p class="way-plain">{owned.plain}</p>
-          <p class="way-price"><strong>{web.price}</strong> one-time · no monthly fee to us</p>
+          <p class="way-price"><strong>{starter.price}</strong> for one page · <strong>{web.price}</strong> for up to 4 pages</p>
           <p>At handover:</p>
           <ol class="steps-list">
             {handover.map(([t, d]) => <li><strong>{t}.</strong> {d}</li>)}
@@ -226,7 +227,7 @@ const service = {
         <article class="way panel">
           <h3><Icon name="wrench" />{titleCase(managed.title)}</h3>
           <p class="way-plain">{managed.plain}</p>
-          <p class="way-price"><strong>{care.price}</strong> · {care.name} · optional</p>
+          <p class="way-price">Website price plus <strong>{care.price}</strong> for optional {care.name}</p>
           <p>Everything in “buy it outright”, and then we keep watching it:</p>
           <ul class="ticks">
             {care.points.map((p) => <li><Icon name="check" />{p}</li>)}
@@ -291,7 +292,7 @@ const service = {
           <p>Tell us about your business. Within one business day you’ll get a written plan with what we’d build, the price and the timeline. No call required.</p>
         </div>
         <div class="cta-actions">
-          <a class="button" href="/contact/?service=new-website" data-track="cta_web_quote">Get a Free Website Quote</a>
+          <a class="button" href={levelById.business.href} data-track="cta_web_quote">Get a Free Website Quote</a>
           <a class="button secondary" href="/get-a-website/">First Website? Start Here</a>
         </div>
       </div>
@@ -349,8 +350,6 @@ const service = {
   .price { color: var(--muted); }
   .price span { color: var(--ink); font-size: 2.5rem; font-weight: 700; letter-spacing: -0.02em; line-height: 1; margin-right: 4px; }
   .price-sub, .price-foot { color: var(--body); font-size: 0.9375rem; }
-  .price-alt { padding: 12px 14px; border-radius: var(--r-md); background: var(--surface-strong); color: var(--body); font-size: 0.875rem; }
-  .price-alt strong { color: var(--ink); }
   .price-foot { color: var(--muted); font-size: 0.875rem; text-align: center; }
   .facts { display: grid; gap: 12px; margin: 0; padding-block: 16px; border-block: 1px solid var(--hairline); }
   .facts dt { color: var(--muted); font-size: 0.8125rem; font-weight: 600; }

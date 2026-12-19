@@ -1,0 +1,29 @@
+---
+import Icon from "./Icon.astro";
+import type { Variant } from "../data/services";
+
+interface Props {
+  offer: Variant;
+  track: string;
+  anchor?: boolean;
+  primaryLabel?: string;
+}
+const { offer, track, anchor = false, primaryLabel } = Astro.props;
+---
+<div class="setup-offer" id={anchor ? offer.id : undefined}>
+  <p class="setup-name"><strong>{offer.name}</strong><span>{offer.price}</span></p>
+  <p><slot>{offer.text}</slot></p>
+  <a class={primaryLabel ? "button" : "text-link"} href={`/contact/?service=${offer.id}`} data-track={track}>
+    {primaryLabel ?? "Get a Free Quote"}<span class="sr-only">: {offer.name}</span><Icon name="arrowRight" />
+  </a>
+</div>
+
+<style>
+  .setup-offer { display: grid; grid-template-rows: auto 1fr auto; gap: 6px; padding-top: 16px; border-top: 1px solid var(--hairline); color: var(--body); font-size: 0.9375rem; scroll-margin-top: calc(var(--nav-h) + 20px); }
+  .setup-offer:target { border-top-color: var(--link); }
+  .setup-name { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 12px; color: var(--ink); font-size: 1rem; }
+  .setup-name span { font-weight: 650; font-variant-numeric: tabular-nums; }
+  .setup-offer a { justify-self: start; min-height: 44px; }
+  .setup-offer .text-link { font-size: 1rem; }
+  .setup-offer .button { margin-top: 8px; }
+</style>

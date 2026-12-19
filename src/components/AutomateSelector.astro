@@ -66,7 +66,7 @@ const { band = false } = Astro.props as { band?: boolean };
                   </dl>
                 </details>
                 <div class="as-foot">
-                  <p class="as-price"><span class="sr-only">Price: </span>{s.price}{s.monthly ? <span class="note"> + {s.monthly}, month&nbsp;to&nbsp;month</span> : <span class="note">{s.addon ? " add-on" : " one-time"}</span>}</p>
+                  <p class="as-price"><span class="sr-only">Price: </span>{s.price}{s.monthly ? <span class="note"> + {s.monthly}, month&nbsp;to&nbsp;month</span> : <span class="note">{s.addon ? " add-on" : " one-time"}{s.scope && ` · ${s.scope}`}</span>}</p>
                   <div class="as-links">
                     <a class="text-link" href={`/solutions/#${s.id}`} data-track="service_details">See details<span class="sr-only">: {s.name}</span></a>
                     <a class={`button small${k === 0 ? "" : " secondary"}`} href={`/contact/?service=${s.id}`} data-track="cta_selector">Get a Free Quote<span class="sr-only">: {s.name}</span></a>

@@ -11,7 +11,7 @@ import Base from "../../layouts/Base.astro";
 import Icon from "../Icon.astro";
 import Meter from "./Meter.astro";
 import LevelRail from "./LevelRail.astro";
-import { levelById, meters, boundaries, addOns, levelFaqs, principle, type LevelId } from "../../data/tiers";
+import { levelById, levelOffers, meters, boundaries, addOns, levelFaqs, principle, type LevelId } from "../../data/tiers";
 
 interface Props {
   id: LevelId;
@@ -46,7 +46,7 @@ const ld = [
     description: `${l.tagline} ${l.built}`,
     provider: { "@id": `${site}/#business` },
     areaServed: [{ "@type": "AdministrativeArea", name: "Southern Minnesota" }, { "@type": "Country", name: "United States" }],
-    offers: { "@type": "Offer", url, priceSpecification: { "@type": "PriceSpecification", minPrice: String(l.from), priceCurrency: "USD" } },
+    offers: levelOffers(l, url),
   },
   {
     "@context": "https://schema.org",
@@ -65,7 +65,7 @@ const ld = [
   }] : []),
 ];
 ---
-<Base title={title} description={description} wide>
+<Base title={title} description={description} quoteHref={l.href} wide>
   <script slot="head" type="application/ld+json" set:html={JSON.stringify(ld)} />
 
   <section class:list={["lp-hero", `lp-${id}`]}>

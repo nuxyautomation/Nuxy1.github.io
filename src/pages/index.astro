@@ -21,6 +21,7 @@ import AutopilotDemos from "../components/AutopilotDemos.astro";
 import DemoStrip from "../components/DemoStrip.astro";
 import CaseStudy from "../components/CaseStudy.astro";
 import LevelRail from "../components/levels/LevelRail.astro";
+import { levels, levelOffers } from "../data/tiers";
 import { services, plans, health, areas, automationFrom, dollars, money, variantById } from "../data/services";
 import { callbackForm, inbox, shownCases, isStaged } from "../data/site";
 import { handoverSteps } from "../data/handover";
@@ -38,15 +39,16 @@ const concepts = hasClients
   ? ["fernway-lawn", "mossgate-cleaning", "quillfern-candles", "halvane-audio"]
   : ["fernway-lawn", "lantern-row-barbers", "quillfern-candles", "halvane-audio"];
 
-// The cheapest and dearest one-time prices, for search engines' price range: read from the price list so it can't drift.
-const oneTime = services.flatMap((s) => [s, ...(s.variants ?? [])]).map((s) => dollars(s.price)).filter(Boolean);
+// Custom websites have no ceiling. Only advertise the lowest one-time price for the business as a whole.
+const setups = services.flatMap((s) => [s, ...(s.variants ?? [])]);
+const oneTime = setups.map((s) => dollars(s.price)).filter(Boolean);
 const websiteFrom = variantById["starter-website"].price;
 const care = plans[0];
 // The hero's price line: the smallest website and the smallest automation setup, from the price list, each a link to
 // where that price is explained. (Monthly plans are optional on every one-time service, which is what "no required
 // monthly contract" says.)
 const startPrices: { text: string; href?: string }[] = [
-  { text: `Websites from ${websiteFrom}`, href: "#website-levels" },
+  { text: `One-page website ${websiteFrom}`, href: "#website-levels" },
   { text: `Automations from ${automationFrom}`, href: "/pricing/" },
   { text: "No required monthly contract" },
 ];
@@ -58,7 +60,7 @@ type Category = { icon: IconName; title: string; text: string; price: string; hr
 const categories: Category[] = [
   { icon: "browser", title: "Websites & Digital Experiences",
     text: "A website sized to your business, from a clear one-page site to a custom interactive experience. Also online stores, and redesigns of the site you already have.",
-    price: `Websites from ${websiteFrom}, one-time`, href: "/web-design/", cta: "Compare website levels", track: "cta_cat_websites" },
+    price: `${websiteFrom} for one page, one-time`, href: "/web-design/", cta: "Compare website levels", track: "cta_cat_websites" },
   { icon: "lightning", title: "AI & Business Automation",
     text: "Every inquiry answered and followed up, calls picked up by an AI receptionist, bookings and reminders sent for you, and the tools you already use connected.",
     price: `One-time setups from ${automationFrom}`, href: "/automation/", cta: "See automation services", track: "cta_cat_automation" },
@@ -97,22 +99,29 @@ const business = {
     { "@type": "AdministrativeArea", name: "Minneapolis–Saint Paul metropolitan area" },
     { "@type": "Country", name: "United States" },
   ],
-  priceRange: `${money(Math.min(...oneTime))}-${money(Math.max(...oneTime))}`,
+  priceRange: `From ${money(Math.min(...oneTime))}`,
   hasOfferCatalog: {
     "@type": "OfferCatalog",
     name: "Website, online store and automation services",
-    itemListElement: services.map((s) => ({
-      "@type": "Offer",
-      url: `${site}/solutions/#${s.id}`,
-      itemOffered: { "@type": "Service", name: s.name, description: s.text },
-      ...(s.priceType === "fixed"
-        ? { price: String(dollars(s.price)), priceCurrency: "USD" }
-        : { priceSpecification: { "@type": "PriceSpecification", minPrice: String(dollars(s.price)), priceCurrency: "USD" } }),
-    })),
+    itemListElement: [
+      ...setups.map((s) => ({
+        "@type": "Offer",
+        url: `${site}/solutions/#${s.id}`,
+        itemOffered: { "@type": "Service", name: s.name, description: s.text },
+        ...(s.priceType === "fixed"
+          ? { price: String(dollars(s.price)), priceCurrency: "USD" }
+          : { priceSpecification: { "@type": "PriceSpecification", minPrice: String(dollars(s.price)), priceCurrency: "USD" } }),
+      })),
+      // The two Business offers already appear above under their service names.
+      ...levels.filter((l) => l.id !== "business").map((l) => ({
+        ...levelOffers(l, `${site}${l.page ?? "/web-design/#lv-flagship-h"}`),
+        itemOffered: { "@type": "Service", name: `${l.name} website`, description: `${l.tagline} ${l.priceNote}` },
+      })),
+    ],
   },
 };
 ---
-<Base title="Nuxy Automation · Websites, Automation & Website Care" wide>
+<Base title="Nuxy Automation · Websites, Automation & Website Care" description={`Websites from ${websiteFrom} for one page, custom sites, online stores and automation for small businesses. Get a written price before work begins. Faribault, MN.`} wide>
   <script slot="head" type="application/ld+json" set:html={JSON.stringify(business)} />
 
   {/* Flagship 2026-12: the copy on pure black beside the living intelligence core (GetLayers Particle Forms), which
@@ -181,7 +190,7 @@ const business = {
         <div class="section-head">
           <p class="eyebrow">Website levels and prices</p>
           <h2 id="levels-h">Four Website Levels, From Simple to <span class="ser">Bespoke</span></h2>
-          <p>Each level adds design, motion and engineering, and the price follows the work. Interactive 3D and scroll storytelling (a page that unfolds scene by scene as you scroll) start at Immersive: they are not part of Business or Signature.</p>
+          <p>Business keeps motion simple. Signature adds layered images and motion on key sections, with a 3D hero available as an extra. Immersive tells a story as you scroll. Flagship is planned around your project.</p>
         </div>
         <RefractPane caption="An Immersive-level layer: a clip made with an AI design studio, seen through live fluted glass." hint="Move the pointer over it." />
       </div>
@@ -189,7 +198,7 @@ const business = {
       <p class="more">
         {/* (site audit 2026-11-21, critique round 3) the quote is this section's one filled button, as in the others.
             (critique round 5) two ways on, not three: "See all pricing" went, Pricing is in the menu on every page */}
-        <a class="button" href="/contact/" data-track="cta_tiers_quote">Get a Free Quote</a>
+        <a class="button" href="/contact/?level=unsure" data-track="cta_tiers_quote">Get a Free Quote</a>
         <a class="button secondary" href="/web-design/" data-track="cta_levels_compare">Compare Website Levels<Icon name="arrowRight" /></a>
       </p>
     </div>

@@ -5,11 +5,12 @@ import LevelPage from "../../components/levels/LevelPage.astro";
 import DepthScroll from "../../components/levels/DepthScroll.astro";
 import Icon from "../../components/Icon.astro";
 import { shotSrcset } from "../../data/demo-sites";
+import { levelById } from "../../data/tiers";
 ---
 <LevelPage
   id="immersive"
   title="Immersive Websites: 3D & Scroll Stories · Nuxy Automation"
-  description="Immersive websites built to be remembered: scroll storytelling and real-time 3D where the idea calls for it, with a fast version for phones. From $6,000."
+  description={`Immersive websites with scroll storytelling, real-time 3D where it fits the idea and lighter scenes for phones. ${levelById.immersive.price}.`}
   h1="A website people remember after they close it."
   h1Ser="Remember"
   lead="For a launch, a product or a place where the first impression is the whole pitch. We plan the story, adapt the scenes for phones and make a fast, still version for slower devices and anyone who turns motion off."

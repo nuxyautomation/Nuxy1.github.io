@@ -14,6 +14,8 @@ interface Props {
   description?: string;
   wide?: boolean;
   noindex?: boolean;
+  /** A dedicated website page can carry its selection into both navigation layouts. */
+  quoteHref?: string;
   image?: string;
   /** the graphite sheen behind the top of an inner page (GetLayers Shader Backgrounds); off on home, which has its own centerpiece */
   field?: boolean;
@@ -23,6 +25,7 @@ const {
   description = "Websites, online stores and automations for small businesses, built in your own accounts at fixed, published prices. Faribault, MN.",
   wide = false,
   noindex = false,
+  quoteHref = "/contact/",
   image = "/og.jpg",
 } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site);
@@ -126,7 +129,7 @@ const showField = (Astro.props.field ?? true) && !isHome;
             {nav.map(([name, href]) => <li><a class="nav-link" href={href} aria-current={mark(href)}>{name}</a></li>)}
           </ul>
         </nav>
-        <a class="button small head-cta" href="/contact/" data-track="cta_header" aria-current={current("/contact/") ? "page" : undefined}><span><span class="hc-get">Get a </span>Free Quote</span></a>
+        <a class="button small head-cta" href={quoteHref} data-track="cta_header" aria-current={current("/contact/") ? "page" : undefined}><span><span class="hc-get">Get a </span>Free Quote</span></a>
         <details class="menu" data-menu>
           <summary aria-label="Menu"><Icon name="list" /><Icon name="x" /></summary>
           <div class="menu-panel">
@@ -138,7 +141,7 @@ const showField = (Astro.props.field ?? true) && !isHome;
             <ul aria-labelledby="menu-more">
               {[...nav, ["Contact", "/contact/"]].map(([name, href]) => <li><a href={href} aria-current={mark(href)}>{name}</a></li>)}
             </ul>
-            <a class="button" href="/contact/" data-track="cta_menu">Get a Free Quote</a>
+            <a class="button" href={quoteHref} data-track="cta_menu">Get a Free Quote</a>
           </div>
         </details>
       </div>

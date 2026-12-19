@@ -7,6 +7,7 @@ import { noWidow } from "../lib/no-widow";
 // `shownAbove="#id"`: the service is laid out in full higher up the same page, so the card keeps its place, problem and
 // price but points back up instead of repeating the description (the flagship's card on /automation/).
 import Icon from "./Icon.astro";
+import SetupOffer from "./SetupOffer.astro";
 import { priceWords, statusWords, manageWords } from "../data/services";
 import type { Service } from "../data/services";
 
@@ -18,8 +19,12 @@ const ask = `/contact/?service=${s.id}${want ? `&want=${want}` : ""}`;
 // (the words after a price come from its type, so a "from" price never reads as a fixed one)
 const note = `${s.addon ? "add-on, " : ""}${priceWords[s.priceType]}${s.monthly ? `, + ${s.monthly}` : ""}`;
 const variants = s.variants ?? [];
+const search = [s.name, s.fixes, s.text, s.who, ...variants.flatMap((v) => [v.name, v.text])];
+for (const item of [s, ...variants]) {
+  if (item.scope) search.push(item.scope, item.price, item.price.replace(/[$,]/g, ""));
+}
 ---
-<article class="svc" id={anchor ? s.id : undefined} data-fits={s.fits} data-search={compact ? undefined : `${s.name} ${s.fixes} ${s.text} ${s.who} ${variants.map((v) => `${v.name} ${v.text}`).join(" ")}`.toLowerCase()}>
+<article class="svc" id={anchor ? s.id : undefined} data-fits={s.fits} data-search={compact ? undefined : search.join(" ").toLowerCase()}>
   <div class="svc-top">
     <span class="svc-icon"><Icon name={s.icon} /></span>
     <span class="svc-tags">
@@ -38,17 +43,21 @@ const variants = s.variants ?? [];
       <div><dt>After launch</dt><dd>{noWidow(manageWords(s))}</dd></div>
     </dl>
   )}
-  {variants.length > 0 && (compact
-    ? <p class="svc-also">Also: {variants.map((v) => `${v.name}, ${v.price}`).join("; ")}</p>
-    : <ul class="svc-variants" role="list">{variants.map((v) => (
-        <li id={anchor ? v.id : undefined}><p class="svc-variant-name"><strong>{v.name}</strong> <span>{v.price}{v.monthly && ` + ${v.monthly}`}</span></p><p>{noWidow(v.text)}</p></li>
-      ))}</ul>)}
+  {variants.length > 0 && compact && <p class="svc-also">Also: {variants.map((v) => `${v.name}, ${v.price}`).join("; ")}</p>}
+  {variants.length > 0 && !compact && !s.scope && (
+    <ul class="svc-variants" role="list">{variants.map((v) => (
+      <li id={anchor ? v.id : undefined}><p class="svc-variant-name"><strong>{v.name}</strong> <span>{v.price}{v.monthly && ` + ${v.monthly}`}</span></p><p>{noWidow(v.text)}</p></li>
+    ))}</ul>
+  )}
   <div class="svc-foot">
-    <p class="svc-price"><span class="sr-only">Price: </span>{s.price} <span class="note">{note}</span></p>
+    <p class="svc-price"><span class="sr-only">Price: </span>{s.price} <span class="note">{note}{s.scope && ` · ${s.scope}`}</span></p>
     {shownAbove
       ? <a class="text-link" href={shownAbove} data-track="service_up">See how it works<span class="sr-only">: {s.name}</span><Icon name="arrowUp" /></a>
       : <a class="text-link" href={ask} data-track="service_ask">Get a Free Quote<span class="sr-only">: {s.name}</span><Icon name="arrowRight" /></a>}
   </div>
+  {s.scope && !compact && variants.map((v) => (
+    <SetupOffer offer={v} track="service_ask" anchor={anchor} />
+  ))}
 </article>
 
 <style>

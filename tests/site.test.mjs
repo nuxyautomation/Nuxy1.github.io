@@ -91,7 +91,9 @@ test("demo previews and drawers carry the advertised package, including a Signat
     const href = store && d.tier === "business" ? "/contact/?service=online-shop"
       : `/contact/?${store ? "want=shopify&" : ""}level=${d.tier}`;
     const preview = pages.get(`/examples/${d.slug}/`);
-    assert.ok(decode(preview).includes(`href="${href}" data-track="cta_example_quote"`), d.slug);
+    for (const tag of ["cta_header", "cta_menu", "cta_example_quote"]) {
+      assert.ok(decode(preview).includes(`href="${href}" data-track="${tag}"`), `${d.slug} ${tag}`);
+    }
     for (const [url, html] of pages) {
       if (!url.startsWith(`/example-sites/${d.slug}/`)) continue;
       assert.ok(decode(html).includes(`class="nx-cta" href="${href}" target="_top"`), url);
@@ -264,6 +266,27 @@ test("demo pages opt in to view transitions before any stylesheet, with the inli
     const sheets = [...head.matchAll(/<style[^>]*>|<link rel="stylesheet"/g)].map((m) => m.index).filter((i) => i !== at);
     assert.ok(at > 0 && sheets.length > 0 && sheets.every((i) => i > at), `${u}: opt-in first`);
     assert.ok(/content-security-policy" content="[^"]*style-src [^;"]*/.exec(h)?.[0].includes(hash), `${u}: hash in the CSP`);
+  }
+});
+
+test("website pricing metadata separates fixed offers, starting prices and a custom quote", () => {
+  const catalog = ldJson(pages.get("/pricing/")).flat().find((node) => node["@id"] === origin + "/pricing/#website-prices");
+  assert.ok(catalog);
+  const offers = catalog.itemListElement;
+  assert.deepEqual(offers.map((o) => [o.itemOffered.name, o.price, o.priceSpecification?.minPrice]), [
+    ["Business website", "499", undefined],
+    ["Business website", "900", undefined],
+    ["Signature website", undefined, "3500"],
+    ["Immersive website", undefined, "6000"],
+    ["Flagship website", undefined, undefined],
+  ]);
+  assert.deepEqual(offers.slice(0, 2).map((o) => o.description), ["One page", "Up to 4 pages"]);
+  assert.match(offers[4].description, /usually from about \$12,000/i);
+  for (const offer of offers) {
+    const url = new URL(offer.url);
+    assert.equal(url.origin, origin);
+    assert.ok(pages.has(url.pathname));
+    if (url.hash) assert.ok(pages.get(url.pathname).includes(`id="${url.hash.slice(1)}"`));
   }
 });
 

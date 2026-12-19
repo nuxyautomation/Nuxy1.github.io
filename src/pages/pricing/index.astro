@@ -1,13 +1,14 @@
 ---
 import { titleCase } from "../../lib/title-case";
 import { noWidow } from "../../lib/no-widow";
-// Pricing, in the brief's order: the three bundles (#bundles), every service (#services), the optional monthly plans
+// Pricing, in the brief's order: the three bundles (#bundles), website levels (#website-prices), every service (#services), the optional monthly plans
 // (#plans, with #care, #automation-starter, #automation-growth, #automation-partner and the retired #automation-care),
 // custom projects (#custom) and the questions (#faq). Old homepage links (/#plans, /#faq, /#care...) land here
-// (Base.astro). Every price and term comes from data/services.ts and is the PUBLISHED one.
+// (Base.astro). Published prices come from data/services.ts and data/tiers.ts.
 import Base from "../../layouts/Base.astro";
 import Icon from "../../components/Icon.astro";
 import PackageEstimator from "../../components/PackageEstimator.astro";
+import { levels, levelById, levelOffers, type LevelId } from "../../data/tiers";
 import { groups, services, plans, planNote, planTerms, bundle, bundles, bundleMath, money, dollars, faqs, keep, retired, priceWords, statusWords, manageWords } from "../../data/services";
 import { billingCheckout, planAction, disclosure } from "../../data/billing";
 import type { IconName } from "../../components/Icon.astro";
@@ -18,6 +19,12 @@ const lowest = money(Math.min(...services.flatMap((s) => [s, ...(s.variants ?? [
 
 const site = "https://nuxyautomation.com";
 const watch = keep.find((k) => k.icon === "bellSimple")!;
+const websiteSummary: Record<LevelId, string> = {
+  business: levelById.business.priceNote,
+  signature: "Custom code, layered images and premium motion on key sections.",
+  immersive: "A story that unfolds as you scroll, with interactive scenes and 3D where it fits.",
+  flagship: `Configurators, custom 3D or connected systems, usually from about ${money(levelById.flagship.from)}.`,
+};
 
 const paying: { icon: IconName; title: string; text: string }[] = [
   { icon: "sealCheck", title: "A written plan and price first", text: "Within one business day of your request: what we’ll build, what it costs and what it needs from you. Nothing is charged until you agree." },
@@ -53,6 +60,21 @@ const data = [
       "@type": "Offer", name: b.name, description: b.includes.join(". "), url: `${site}/pricing/#${b.id}`,
       price: String(dollars(b.price)), priceCurrency: "USD", seller: { "@id": `${site}/#business` },
     })),
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "OfferCatalog",
+    "@id": `${site}/pricing/#website-prices`,
+    name: "Website prices",
+    url: `${site}/pricing/#website-prices`,
+    itemListElement: levels.flatMap((l) => {
+      const offers = levelOffers(l, `${site}${l.page ?? "/web-design/#lv-flagship-h"}`);
+      return (Array.isArray(offers) ? offers : [offers]).map((offer) => ({
+        ...offer,
+        itemOffered: { "@type": "Service", name: `${l.name} website`, description: websiteSummary[l.id] },
+        seller: { "@id": `${site}/#business` },
+      }));
+    }),
   },
   {
     "@context": "https://schema.org",
@@ -104,6 +126,7 @@ const compare: [string, string, string][] = [
       <p class="eyebrow">Pricing</p>
       <h1>Clear Prices, Agreed <span class="ser">Before</span> You Pay</h1>
       <p class="lead">Every setup has a one-time price, written into your plan before any work starts. Monthly plans are optional, for when you’d like your website or automations watched and fixed after launch.</p>
+      <a class="text-link jump-web" href="#website-prices">See website prices<Icon name="arrowRight" /></a>
       <ul class="paying" role="list">
         {paying.map((p) => (
           <li>
@@ -142,6 +165,30 @@ const compare: [string, string, string][] = [
     </div>
   </section>
 
+  <section class="section" id="website-prices" aria-labelledby="website-prices-h">
+    <div class="wrap">
+      <div class="level-head">
+        <h2 id="website-prices-h">Website <span class="ser">Prices</span></h2>
+        <p>Business sites use your Wix or Squarespace account. Signature, Immersive and Flagship use custom code. We confirm the scope and price in writing.</p>
+      </div>
+      <ol class="level-list" role="list">
+        {levels.map((l, i) => (
+          <li data-package={l.id}>
+            <span class="level-index" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
+            <h3>{l.name}</h3>
+            <p>{websiteSummary[l.id]}</p>
+            <strong class="level-cost">{l.price}</strong>
+            <a class="text-link" href={l.href} data-track="tier_selected">{l.cta}<span class="sr-only">: {l.name}</span><Icon name="arrowRight" /></a>
+          </li>
+        ))}
+      </ol>
+      <div class="level-more">
+        <a class="text-link" href="/web-design/#compare">Compare all four levels<Icon name="arrowRight" /></a>
+        <a class="text-link" href="/ecommerce/">See online store prices<Icon name="arrowRight" /></a>
+      </div>
+    </div>
+  </section>
+
   <section class="section" id="services" aria-labelledby="prices-h">
     <div class="wrap">
       <div class="section-head">
@@ -157,12 +204,12 @@ const compare: [string, string, string][] = [
             <tbody>
               {g.items.flatMap((s) => [
                 <tr>
-                  <th scope="row"><a href={`/solutions/#${s.id}`}>{s.name}</a>{s.addon && <span class="chip plain">Add-on</span>}{s.status !== "active" && <span class="chip plain">{statusWords[s.status]}</span>}</th>
+                  <th scope="row"><a href={`/solutions/#${s.id}`}>{s.name}</a>{s.scope && <span class="offer-scope">{s.scope}</span>}{s.addon && <span class="chip plain">Add-on</span>}{s.status !== "active" && <span class="chip plain">{statusWords[s.status]}</span>}</th>
                   <td>{s.price}{s.monthly && <span class="per">+ {s.monthly}</span>}</td>
                 </tr>,
                 ...(s.variants ?? []).map((v) => (
                   <tr class="variant">
-                    <th scope="row"><a href={`/solutions/#${s.id}`}>{v.name}</a></th>
+                    <th scope="row"><a href={`/solutions/#${v.scope ? v.id : s.id}`}>{v.name}</a>{v.scope && <span class="offer-scope">{v.scope}</span>}</th>
                     <td>{v.price}{v.monthly && <span class="per">+ {v.monthly}</span>}</td>
                   </tr>
                 )),
@@ -289,6 +336,31 @@ const compare: [string, string, string][] = [
   .pr-hero { padding-block: clamp(40px, 6vw, 80px) clamp(48px, 7vw, 88px); }
   .pr-hero h1 { max-width: 20ch; font-size: clamp(2.125rem, 1.5rem + 2.6vw, 3.25rem); }
   .pr-hero .lead { margin-top: 18px; max-width: 62ch; }
+  .jump-web { margin-top: 8px; min-height: 44px; }
+  #services { padding-top: 0; }
+  .jump-web :global(.icon) { transform: rotate(90deg); }
+  /* GetLayers Baseline Programs rows and the aligned price column from Artist Acquire. */
+  .level-head { display: grid; align-items: end; gap: 14px 32px; margin-bottom: clamp(24px, 4vw, 40px); }
+  .level-head p { max-width: 62ch; color: var(--body); }
+  .level-list { margin: 0; padding: 0; list-style: none; border-bottom: 1px solid var(--hairline); }
+  .level-list li { display: grid; grid-template-columns: 1fr auto; grid-template-areas: "name cost" "summary summary" "quote quote"; align-items: baseline; gap: 8px 12px; padding-block: 22px 10px; border-top: 1px solid var(--hairline); }
+  .level-index { display: none; }
+  .level-list h3 { grid-area: name; font-size: clamp(1.125rem, 2vw, 1.5rem); letter-spacing: -0.025em; }
+  .level-list p { grid-area: summary; color: var(--body); max-width: 52ch; font-size: 0.9375rem; }
+  .level-cost { grid-area: cost; justify-self: end; font-variant-numeric: tabular-nums; color: var(--ink); white-space: nowrap; }
+  .level-list .text-link { grid-area: quote; justify-self: start; min-height: 44px; }
+  .level-more { display: flex; flex-wrap: wrap; gap: 0 28px; margin-top: 18px; }
+  .level-more .text-link { min-height: 44px; }
+  @media (min-width: 820px) {
+    .level-head { grid-template-columns: 1fr 1.35fr; }
+    .level-list li { grid-template-columns: minmax(112px, 1fr) minmax(0, 2.5fr) 132px 152px; grid-template-areas: "name summary cost quote"; align-items: center; column-gap: clamp(16px, 3vw, 44px); padding-block: 22px; }
+    .level-list .text-link { justify-self: end; }
+  }
+  @media (min-width: 1080px) {
+    .level-list li { grid-template-columns: 20px 1fr 2.5fr 150px 160px; grid-template-areas: "index name summary cost quote"; }
+    .level-index { display: block; grid-area: index; color: var(--cyan); font: 0.875rem/1 var(--mono); }
+    .level-cost { font-size: 1.125rem; }
+  }
   .paying { display: grid; gap: 24px 32px; margin: clamp(32px, 4vw, 48px) 0 0; padding: 0; list-style: none; }
   @media (min-width: 640px) { .paying { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   @media (min-width: 1120px) { .paying { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
@@ -328,6 +400,7 @@ const compare: [string, string, string][] = [
   /* Underlined at rest so a service name reads as a link without relying on colour (Lighthouse link-in-text-block). */
   .price-list th a { color: var(--body); text-decoration: underline; text-decoration-color: var(--hairline-strong); text-decoration-thickness: 1px; text-underline-offset: 3px; }
   .price-list th a:hover { color: var(--ink); text-decoration-color: currentColor; }
+  .offer-scope { display: block; margin-top: 2px; color: var(--muted); font-size: 0.875rem; font-weight: 400; }
   .price-list th .chip { margin-left: 8px; padding: 2px 8px; font-size: 0.75rem; vertical-align: 1px; }
   .price-list td { color: var(--ink); font-weight: 650; text-align: right; font-variant-numeric: tabular-nums; }
   .price-list .per { display: block; color: var(--muted); font-size: 0.8125rem; font-weight: 500; white-space: nowrap; }

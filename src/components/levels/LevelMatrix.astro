@@ -6,6 +6,7 @@
 // a visitor switches the phone picker it counts `tier_comparison_opened` (the small script below only counts; the
 // picker works without it).
 import { levels, matrix } from "../../data/tiers";
+import Icon from "../Icon.astro";
 ---
 <div class="mx">
   <div class="mx-table-wrap">
@@ -22,6 +23,14 @@ import { levels, matrix } from "../../data/tiers";
           </tr>
         ))}
       </tbody>
+      <tfoot>
+        <tr>
+          <th scope="row">Next step</th>
+          {levels.map((l) => (
+            <td><a class="text-link" href={l.href} data-track="tier_selected">{l.cta}<span class="sr-only">: {l.name}</span><Icon name="arrowRight" /></a></td>
+          ))}
+        </tr>
+      </tfoot>
     </table>
   </div>
 
@@ -31,9 +40,10 @@ import { levels, matrix } from "../../data/tiers";
       {levels.map((l) => <label for={`mx-${l.id}`} data-for={l.id}>{l.name}</label>)}
     </div>
     {levels.map((l) => (
-      <dl class="mx-list panel" data-level={l.id}>
-        {matrix.map((r) => <div><dt>{r.row}</dt><dd>{r.cells[l.id]}</dd></div>)}
-      </dl>
+      <div class="mx-list panel" data-level={l.id}>
+        <dl>{matrix.map((r) => <div><dt>{r.row === "Price" ? `${l.name} price` : r.row}</dt><dd>{r.cells[l.id]}</dd></div>)}</dl>
+        <a class="button wide" href={l.href} data-track="tier_selected">{l.cta}<span class="sr-only">: {l.name}</span></a>
+      </div>
     ))}
   </div>
 </div>
@@ -46,7 +56,9 @@ import { levels, matrix } from "../../data/tiers";
   }
   .mx-table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 0.9375rem; }
   .mx-table th, .mx-table td { padding: 14px 16px; border-bottom: 1px solid var(--hairline-soft); text-align: left; vertical-align: top; overflow-wrap: break-word; }
-  .mx-table tbody tr:last-child > * { border-bottom: 0; }
+  .mx-table tfoot tr > * { border-bottom: 0; padding-block: 8px; vertical-align: middle; }
+  .mx-table tfoot th { color: var(--muted); font-size: 0.875rem; font-weight: 600; }
+  .mx-table .text-link { min-height: 44px; font-size: 0.875rem; }
   .mx-table thead th { color: var(--ink); font-size: 1rem; background: var(--surface-strong); }
   .mx-table thead th:first-child { width: 15%; }
   .mx-table tbody th { color: var(--muted); font-weight: 600; font-size: 0.875rem; }
@@ -56,11 +68,13 @@ import { levels, matrix } from "../../data/tiers";
 
   .mx-pick { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; padding: 4px; margin-bottom: 12px; border: 1px solid var(--hairline); border-radius: var(--r-md); background: var(--panel); }
   .mx-pick label { display: grid; place-items: center; min-height: 44px; padding: 0 4px; border-radius: 8px; color: var(--body); font-size: 0.875rem; font-weight: 600; cursor: pointer; }
+  @media (max-width: 399px) { .mx-pick { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   .mx-list { display: none; margin: 0; padding: 4px 18px; }
   .mx-list div { padding-block: 12px; border-bottom: 1px solid var(--hairline-soft); }
   .mx-list div:last-child { border-bottom: 0; }
   .mx-list dt { color: var(--muted); font-size: 0.8125rem; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; }
   .mx-list dd { margin: 4px 0 0; color: var(--ink); }
+  .mx-list .button { margin: 4px 0 14px; }
 
   /* the checked radio shows its list and marks its label; keyboard focus on a radio rings its label */
   #mx-business:checked ~ .mx-list[data-level="business"],

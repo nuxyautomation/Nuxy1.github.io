@@ -7,7 +7,7 @@
 // every one of them is confirmed in a written quote before any work starts.
 //
 // (The export is `levels`, not `tiers`: services.ts already exports `tiers`, the home page's "three ways to start".)
-import { serviceById, variantById } from "./services";
+import { dollars, serviceById, variantById } from "./services";
 
 import type { LevelId } from "./level-finder";
 export type { LevelId };
@@ -65,7 +65,7 @@ export const levels: Level[] = [
     // Both live prices, not "From $499": the owner's decision of 2026-11-21 (business/site-upgrade/approvals.md row 121),
     // so nobody reads $499 as the price of the 4-page site. The other levels keep "From $X".
     price: `${starter} – ${site}`,
-    priceNote: `One page ${starter}, a site of up to 4 pages ${site}. Larger sites are quoted in writing.`,
+    priceNote: `One page ${starter}, up to 4 pages ${site}. We quote larger sites in writing.`,
     from: 499,
     built: "Designed for your business and built in your own Squarespace or Wix account, so you can edit it yourself.",
     points: ["Phone-first layout with your services, prices, hours and map", "A Book, Quote or Call button on every screen", "Calm, quick motion that never slows a visitor down", "Basic local search setup on your own domain"],
@@ -108,7 +108,7 @@ export const levels: Level[] = [
     priceNote: "Custom quoted. The final price depends on the creative direction, the scenes and the 3D work involved.",
     from: 6000,
     built: "Custom-coded, with WebGL and Three.js where the idea calls for it, and a lighter version for slower devices.",
-    points: ["A creative direction and storyboard before anything is built", "Scroll storytelling that never takes the scrollbar away", "Interactive 3D or layered scenes, depending on the direction", "A still, fast version for phones, slow devices and reduced motion"],
+    points: ["A creative direction and storyboard before anything is built", "Scroll storytelling that never takes the scrollbar away", "Interactive 3D or layered scenes, depending on the direction", "Lighter scenes on phones and still images for slower devices or reduced motion"],
     scores: { design: 4, motion: 3, interaction: 3, depth: 3, story: 3, custom: 3 },
     complexity: "High",
     timeline: "About 6–10 weeks, set in the written plan",
@@ -142,20 +142,29 @@ export const levels: Level[] = [
 export const levelById = Object.fromEntries(levels.map((l) => [l.id, l])) as Record<LevelId, Level>;
 export const isLevel = (x: string): x is LevelId => Object.prototype.hasOwnProperty.call(levelById, x);
 
+/** Use the same scope and price in search results as in the visible comparison. Flagship has no minimum. */
+export function levelOffers(l: Level, url: string) {
+  if (l.id === "business") return [variantById["starter-website"], serviceById["new-website"]].map((s) => ({
+    "@type": "Offer", name: s.name, description: s.scope, url, priceCurrency: "USD", price: String(dollars(s.price)),
+  }));
+  if (l.id === "flagship") return { "@type": "Offer", url, description: l.priceNote };
+  return { "@type": "Offer", url, priceSpecification: { "@type": "PriceSpecification", minPrice: String(l.from), priceCurrency: "USD" } };
+}
+
 /** The expectation matrix: what each level usually includes, row by row. */
 export const matrix: { row: string; cells: Record<LevelId, string> }[] = [
   { row: "Best for", cells: { business: "Getting calls, bookings and quotes", signature: "Standing out from competitors", immersive: "Launches and memorable first impressions", flagship: "Ideas no package covers" } },
   { row: "Built in", cells: { business: "Your own Squarespace or Wix", signature: "Custom code, your hosting", immersive: "Custom code, WebGL where it helps", flagship: "Custom code and systems" } },
-  { row: "Pages", cells: { business: "1 to 4 (larger quoted)", signature: "Usually 4 to 8", immersive: "A story page plus supporting pages", flagship: "Scoped with you" } },
+  { row: "Pages", cells: { business: "1 to 4 pages. We quote larger sites separately.", signature: "Usually 4 to 8", immersive: "A story page plus supporting pages", flagship: "Scoped with you" } },
   { row: "Design", cells: { business: "Clean and on-brand", signature: "Custom design direction", immersive: "Art-directed, storyboarded", flagship: "Bespoke at every step" } },
-  { row: "Motion", cells: { business: "Calm, quick changes", signature: "Premium reveals and transitions", immersive: "Scroll storytelling", flagship: "Choreographed scenes" } },
+  { row: "Motion", cells: { business: "Calm, quick changes", signature: "Premium motion on key sections", immersive: "Scroll storytelling", flagship: "Choreographed scenes" } },
   { row: "Depth & 3D", cells: { business: "None needed", signature: "Layers or a 2.5D accent", immersive: "Real-time 3D where it suits the idea", flagship: "Custom 3D models and scenes" } },
   { row: "Interactivity", cells: { business: "Forms, calls, maps", signature: "Galleries, filters, booking", immersive: "Explorable scenes", flagship: "Configurators and tools" } },
   { row: "Automation", cells: { business: "Add any automation", signature: "Add any automation", immersive: "Add any automation", flagship: "Often part of the plan" } },
   { row: "Slower devices", cells: { business: "Fast everywhere", signature: "Motion steps down", immersive: "A still, fast version", flagship: "Tested on real devices" } },
   { row: "Timeline", cells: { business: levelById.business.timeline, signature: levelById.signature.timeline, immersive: levelById.immersive.timeline, flagship: levelById.flagship.timeline } },
   { row: "Revisions", cells: { business: levelById.business.revisions, signature: levelById.signature.revisions, immersive: levelById.immersive.revisions, flagship: levelById.flagship.revisions } },
-  { row: "Price", cells: { business: levelById.business.price, signature: levelById.signature.price, immersive: levelById.immersive.price, flagship: levelById.flagship.price } },
+  { row: "Price", cells: { business: `${starter} for one page, ${site} for up to 4 pages`, signature: levelById.signature.price, immersive: levelById.immersive.price, flagship: levelById.flagship.price } },
 ];
 
 /** Add-ons, each with the levels it fits. A Business site lives in Squarespace or Wix, so only add-ons that work inside
@@ -181,10 +190,9 @@ export const boundaries: Record<LevelId, string[]> = {
   flagship: ["Anything not in the written scope; changes are quoted before they start"],
 };
 
-/** Which levels an add-on fits, in words: "Any level" when Business is one of them. */
+/** Flagship has a bespoke scope, so name only the eligible levels. */
 export function fitsLabel(fits: LevelId[]): string {
-  if (fits.includes("business")) return "Any level";
-  return fits.map((l) => levelById[l].name).join(" or ");
+  return new Intl.ListFormat("en-US", { type: "disjunction" }).format(fits.map((l) => levelById[l].name));
 }
 
 /** How a project moves through the four complexity levels, for the timelines block. */
@@ -194,7 +202,7 @@ export const timelines = levels.map((l) => ({ id: l.id, name: l.name, complexity
 export const costReasons: { title: string; text: string }[] = [
   { title: "Direction before design", text: "An immersive site starts with a concept and a storyboard, agreed with you, before anything is built." },
   { title: "Scenes are made, not picked", text: "Every 3D object, light and camera move is made for your site. Nothing comes from a template." },
-  { title: "Two versions of everything", text: "Each scene also needs a still, fast version for phones, slow devices and people who turn motion off." },
+  { title: "Scenes that fit the device", text: "We adapt each scene for phones and make a still version for slower devices and people who turn motion off." },
   { title: "Performance work", text: "3D has to load fast and stay smooth. That means compressing models, limiting effects on smaller screens and pausing what nobody can see." },
   { title: "More testing", text: "We check it on phones, tablets and computers, with a keyboard and with motion turned off." },
 ];
@@ -212,7 +220,7 @@ export const levelFaqs: { q: string; a: string; on?: LevelId[]; hub?: true }[] =
   { q: "How many revisions are included?", a: "Business includes one round of changes within 14 days of handover. Signature includes two rounds on the design and one on the build, Immersive two on the direction and two on the build. More rounds are quoted before they start." },
   { q: "Do I own my website?", a: "Yes. The domain, the accounts and, on Signature and above, the code are yours. A monthly plan is always optional.", on: ["business", "signature", "immersive"], hub: true },
   { q: "Can you add automation to my website?", a: "Yes, at any level: an instant reply to every inquiry, a CRM, owner alerts, booking reminders or estimate follow-ups. Automations are priced on their own.", on: ["business", "signature", "immersive"] },
-  { q: "Why is there such a big jump in price between levels?", a: "Each level is a different kind of build. Business is designed in your website builder. Signature and Immersive are custom-coded from scratch, with design direction, motion, 3D and a lighter version for slow devices. That takes more time and more testing." },
+  { q: "Why is there such a big jump in price between levels?", a: "We build Business sites in your website builder. Signature adds custom code, design direction and motion on key sections. Immersive adds a storyboard, interactive scenes and 3D where it helps. Each step takes more design and testing time." },
 ];
 
 /** The sales principle every level page carries. */

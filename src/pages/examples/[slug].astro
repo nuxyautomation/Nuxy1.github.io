@@ -11,7 +11,7 @@ import { noWidow } from "../../lib/no-widow";
 import Icon from "../../components/Icon.astro";
 import { demoQuoteHref, demoSites, listedServices, type DemoSite } from "../../data/demo-sites";
 import ExampleScope from "../../components/demo/ExampleScope.astro";
-import { serviceById, variantById } from "../../data/services";
+import { serviceById, variantById, priceWithScope } from "../../data/services";
 import { levelById } from "../../data/tiers";
 
 export function getStaticPaths() {
@@ -45,7 +45,7 @@ const cta = {
 // is the one answer under the title; the smaller service on the same subject is one "smaller budget" line beside it,
 // and the automations further down are labelled optional, each priced on its own.
 const smaller = business ? null : store
-  ? { href: "/ecommerce/", name: "Online shop", price: serviceById["online-shop"].price, text: "a clean theme set up with your logo, colors and photos" }
+  ? { href: "/ecommerce/", name: "Online shop", price: priceWithScope(serviceById["online-shop"]), text: "a theme set up with your logo, colors and photos" }
   : { href: "/websites/#new-website", name: "New website", price: serviceById["new-website"].price, text: "up to 4 pages, built in your own Squarespace or Wix account" };
 const addOnNote = store
   ? "Each is optional and priced on its own. The Shopify plan and any apps are billed to you directly."
@@ -61,7 +61,7 @@ const built = business
 // (critique round 14) below the Online shop, the Mini Online Store is the smallest store on offer (/ecommerce/)
 const mini = store && !business ? variantById["mini-store"] : undefined;
 ---
-<Base title={store ? `${kindTitle} Example · Nuxy Automation` : `${kindTitle} Website Example · Nuxy Automation`} description={`Demo ${store ? "store" : "website"} for a made-up ${d.summary.replace(/^A /, "").replace(/\.$/, "")}, on a computer and a phone.`} wide>
+<Base title={store ? `${kindTitle} Example · Nuxy Automation` : `${kindTitle} Website Example · Nuxy Automation`} description={`Demo ${store ? "store" : "website"} for a made-up ${d.summary.replace(/^A /, "").replace(/\.$/, "")}, on a computer and a phone.`} quoteHref={cta.href} wide>
   <script slot="head" type="application/ld+json" set:html={JSON.stringify(crumbs([["Our Work", "/portfolio/"], [d.name, `/examples/${d.slug}/`]]))} />
   <div class="wrap ex">
     <p class="crumbs"><a class="tap" href="/portfolio/">Our Work</a><span aria-hidden="true">/</span>{d.name}</p>
@@ -72,7 +72,7 @@ const mini = store && !business ? variantById["mini-store"] : undefined;
         <p class="lead">{d.summary}</p>
         <p class="ex-level"><a class="ex-tier" href={level.page}>{level.name} level<span aria-hidden="true">·</span>{headPrice}</a><span>{built.map((b, i) => <>{i > 0 && " "}<span class="ex-built">{b}</span></>)}</span></p>
         <ExampleScope demo={d} />
-        {smaller && <p class="ex-smaller">Smaller budget? Our <a href={smaller.href}>{smaller.name}</a> is {smaller.price}: {smaller.text}{mini ? <>, or the {mini.name} is {mini.price} for up to 5 products</> : ""}.</p>}
+        {smaller && <p class="ex-smaller">Smaller budget? Our <a href={smaller.href}>{smaller.name}</a> is {smaller.price} with {smaller.text}.{mini && <> The <a href="/ecommerce/#mini-store">{mini.name}</a> is {priceWithScope(mini)}.</>}</p>}
       </div>
     </header>
     <p class="made-up"><Icon name="info" /><span><strong>Concept project created by Nuxy Automation to demonstrate our capabilities.</strong> {d.name} is a made-up business, not a client. This example shows the layout, features and finish we aim for. Forms on it send nothing{store ? ", and its checkout is a demo that never asks for a card, so nothing can be bought" : ""}.</span></p>

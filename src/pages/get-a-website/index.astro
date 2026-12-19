@@ -7,6 +7,8 @@ import Base from "../../layouts/Base.astro";
 import Icon from "../../components/Icon.astro";
 import DemoSites from "../../components/DemoSites.astro";
 import DeviceShot from "../../components/DeviceShot.astro";
+import SetupOffer from "../../components/SetupOffer.astro";
+import { levelById } from "../../data/tiers";
 import { serviceById, variantById, steps } from "../../data/services";
 import type { IconName } from "../../components/Icon.astro";
 
@@ -40,7 +42,7 @@ const pageData = {
   about: { "@id": "https://nuxyautomation.com/#business" },
 };
 ---
-<Base title="Get a Professional Website for Your Business · Nuxy Automation" description={`No website yet? We build fast, phone-friendly websites for small businesses: ${web.price} one-time, on your own domain. Free written quote within one business day.`} wide>
+<Base title="Get a Professional Website for Your Business · Nuxy Automation" description={`Get your first Business website on Wix or Squarespace. One page ${starter.price}, up to 4 pages ${web.price}. Free written quote within one business day.`} quoteHref={levelById.business.href} wide>
   <script slot="head" type="application/ld+json" set:html={JSON.stringify(pageData)} />
   <div class="wrap lp">
   <section class="lp-hero">
@@ -49,12 +51,12 @@ const pageData = {
     <h1>Your Business <span class="ser">Deserves</span> a Professional Website</h1>
     <p class="lead">We build your first website: fast, easy to use on a phone, and set up so customers can find your business, see your services and contact you.</p>
     <div class="lp-actions">
-      <a class="button" href="/contact/?service=new-website" data-track="cta_lp_quote">Get a Free Website Quote</a>
+      <a class="button" href={levelById.business.href} data-track="cta_lp_quote">Get a Free Website Quote</a>
       <a class="button secondary" href="#examples">See Example Websites</a>
     </div>
-    <p class="note lp-fine"><Icon name="checkCircle" /><span>{web.price} one-time. You own the domain and the site. No monthly plan required.</span></p>
+    <p class="note lp-fine"><Icon name="checkCircle" /><span>One page <strong>{starter.price}</strong>, up to 4 pages <strong>{web.price}</strong> one-time. Builder and domain fees are separate. Nuxy care is optional.</span></p>
     </div>
-    <DeviceShot slug="fernway-lawn" note={`A ${web.price} website is built in your own Squarespace or Wix account, so its look follows what that builder can do.`} />
+    <DeviceShot slug="fernway-lawn" />
   </section>
 
   <section class="lp-section lp-wide" aria-labelledby="why-h">
@@ -74,9 +76,11 @@ const pageData = {
     <ul class="ticks offer-list">
       {gets.map((g) => <li><Icon name="check" />{noWidow(g)}</li>)}
     </ul>
-    <p class="offer-costs"><strong>Paid to other companies:</strong> {web.costs} We tell you the exact cost in your written plan, before you sign up for anything.</p>
-    <p class="offer-costs"><strong>Just need one page?</strong> The {starter.name} is <span class="keep">{starter.price} one-time</span>. <a href={`/contact/?service=${starter.id}`} data-track="cta_lp_starter">Get a free quote for the {starter.name}</a></p>
-    <a class="button" href="/contact/?service=new-website" data-track="cta_lp_quote">Get a Free Website Quote</a>
+    <div class="offer-costs">
+      <p><strong>Paid to other companies:</strong> {web.costs} We tell you the exact cost in your written plan, before you sign up for anything.</p>
+      <a class="button" href={`/contact/?service=${web.id}`} data-track="cta_lp_quote">Get a Free Website Quote<span class="sr-only">: {web.name}</span></a>
+    </div>
+    <div class="offer-costs"><SetupOffer offer={starter} track="cta_lp_starter" anchor /></div>
   </section>
 
   </div>
@@ -84,7 +88,7 @@ const pageData = {
   <div class="wrap">
   <section class="lp-section" id="examples" aria-labelledby="ex-h">
     <h2 id="ex-h">Example <span class="ser">Websites</span></h2>
-    <p class="lp-sub">Two Business websites, the kind this page prices. Open one to see it on a computer and on a phone, or <a href="/web-design/">compare the bigger website levels</a>.</p>
+    <p class="lp-sub">Both examples show Business websites with extra pages. Try them on a computer or phone, or <a href="/web-design/">compare all four website levels</a>.</p>
     {/* only the Business demos: this page prices the Business website, and Signature or Immersive examples here would set
         the wrong expectation of what that price buys (site audit 2026-11-21, findings 1 and 10). (critique round 14) Mossgate
         first: the hero already shows Fernway, so the section opens on the one the visitor has not seen yet */}
@@ -112,7 +116,7 @@ const pageData = {
     <h2 id="cta-h">Get Your <span class="ser">Free</span> Website Quote</h2>
     <p>Tell us your business and what you offer. Within one business day you’ll get a written plan and a fixed price. No call needed, and nothing is charged until you agree.</p>
     <div class="lp-actions">
-      <a class="button" href="/contact/?service=new-website" data-track="cta_lp_quote">Get a Free Website Quote</a>
+      <a class="button" href={levelById.business.href} data-track="cta_lp_quote">Get a Free Website Quote</a>
       <a class="button secondary" href="/websites/">Full Website Details</a>
     </div>
   </section>
@@ -148,9 +152,8 @@ const pageData = {
   .offer-price strong { color: var(--ink); font-size: 2rem; letter-spacing: -0.02em; margin-right: 4px; }
   .offer-list { display: grid; gap: 10px 24px; }
   @media (min-width: 640px) { .offer-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-  .offer-costs { color: var(--body); font-size: 0.9375rem; }
+  .offer-costs { display: grid; gap: 18px; align-content: start; color: var(--body); font-size: 0.9375rem; }
   .offer-costs strong { color: var(--ink); }
-  .keep { white-space: nowrap; } /* (round 8) "$499 one-time" never breaks at the hyphen */
   .lp-offer .button { justify-self: start; }
   @media (max-width: 479px) { .lp-offer .button { justify-self: stretch; } }
   /* (critique round 8: from 1024px the 880px column left the right side of the screen empty) the why list and the
@@ -162,6 +165,7 @@ const pageData = {
     .lp-offer { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 40px; }
     .lp-offer > :not(.offer-costs) { grid-column: 1 / -1; }
     .offer-costs { max-width: 68ch; }
+    .offer-list + .offer-costs { border-top: 1px solid var(--hairline); padding-top: 16px; }
   }
   @media (min-width: 1200px) { .offer-list { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 

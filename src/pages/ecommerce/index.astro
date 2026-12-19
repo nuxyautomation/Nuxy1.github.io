@@ -7,6 +7,7 @@ import { titleCase } from "../../lib/title-case";
 import Base from "../../layouts/Base.astro";
 import Icon from "../../components/Icon.astro";
 import DeviceShot from "../../components/DeviceShot.astro";
+import SetupOffer from "../../components/SetupOffer.astro";
 import ServiceCard from "../../components/ServiceCard.astro";
 import { serviceById, variantById, plans, bundle, dollars } from "../../data/services";
 import { demoSiteBySlug } from "../../data/demo-sites";
@@ -65,10 +66,10 @@ const service = {
   description: "Online stores for small businesses on Shopify or Square Online, set up in the client’s own account: up to 25 products, payments, pickup or shipping, and a handover, at a fixed price.",
   provider: { "@id": `${site}/#business` },
   areaServed: [{ "@type": "AdministrativeArea", name: "Southern Minnesota" }, { "@type": "Country", name: "United States" }],
-  offers: [shop, mini].map((s) => ({ "@type": "Offer", name: s.name, price: String(dollars(s.price)), priceCurrency: "USD", url: `${site}/ecommerce/#included` })),
+  offers: [shop, mini].map((s) => ({ "@type": "Offer", name: s.name, description: s.scope, price: String(dollars(s.price)), priceCurrency: "USD", url: `${site}/ecommerce/#${s.id}` })),
 };
 ---
-<Base title="Online Stores on Shopify & Square Online · Nuxy Automation" description={`A Shopify or Square Online store in your own account, with payments and pickup or shipping: 5 products ${mini.price}, up to 25 ${shop.price}. You own the store.`} wide>
+<Base title="Online Stores on Shopify & Square Online · Nuxy Automation" description={`Shopify or Square Online in your own account. Up to 5 standard products ${mini.price}, up to 25 products ${shop.price}. Platform and card fees are separate.`} quoteHref="/contact/?want=shopify" wide>
   <script slot="head" type="application/ld+json" set:html={JSON.stringify(service)} />
 
   <section class="hero-shop">
@@ -78,11 +79,11 @@ const service = {
         <h1>An Online Store That’s <span class="ser">Yours</span> from Day One</h1>
         <p class="lead">We set up your Shopify or Square Online store in your own account, with your products, payments, and pickup or shipping, ready to take orders. You pay the platform directly, and the store belongs to you.</p>
         <div class="hero-actions">
-          <a class="button" href="/contact/?service=online-shop" data-track="cta_shop_quote">Get a Free Store Quote</a>
+          <a class="button" href="/contact/?want=shopify" data-track="cta_shop_quote">Get a Free Store Quote</a>
           <a class="button secondary" href={`/examples/${demo.slug}/`} data-track="example_open">See the Example Store</a>
         </div>
         <ul class="hero-facts" role="list">
-          <li><Icon name="receipt" /><span><strong>{mini.price}</strong> 5 products · <strong>{shop.price}</strong> up to 25, one-time</span></li>
+          <li><Icon name="receipt" /><span><strong>{mini.price}</strong> for up to 5 standard products · <strong>{shop.price}</strong> for up to 25 products, one-time</span></li>
           <li><Icon name="storefront" /><span>Your account, your store</span></li>
           <li><Icon name="lockSimple" /><span>No passwords shared</span></li>
         </ul>
@@ -94,7 +95,7 @@ const service = {
   <section class="section" id="included" aria-labelledby="included-h">
     <div class="wrap">
       <div class="section-head">
-        <p class="eyebrow">Online shop · {shop.price}</p>
+        <p class="eyebrow" id={shop.id}>Online shop · {shop.price}</p>
         <h2 id="included-h">Everything a Store Needs to Take Its <span class="ser">First</span> Order</h2>
         <p>{shop.text}</p>
       </div>
@@ -107,8 +108,10 @@ const service = {
         <div><dt>What we need from you</dt><dd>{shop.needs}</dd></div>
         <div><dt>What you pay other companies</dt><dd>{shop.costs}</dd></div>
       </dl>
-      <p class="mini-note"><strong>Only a few products?</strong> The {mini.name} is {mini.price}: {mini.text.charAt(0).toLowerCase() + mini.text.slice(1)} <a href={`/contact/?service=${mini.id}`} data-track="cta_shop_mini">Get a free quote for the {mini.name}</a></p>
-      <p class="more-line"><a class="button" href="/contact/?service=online-shop" data-track="cta_shop_quote">Get a Free Store Quote<Icon name="arrowRight" /></a></p>
+      <div class="store-choices">
+        <SetupOffer offer={shop} track="cta_shop_quote" primaryLabel="Get a Free Store Quote">{shop.scope} from your photos, with payments and pickup or shipping set up. Includes a Shop button on your website.</SetupOffer>
+        <SetupOffer offer={mini} track="cta_shop_mini" anchor />
+      </div>
     </div>
   </section>
 
@@ -207,7 +210,7 @@ const service = {
           <p>Tell us what you sell and how you sell it today. Within one business day you’ll get a written plan with the platform we’d use, the price and the timeline. No call required.</p>
         </div>
         <div class="cta-actions">
-          <a class="button" href="/contact/?service=online-shop" data-track="cta_shop_quote">Get a Free Store Quote</a>
+          <a class="button" href="/contact/?want=shopify" data-track="cta_shop_quote">Get a Free Store Quote</a>
           <a class="button secondary" href="/websites/">Need a website too?</a>
         </div>
       </div>
@@ -235,9 +238,9 @@ const service = {
   .included li > :global(.icon), .promises li > :global(.icon) { width: 40px; height: 40px; padding: 9px; border-radius: 10px; background: var(--accent-soft); color: var(--link); }
   .included h3, .promises h3 { font-size: 1.0625rem; }
   .included p, .promises p { margin-top: 4px; color: var(--body); font-size: 0.9375rem; }
-  .mini-note { margin-top: 20px; max-width: 72ch; color: var(--body); font-size: 0.9375rem; }
-  .mini-note strong { color: var(--ink); }
-  .facts { display: grid; gap: 16px 32px; margin: clamp(32px, 4vw, 44px) 0 0; padding-block: 20px; border-block: 1px solid var(--hairline); }
+  .store-choices { display: grid; gap: 20px 32px; }
+  @media (min-width: 720px) { .store-choices { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .facts { display: grid; gap: 16px 32px; margin: clamp(32px, 4vw, 44px) 0 0; padding-block: 20px; border-top: 1px solid var(--hairline); }
   @media (min-width: 720px) { .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   .facts dt { color: var(--muted); font-size: 0.8125rem; font-weight: 600; }
   .facts dd { margin: 4px 0 0; color: var(--body); }

@@ -212,6 +212,108 @@ test("without JavaScript: every service is listed, the form posts to the inquiry
   }
 });
 
+test("website prices, search results and comparison buttons carry the same four levels to the quote form", async () => {
+  const levels = { business: "$499 – $900", signature: "From $3,500", immersive: "From $6,000", flagship: "Custom quote" };
+  for (const width of [320, 1440]) {
+    const tab = await open({ width, reducedMotion: "reduce" });
+    const { page } = tab;
+    try {
+      await go(page, "/pricing/");
+      for (const [id, price] of Object.entries(levels)) {
+        const row = page.locator(`[data-package="${id}"]`);
+        assert.equal(await row.locator(".level-cost").innerText(), price);
+        assert.equal(await row.locator("a").getAttribute("href"), `/contact/?level=${id}`);
+      }
+      await go(page, "/solutions/");
+      for (const [id, price] of Object.entries(levels)) {
+        await page.fill("#svc-q", id + " website");
+        const result = page.locator("[data-level-match]:visible");
+        assert.equal(await result.count(), 1, id);
+        assert.equal(await result.locator("strong").innerText(), price);
+        assert.equal(await result.locator("[data-track=tier_selected]").getAttribute("href"), `/contact/?level=${id}`);
+        assert.equal(await page.isVisible("[data-empty]"), false);
+      }
+      for (const [index, id] of Object.keys(levels).entries()) {
+        await go(page, "/web-design/");
+        if (width === 320) {
+          const label = page.locator(`.mx-pick [data-for=${id}]`);
+          assert.ok(await label.evaluate((el) => el.scrollWidth <= el.clientWidth && el.clientHeight >= 44), id);
+          await label.click();
+        }
+        const button = width === 320 ? page.locator(".mx-list:visible a") : page.locator(".mx-table tfoot a").nth(index);
+        await button.click();
+        await page.waitForURL(site + "/contact/?level=" + id);
+        assert.equal(await page.inputValue("#f-level"), id);
+        assert.equal(await page.inputValue("input[name=want]:checked"), "new-website");
+        assert.ok((await page.innerText("[data-about-name]")).includes(levels[id].toLowerCase()));
+      }
+      assert.deepEqual([...tab.errors, ...tab.outside, ...tab.posts], []);
+    } finally { await tab.context.close(); }
+  }
+});
+
+test("fixed website and shop offers keep their own scope, price and service, including after a change of level", async () => {
+  const tab = await open({ width: 390, reducedMotion: "reduce" });
+  const { page } = tab;
+  try {
+    const choices = [
+      ["online-shop", "shopify", ""], ["mini-store", "shopify", ""],
+      ["new-website", "new-website", "business"], ["starter-website", "new-website", "business"],
+    ];
+    const form = () => page.locator(".inq-form").evaluate((f) => {
+      const values = new FormData(f);
+      return ["service", "want", "level"].map((key) => values.get(key) ?? "");
+    });
+    await go(page, "/ecommerce/");
+    for (const [id] of choices.slice(0, 2)) {
+      const item = [...services, ...variants].find((s) => s.id === id);
+      const panel = page.locator(".store-choices .setup-offer").filter({ has: page.locator(`a[href="/contact/?service=${id}"]`) });
+      const text = (await panel.innerText()).replace(/\s+/g, " ");
+      assert.ok(text.includes(item.price) && text.includes(item.scope), id);
+    }
+    for (const [id, want, level] of choices) {
+      const item = [...services, ...variants].find((s) => s.id === id);
+      await go(page, "/pricing/");
+      const link = page.locator(`.price-list [href="/solutions/#${id}"]`);
+      assert.ok((await link.locator("..").innerText()).includes(item.scope), id);
+      await link.click();
+      await page.waitForURL(site + "/solutions/#" + id);
+      await page.locator(`#${id} a[href="/contact/?service=${id}"]`).click();
+      await page.waitForURL(site + "/contact/?service=" + id);
+      assert.deepEqual(await form(), [id, want, level]);
+      const summary = await page.innerText("[data-about-name]");
+      for (const text of [item.scope, item.name, item.price]) assert.ok(summary.includes(text), text);
+    }
+    const notes = "Show our opening hours and include a map.";
+    await page.fill("#f-need", notes);
+    // The header is available on the contact page too. It must return to the same draft.
+    if (await page.locator("#way-callback").count()) await page.click("#way-callback");
+    await page.click(".head-cta");
+    assert.ok(await page.isVisible("#quote-form"));
+    assert.deepEqual(await form(), ["starter-website", "new-website", "business"]);
+    assert.equal(await page.inputValue("#f-need"), notes);
+    await page.selectOption("#f-level", "signature");
+    assert.deepEqual(await form(), ["", "new-website", "signature"]);
+    assert.match(await page.innerText("[data-about-name]"), /Signature.*\$3,500/);
+    assert.equal(new URL(page.url()).searchParams.has("service"), false);
+    await page.click("[data-about-clear]");
+    assert.deepEqual(await form(), ["", "new-website", ""]);
+    assert.equal(await page.inputValue("#f-need"), notes);
+    await go(page, "/contact/?level=signature");
+    await page.selectOption("#f-level", "immersive");
+    await page.reload();
+    assert.deepEqual(await form(), ["", "new-website", "immersive"]);
+    assert.match(await page.innerText("[data-about-name]"), /Immersive.*\$6,000/);
+    await go(page, "/contact/?service=mini-store");
+    await page.click("[data-about-clear]");
+    await page.selectOption("#f-level", "signature");
+    assert.deepEqual(await form(), ["", "shopify", "signature"]);
+    assert.equal(await page.isVisible("[data-about]"), true);
+    assert.match(await page.innerText("[data-about-name]"), /Signature.*\$3,500/);
+    assert.deepEqual([...tab.errors, ...tab.outside, ...tab.posts], []);
+  } finally { await tab.context.close(); }
+});
+
 test("service finder: search, filter by kind, the address keeps the filter, and a link to a hidden service shows it", async () => {
   const tab = await open({ width: 390 });
   const { page } = tab;
@@ -232,6 +334,8 @@ test("service finder: search, filter by kind, the address keeps the filter, and 
     const kind = (await page.locator("input[name='for']").nth(1).getAttribute("value"));
     await page.locator(`input[name='for'][value='${kind}']`).check();
     const fitting = services.filter((s) => s.fits.split(" ").some((f) => f === "all" || f === kind));
+    // The filter may run inside the browser's asynchronous view transition.
+    await page.waitForFunction((id) => new URL(location.href).searchParams.get("for") === id, kind);
     assert.equal(await count(), fitting.length, `kind ${kind}`);
     assert.equal(new URL(page.url()).searchParams.get("for"), kind);
 
@@ -623,6 +727,9 @@ test("without JavaScript: the hero's parts, the simulated demos and the goal pic
     assert.deepEqual(await shown(".as-panel", "id"), ["as-calls"]);
     await page.locator(".as-goal", { hasText: "Improve my website" }).click();
     assert.deepEqual(await shown(".as-panel", "id"), ["as-website"]);
+    const offers = await page.locator("#as-website .as-price").allTextContents();
+    assert.ok(offers.some((s) => s.includes("$900") && s.includes("Up to 4 pages")));
+    assert.ok(offers.some((s) => s.includes("$1,200") && s.includes("Up to 25 products")));
   } finally {
     await tab.context.close();
   }

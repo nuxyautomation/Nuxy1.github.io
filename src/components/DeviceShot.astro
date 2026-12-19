@@ -3,6 +3,7 @@
 // public/images/examples/. Used in the hero of the homepage, /websites/, /get-a-website/ and /ecommerce/, and for each example on /portfolio/. The caption says the business is made up.
 import Icon from "./Icon.astro";
 import { demoSiteBySlug, shotSrcset } from "../data/demo-sites";
+import { serviceById } from "../data/services";
 
 interface Props {
   slug: string;
@@ -14,6 +15,10 @@ interface Props {
 const { slug, lazy = false, note } = Astro.props;
 const load = lazy ? { loading: "lazy" as const } : { fetchpriority: "high" as const };
 const demo = demoSiteBySlug[slug];
+const businessScope = demo.tier === "business" && demo.examplePages && demo.examplePages > 4
+  ? `This example has ${demo.examplePages} pages. ${serviceById["new-website"].price} covers up to 4 in your Wix or Squarespace account. Extra pages are quoted separately.`
+  : "";
+const caption = note ?? businessScope;
 const what = demo.project === "E-commerce store" ? "store" : "website";
 // How wide each picture is drawn (measured on /websites/ and /get-a-website/): the computer 246px at 320 wide, 316 at
 // 390, 641 at 768, 414 at 1024, 490 at 1440; the phone in front 90 to 96px on phones, 174 at 768, 115 to 140 on desktops.
@@ -28,7 +33,7 @@ const phoneSizes = "(min-width: 1024px) 140px, (min-width: 720px) 175px, 96px";
   <span class="frame phone">
     <img src={`/images/examples/${slug}-phone.webp`} srcset={shotSrcset(slug, "phone")} sizes={phoneSizes} alt="" width="390" height="780" decoding="async" loading={lazy ? "lazy" : undefined} />
   </span>
-  <figcaption><Icon name="info" /><span>Example {what} for a made-up business{note ? `. ${note}` : ""}</span></figcaption>
+  <figcaption><Icon name="info" /><span>Example {what} for a made-up business{caption ? `. ${caption}` : ""}</span></figcaption>
 </figure>
 
 <style>

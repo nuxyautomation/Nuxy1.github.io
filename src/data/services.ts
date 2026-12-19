@@ -22,7 +22,7 @@ export type Status = "active" | "consult" | "planned";
 export type Manage = "website" | "automation" | "own" | "quoted" | "none";
 
 /** A smaller or larger version of a service: same card, its own price and scope (not a separate product). */
-export type Variant = { id: string; name: string; price: string; priceType: PriceType; monthly?: string; text: string };
+export type Variant = { id: string; name: string; price: string; priceType: PriceType; monthly?: string; text: string; scope?: string };
 
 export type Service = {
   id: string;
@@ -38,6 +38,8 @@ export type Service = {
   fixes: string;
   /** what's delivered */
   text: string;
+  /** Short scope beside a fixed website or store price, also used by the estimator and inquiry form. */
+  scope?: string;
   /** who it suits: the best-suited industries, in words */
   who: string;
   /** kinds of business it suits (see kinds), or "all" */
@@ -63,12 +65,14 @@ export const groups: Group[] = [
     legacy: ["web", "website", "ecommerce"],
     items: [
       S({ id: "new-website", icon: "globeSimple", name: "New website", price: "$900", priceType: "fixed", status: "active", manage: "website", fits: "all",
+        scope: "Up to 4 pages",
         fixes: "No website, or one too old to fix",
         text: "Up to 4 pages, built for phones: your services and prices, hours, map and a Book, Quote or Order button, on your own domain. Built in your own Squarespace or Wix account, so you can edit it and it stays yours.",
         who: "Businesses with no website, or one too old or broken to fix.",
         needs: "Your logo and photos, services, prices and hours, and a Squarespace or Wix account in your name.",
         costs: "The Squarespace or Wix plan and your domain, paid to them directly.",
         variants: [V({ id: "starter-website", name: "Starter Website", price: "$499", priceType: "fixed",
+          scope: "One page",
           text: "One phone-friendly landing page from the words, photos and logo you send: a contact or inquiry form, basic search and Google setup, tested on phones and handed over. No extra pages and no custom back end." })] }),
       S({ id: "site-fixes", icon: "wrench", name: "Website quick fixes", price: "from $150", priceType: "from", status: "active", manage: "website", fits: "all",
         fixes: "A site that looks broken on a phone",
@@ -83,12 +87,14 @@ export const groups: Group[] = [
         needs: "A Google account in your name and your business address or service area for Google’s verification.",
         costs: "None: Google Business Profile is free." }),
       S({ id: "online-shop", icon: "shoppingBag", name: "Online shop", price: "$1,200", priceType: "fixed", status: "active", manage: "website", fits: "retail",
+        scope: "Up to 25 products",
         fixes: "Customers who can’t buy unless they come in",
         text: "A store on Square Online or Shopify in your own account: up to 25 products from photos you send, payments, pickup or shipping, and a Shop button on your site.",
         who: "Shops and makers ready to sell online.",
         needs: "Product photos, prices and descriptions, and a Square or Shopify account in your name.",
         costs: "Shopify’s or Square Online’s own plan, plus card fees.",
         variants: [V({ id: "mini-store", name: "Mini Online Store", price: "$699", priceType: "fixed",
+          scope: "Up to 5 standard products",
           text: "Up to 5 standard products on Shopify’s or Square Online’s own checkout, set up for phones and handed over. No custom inventory system." })] }),
       S({ id: "store", icon: "storefront", name: "Online store automations", price: "$449", priceType: "fixed", status: "active", manage: "automation", fits: "retail",
         fixes: "Orders typed into spreadsheets by hand",
@@ -272,6 +278,9 @@ export const services = groups.flatMap((g) => g.items);
 export const serviceById = Object.fromEntries(services.map((s) => [s.id, s]));
 export const variants = services.flatMap((s) => (s.variants ?? []).map((v) => ({ ...v, parent: s })));
 export const variantById = Object.fromEntries(variants.map((v) => [v.id, v]));
+/** Keep a fixed price and its size together in short references outside the catalog. */
+export const priceWithScope = ({ price, scope }: Pick<Service, "price" | "scope">) =>
+  scope ? `${price} for ${scope.toLowerCase()}` : price;
 
 // Kinds of business, for the catalogue filter and the industry examples (each kind's usual starting services and,
 // where one fits, its bundle). `example` says what is automated and why it helps: no results are claimed.
@@ -423,9 +432,9 @@ const starterSite = variantById["starter-website"];
 const miniStore = variantById["mini-store"];
 export const primary: Primary[] = [
   { id: "websites", icon: "browser", title: "Business Websites", text: "A fast, modern website that works on every phone, shows your services and makes it easy to call, book or ask for a quote.",
-    points: ["Built for phones first", "A contact or quote form that works", "Basic local search setup", "Your domain, in your name"], price: `One page ${starterSite.price} · 4-page site ${serviceById["new-website"].price}`, href: "/websites/", cta: "Business websites" },
+    points: ["Built for phones first", "A contact or quote form that works", "Basic local search setup", "Your domain, in your name"], price: `${priceWithScope(starterSite)} · ${priceWithScope(serviceById["new-website"])}`, href: "/websites/", cta: "Business websites" },
   { id: "ecommerce", icon: "shoppingBag", title: "E-Commerce Stores", text: "A Shopify or Square Online store in your own account, ready to take orders: your products, payments, and pickup or shipping.",
-    points: ["Up to 25 products from your photos", "Payments, pickup or shipping set up", "Your store, your account, your billing", "A Shop button on your website"], price: `5 products ${miniStore.price} · 25 products ${serviceById["online-shop"].price}`, href: "/ecommerce/", cta: "E-commerce stores" },
+    points: ["Up to 25 products from your photos", "Payments, pickup or shipping set up", "Your store, your account, your billing", "A Shop button on your website"], price: `${priceWithScope(miniStore)} · ${priceWithScope(serviceById["online-shop"])}`, href: "/ecommerce/", cta: "E-commerce stores" },
   { id: "automation", icon: "lightning", title: "AI & Business Automation", text: "Every inquiry answered fast, missed calls texted back, bookings with reminders, invoices that send themselves, and AI-drafted replies you approve.",
     points: ["Built in your own accounts", "Nothing sent without your rules", "We’re alerted if anything fails", "AI drafts, you approve"], price: `One-time setups from ${automationFrom}`, href: "/automation/", cta: "Automation services" },
   { id: "management", icon: "shieldCheck", title: "Optional Website Management", text: "After launch, we can keep your website watched and its renewals on track for a monthly fee. It’s never required.",
@@ -438,8 +447,8 @@ export const primary: Primary[] = [
 export const estimable = groups.map((g) => ({
   id: g.id, title: g.title,
   items: g.items.filter((s) => s.status === "active" && s.priceType !== "custom" && s.priceType !== "setup")
-    .flatMap((s) => [{ id: s.id, name: s.name, price: s.price, fixes: s.fixes, alt: s.variants?.map((v) => v.id).join(" ") ?? "" },
-      ...(s.variants ?? []).filter((v) => v.priceType !== "setup" && v.priceType !== "custom").map((v) => ({ id: v.id, name: v.name, price: v.price, fixes: `A smaller version of ${s.name}`, alt: s.id }))]),
+    .flatMap((s) => [{ id: s.id, name: s.name, price: s.price, fixes: s.scope ?? s.fixes, alt: s.variants?.map((v) => v.id).join(" ") ?? "" },
+      ...(s.variants ?? []).filter((v) => v.priceType !== "setup" && v.priceType !== "custom").map((v) => ({ id: v.id, name: v.name, price: v.price, fixes: v.scope ?? `A smaller version of ${s.name}`, alt: s.id }))]),
 })).filter((g) => g.items.length > 0);
 export const consultOnly = services.filter((s) => s.status === "consult");
 

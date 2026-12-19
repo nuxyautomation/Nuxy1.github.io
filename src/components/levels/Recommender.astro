@@ -7,7 +7,7 @@
 // name and page only. Without JavaScript the questions are not shown; a short guide and a button stand in.
 import Icon from "../Icon.astro";
 import { questions, levels } from "../../data/tiers";
-const pages = Object.fromEntries(levels.map((l) => [l.id, { page: l.page ?? "/web-design/#levels", href: l.href, price: l.price, name: l.name }]));
+const pages = Object.fromEntries(levels.map((l) => [l.id, { page: l.page ?? "/web-design/#lv-flagship-h", href: l.href, price: l.id === "business" ? l.priceNote : l.price, name: l.name }]));
 ---
 <div class="rec panel" data-rec data-levels={JSON.stringify(pages)}>
   <div class="rec-static" data-rec-static>

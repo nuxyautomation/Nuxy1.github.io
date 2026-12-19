@@ -35,8 +35,8 @@ const levelNames = Object.fromEntries([...formLevels.map((l) => [l.id, l.id === 
 
 // (everything a link can ask about: its name and price for the note, which answer it picks, and for a retired id
 // the name it had)
-const asked: Record<string, { name: string; price: string; want: string; was?: string }> = Object.fromEntries(
-  [...groups.flatMap((g) => g.items), ...variants, ...bundles, ...plans].map((s) => [s.id, { name: s.name, price: s.price, want: wantOf(s.id) }]),
+const asked: Record<string, { name: string; price: string; want: string; scope?: string; was?: string }> = Object.fromEntries(
+  [...groups.flatMap((g) => g.items), ...variants, ...bundles, ...plans].map((s) => [s.id, { name: s.name, price: s.price, want: wantOf(s.id), scope: "scope" in s ? s.scope : undefined }]),
 );
 const oldNames: Record<string, string> = { "automation-care": "Automation care" };
 for (const [id, now] of Object.entries(retired)) asked[id] = { ...asked[now], was: oldNames[id] ?? id };
@@ -147,10 +147,11 @@ for (const [id, now] of Object.entries(retired)) asked[id] = { ...asked[now], wa
       320-pixel phone, tests/contact-form.test.mjs measures them) -->
       <div class="field">
         <label for="f-level">Website level</label>
-        <select id="f-level" name="level" aria-describedby="f-level-err">
+        <select id="f-level" name="level" aria-describedby="f-level-note f-level-err">
           <option value="">Choose one</option>
-          {formLevels.map((l) => <option value={l.id}>{l.label}</option>)}
+          {formLevels.map((l) => <option value={l.id} data-note={l.id === "unsure" ? undefined : levelById[l.id].priceNote}>{l.label}</option>)}
         </select>
+        <p id="f-level-note" class="help" aria-live="polite" hidden></p>
         <p class="err" id="f-level-err" hidden></p>
       </div>
       <div class="field">
@@ -466,7 +467,7 @@ for (const [id, now] of Object.entries(retired)) asked[id] = { ...asked[now], wa
     // ?service=<id> from a service's "Get a Free Quote" link: named at the top, and its answer picked (only real ids).
     // ?services=<id>,<id> from the package estimator: the same for several, and the list is written into the project
     // box (only when it is empty), where the visitor can change it. Nothing is sent until they press the button.
-    const services: Record<string, { name: string; price: string; want: string; was?: string }> = JSON.parse(root.dataset.services ?? "{}");
+    const services: Record<string, { name: string; price: string; want: string; scope?: string; was?: string }> = JSON.parse(root.dataset.services ?? "{}");
     const params = new URLSearchParams(location.search);
     const real = (x: string) => /^[a-z0-9-]{1,40}$/.test(x) && Object.prototype.hasOwnProperty.call(services, x);
     const ids = [...new Set([params.get("service") ?? "", ...params.getAll("services").flatMap((v) => v.split(","))].filter(real))].slice(0, 12);
@@ -480,7 +481,7 @@ for (const [id, now] of Object.entries(retired)) asked[id] = { ...asked[now], wa
       serviceInput.value = id;
       const names = ids.map((x) => services[x].name);
       about.querySelector("[data-about-name]")!.textContent =
-        ids.length > 1 ? `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}` : `${service.name} (${service.price})${service.was ? `, which replaced ${service.was}` : ""}`;
+        ids.length > 1 ? `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}` : `${service.name} (${service.price})${service.scope ? ` · ${service.scope}` : ""}${service.was ? `, which replaced ${service.was}` : ""}`;
       if (ids.length > 1) {
         about.querySelector("[data-about-clear-label]")!.textContent = "Not these";
         about.querySelector("[data-about-clear-more]")!.textContent = ": remove them from the request";
@@ -527,7 +528,12 @@ for (const [id, now] of Object.entries(retired)) asked[id] = { ...asked[now], wa
     const common = answers.reduce((best, w) => (times(w) > times(best) ? w : best), answers[0] ?? "");
     const levelNames: Record<string, string> = JSON.parse(root.dataset.levels ?? "{}");
     const levelAsked = params.get("level") ?? "";
-    const level = /^[a-z]{1,20}$/.test(levelAsked) && Object.prototype.hasOwnProperty.call(levelNames, levelAsked) ? levelAsked : "";
+    const explicit = /^[a-z]{1,20}$/.test(levelAsked) && Object.prototype.hasOwnProperty.call(levelNames, levelAsked) ? levelAsked : "";
+    // A single fixed website (including a full rebuild) belongs to Business. Store setups and mixed estimates
+    // have no implied level. A custom store link supplies its own level.
+    const singleSetup = ids.length === 1 && Boolean(service?.scope);
+    const fixedWebsite = singleSetup && service?.want === "new-website";
+    const level = explicit || (fixedWebsite && (!want || want === "new-website" || want === "redesign") ? "business" : "");
     const pick = /^[a-z-]{1,20}$/.test(want) && radio(want) ? want : common || (level ? "new-website" : "");
     if (pick && radio(pick)) showPick(radio(pick))!.checked = true;
     showPick(chosen()); // (an answer the browser put back after Back is shown too, so what is sent is what is seen)
@@ -539,17 +545,45 @@ for (const [id, now] of Object.entries(retired)) asked[id] = { ...asked[now], wa
       const on = forced || WEB.includes(chosen()?.value ?? "");
       web.hidden = web.disabled = !on;
     };
-    let levelShown = false;
-    if (level) {
-      field("level")!.value = level;
-      // (a level is named at the top only when no service already is)
-      if (!service && levelNames[level]) {
-        about.querySelector("[data-about-name]")!.textContent = levelNames[level];
-        levelShown = true;
-        about.hidden = false;
-      }
-    }
+    const levelSelect = form.querySelector<HTMLSelectElement>("#f-level")!;
+    const levelNote = form.querySelector<HTMLElement>("#f-level-note")!;
+    if (level) levelSelect.value = level;
+    const showLevelNote = () => {
+      const note = levelSelect.selectedOptions[0]?.dataset.note ?? "";
+      levelNote.textContent = note;
+      levelNote.hidden = !note;
+    };
+    // Do not put a former level's price next to a new selection. Keep the answer while the website
+    // questions are hidden, but hide the matching note until the visitor returns to a website answer.
+    let levelSummary = !service && !code;
+    const showLevel = () => {
+      showLevelNote();
+      if (!levelSummary) return;
+      const name = levelNames[levelSelect.value];
+      about.hidden = web.hidden || !name;
+      about.querySelector("[data-about-name]")!.textContent = name ?? "";
+    };
+    const releaseSetup = () => {
+      serviceInput.value = "";
+      levelSummary = true;
+      const url = new URL(location.href);
+      for (const key of ["service", "services", "level"]) url.searchParams.delete(key);
+      history.replaceState(history.state, "", url);
+    };
     syncWeb();
+    if (singleSetup && explicit && explicit !== (fixedWebsite ? "business" : "")) releaseSetup();
+    showLevel();
+    levelSelect.addEventListener("change", () => {
+      if (singleSetup && serviceInput.value && levelSelect.value !== (fixedWebsite ? "business" : "")) releaseSetup();
+      // A shared tier link should reload with the updated choice. Keep general inquiries free of form data.
+      const url = new URL(location.href);
+      if (levelSummary && url.searchParams.has("level")) {
+        if (levelSelect.value) url.searchParams.set("level", levelSelect.value);
+        else url.searchParams.delete("level");
+        history.replaceState(history.state, "", url);
+      }
+      showLevel();
+    });
     const scope = form.querySelector<HTMLFieldSetElement>("[data-scope]")!;
     const ONE_PIECE = ["maintenance", "health-check", "repair", "security", "creative"];
     const syncScope = () => { scope.hidden = scope.disabled = ONE_PIECE.includes(chosen()?.value ?? ""); };
@@ -557,14 +591,20 @@ for (const [id, now] of Object.entries(retired)) asked[id] = { ...asked[now], wa
     picks.addEventListener("change", () => {
       const had = !web.hidden;
       forced = false; syncWeb(); syncScope();
+      if (singleSetup && serviceInput.value && chosen()?.value !== pick) {
+        releaseSetup();
+        if (!explicit) levelSelect.value = "";
+      }
+      showLevel();
       // (questions that appear or go away further down are said aloud; a sighted visitor sees them move. Site audit
       // 2026-11-21, critique round 1)
       if (had !== !web.hidden) status.textContent = web.hidden ? "The website questions were taken out." : "Website questions added further down. They are optional.";
     });
     about.querySelector("[data-about-clear]")!.addEventListener("click", () => {
       serviceInput.value = "";
+      if (singleSetup) levelSummary = true;
       // (a named level is taken back out of its question too)
-      if (levelShown) { field("level")!.value = ""; levelShown = false; }
+      if (levelSummary) { levelSelect.value = ""; showLevelNote(); }
       about.hidden = true;
       // (the address forgets it too, so loading the page again does not bring back what the customer took out)
       const url = new URL(location.href);

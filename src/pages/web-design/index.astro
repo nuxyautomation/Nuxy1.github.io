@@ -15,14 +15,14 @@ import LevelRail from "../../components/levels/LevelRail.astro";
 import LevelMatrix from "../../components/levels/LevelMatrix.astro";
 import Recommender from "../../components/levels/Recommender.astro";
 import ThreeLevels from "../../components/levels/ThreeLevels.astro";
-import { levels, addOns, fitsLabel, costReasons, levelFaqs, principle, flows } from "../../data/tiers";
+import { levels, levelOffers, addOns, fitsLabel, costReasons, levelFaqs, principle, flows } from "../../data/tiers";
 import { serviceById } from "../../data/services";
 import { shotSrcset } from "../../data/demo-sites";
 
 const site = "https://nuxyautomation.com";
 const url = `${site}/web-design/`;
-const title = "Website Design Levels: Business to Immersive · Nuxy Automation";
-const description = "Four website levels, from a fast Business site to an immersive 3D experience: what each one includes, costs and takes, and a quiz to find yours.";
+const title = "Website Design Levels: Business to Flagship · Nuxy Automation";
+const description = "Compare Business, Signature, Immersive and Flagship websites by price, pages, motion and timeline. Try the same café at three levels or find your fit.";
 const where = (id: string) => `/solutions/#${id}`;
 // the six questions the rest of this page does not already answer (the visible list and its FAQPage data are the same)
 const faqs = levelFaqs.filter((f) => f.hub);
@@ -55,7 +55,7 @@ const ld = [
           description: l.tagline,
           provider: { "@id": `${site}/#business` },
           ...(l.page ? { url: `${site}${l.page}` } : {}),
-          offers: { "@type": "Offer", url: `${site}${l.page ?? "/web-design/#levels"}`, priceSpecification: { "@type": "PriceSpecification", minPrice: String(l.from), priceCurrency: "USD" } },
+          offers: levelOffers(l, `${site}${l.page ?? "/web-design/#levels"}`),
         },
       })),
     },
@@ -75,7 +75,7 @@ const ld = [
   },
 ];
 ---
-<Base title={title} description={description} wide>
+<Base title={title} description={description} quoteHref="/contact/?level=unsure" wide>
   <script slot="head" type="application/ld+json" set:html={JSON.stringify(ld)} />
 
   <section class="wd-hero">
@@ -83,7 +83,7 @@ const ld = [
       <div class="wd-hero-copy">
       <p class="eyebrow">Website levels</p>
       <h1>Pick the Website Your Business <span class="ser">Actually</span> Needs</h1>
-      <p class="lead">Four levels, from a fast site that brings in calls to a launch people remember. Each one has a clear price, a timeline and a list of what it includes, so you can see what the money buys before we talk.</p>
+      <p class="lead">Compare what each level includes and how long it takes. Business has two fixed prices. Signature and Immersive have starting prices. We quote each Flagship project individually.</p>
       <div class="wd-actions">
         <a class="button" href="#finder">Find Your Level</a>
         <a class="button secondary" href="#compare">Compare the Levels</a>
@@ -99,7 +99,7 @@ const ld = [
             </div>
           ))}
         </div>
-        <figcaption>Three of our concept demos, one per level. Made-up businesses; <a href="#concepts">open them below</a>.</figcaption>
+        <figcaption>Three fictional businesses show Business, Signature and Immersive. <a href="#concepts">Open the demos</a>.</figcaption>
       </figure>
       <p class="wd-principle">{principle}</p>
     </div>
@@ -124,7 +124,7 @@ const ld = [
         <p>Switch levels to see how motion changes the same café website.</p>
       </div>
       <ThreeLevels />
-      <h3 class="wd-sub" id="concepts">Concept Projects at Each Level</h3>
+      <h3 class="wd-sub" id="concepts">Three Website Examples</h3>
       <DemoSites only={["fernway-lawn", "lantern-row-barbers", "halvane-audio"]} level="h4" />
     </div>
   </section>
@@ -137,7 +137,7 @@ const ld = [
         <p>What each level includes, how long it takes, how many rounds of changes it has and what it costs, side by side.</p>
       </div>
       <LevelMatrix />
-      <p class="note wd-rev">Revision rounds are named in the written plan. Changes beyond them are quoted before they start, never added to the bill afterwards. What a level leaves out is listed on its own page.</p>
+      <p class="note wd-rev">We list revision rounds in your written plan and quote extra changes before work starts. Flagship projects have a custom scope.</p>
     </div>
   </section>
 
