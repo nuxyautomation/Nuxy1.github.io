@@ -1,186 +1,432 @@
 ---
-// One business at three levels, and the motion toggle the brief asks for, in one piece: the front page of Ostrel
-// Coffee (a made-up café, labelled as a Nuxy demonstration) drawn as a Business, a Signature and an Immersive site.
-// The switch is three plain radio buttons and CSS, so it works without JavaScript; the only script starts and stops
-// the Immersive loop when the drawing scrolls in and out of view. Looping motion needs <html data-ambient>
-// (motion.ts: standard or enhanced); with motion reduced every version is still and complete.
-// The café has its own warm palette so it reads as a client's site, not as Nuxy's.
+import Icon from "../Icon.astro";
+import { levelById } from "../../data/tiers";
+
+// One set of café copy and actions. Two groups of native radios keep both comparisons
+// usable without script. The page's own motion policy controls the progressive effects.
 const modes = [
-  { id: "business", label: "Business", sub: "Standard motion", text: "Clear words, real photos and two buttons. It loads at once and gets people to order or visit. Light fades only." },
-  { id: "signature", label: "Signature", sub: "Premium motion", text: "A designed look made for this café: editorial type, layered pieces that settle into place, a stronger story about the roast." },
-  { id: "immersive", label: "Immersive", sub: "Immersive motion", text: "The bag turns in 3D with notes around it, the beans drift in layers, and the page feels like walking into the roastery." },
+  { ...levelById.business, sub: "Quick fade", cue: "One quick fade brings everything into view. Try the menu or check the hours." },
+  { ...levelById.signature, sub: "Layered reveals", cue: "The headline, photo and bag arrive in layers. Select the bag for tasting notes." },
+  { ...levelById.immersive, sub: "Scroll story", cue: "Scroll or pick a step to follow the brew." },
 ];
+const story = [
+  { id: "roast", label: "Roast", detail: "Medium roast, with cherry and cocoa." },
+  { id: "bloom", label: "Bloom", detail: "Hot water wakes up the grounds." },
+  { id: "pour", label: "Pour", detail: "A slow pour for a sweet finish." },
+];
+const src = "/images/ostrel/";
+const sizes = "(max-width: 680px) 94vw, (max-width: 1200px) 52vw, 600px";
 ---
-<div class="tl" data-tl>
-  {modes.map((m, i) => <input class="sr-only tl-radio" type="radio" name="tl-mode" id={`tl-${m.id}`} value={m.id} checked={i === 0} aria-describedby="tl-pick-label" />)}
+<div class="tl" data-tl role="group" aria-label="Compare website levels for Ostrel Coffee">
+  {modes.map((m, i) => (
+    <input class="sr-only tl-radio" type="radio" name="tl-mode" id={`tl-${m.id}`} value={m.id} checked={i === 0} />
+  ))}
   <div class="tl-pick">
-    <span class="tl-pick-label" id="tl-pick-label">Show the same café as</span>
     {modes.map((m) => (
-      <label for={`tl-${m.id}`} data-for={m.id}><strong>{m.label}</strong><span>{m.sub}</span></label>
+      <label for={`tl-${m.id}`} data-for={m.id}>
+        <strong>{m.name}</strong><span>{m.sub}</span>
+      </label>
     ))}
   </div>
 
-  <figure class="tl-frame">
-    <div class="tl-bar" aria-hidden="true"><i></i><i></i><i></i><span>ostrel-coffee.example</span></div>
-    <div class="tl-site" aria-hidden="true">
-      <div class="oc-nav"><b class="oc-logo">Ostrel</b><span>Menu</span><span>Beans</span><span>Visit</span></div>
+  <figure class="tl-frame" aria-label="Ostrel Coffee website preview">
+    <div class="tl-bar">
+      <span class="tl-address" aria-hidden="true"><i></i><i></i><i></i><span>ostrel-coffee.example</span></span>
+      <span class="tl-still">Still preview</span>
+      <button type="button" data-replay hidden><Icon name="arrowCounterClockwise" />Replay<span class="sr-only"> motion</span></button>
+      <button type="button" data-play hidden>
+        <span><Icon name="play" />Play story</span><span>Stop story</span>
+      </button>
+      <button type="button" data-pause hidden aria-label="Pause motion">
+        <span><Icon name="pause" />Pause motion</span><span><Icon name="play" />Resume motion</span>
+      </button>
+    </div>
+    <div class="tl-site" role="group" aria-label="Ostrel Coffee, a fictional café">
+      <div class="oc-nav">
+        <div class="oc-logo">
+          <svg aria-hidden="true" width="32" height="32" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            {Array.from({length: 11}, (_, i) => <path transform={`rotate(${i * 18 - 90} 20 21)`} d="M20 9V3" />)}
+            <path d="M12 21a8 8 0 0116 0Z" fill="currentColor" stroke="none" />
+            <path d="M2 26q9-4 18 0t18 0M6 31q6-3 14 0t14 0M12 36q3-1.5 8 0t7 0"/>
+          </svg>
+          Ostrel
+        </div>
+        <span class="oc-address">Fenwick Street</span>
+        <span>Open daily &nbsp;7 am – 3 pm</span>
+      </div>
+
       <div class="oc-hero">
         <div class="oc-copy">
-          <p class="oc-kicker">Small-batch roastery and café</p>
-          <p class="oc-h">Coffee roasted on the corner, <em>every Tuesday.</em></p>
+          <p class="oc-kicker">Small-batch roastery &amp; café</p>
+          <h3 class="oc-h">
+            <span><span>Coffee roasted</span></span>{" "}
+            <span><span>on the corner,</span></span>{" "}
+            <span><em>every Tuesday.</em></span>
+          </h3>
           <p class="oc-p">Order ahead, pick up a bag, or stay for a slow pour-over by the window.</p>
-          <p class="oc-btns"><span class="oc-b1">Order ahead</span><span class="oc-b2">Find us</span></p>
-        </div>
-        <div class="oc-art">
-          <div class="oc-beans"><i></i><i></i><i></i><i></i><i></i><i></i></div>
-          <div class="oc-bag">
-            <span class="oc-face oc-front"><b>OSTREL</b><small>Tuesday Roast<br />Washed · Medium</small></span>
-            <span class="oc-face oc-side"></span>
-            <span class="oc-face oc-back"></span>
-            <span class="oc-face oc-side2"></span>
+          <div class="oc-actions">
+            <button type="button" popovertarget="oc-menu">See menu <Icon name="arrowRight" /></button>
+            <button type="button" popovertarget="oc-visit"><Icon name="mapPin" /> Find us</button>
           </div>
-          <span class="oc-note oc-n1">Notes of cherry and cocoa</span>
-          <span class="oc-note oc-n2">Roasted 4 days ago</span>
+        </div>
+
+        <div class="oc-art">
+          <img class="oc-counter" src={src + "pour-640.webp"} srcset={`${src}pour-640.webp 640w, ${src}pour-1200.webp 1200w`} sizes={sizes} width="1200" height="800" alt="A barista pouring fresh coffee from a glass carafe." loading="lazy" decoding="async" />
+
+          <div class="oc-edition">
+            <div class="oc-arch">
+              <img src={src + "bloom-640.webp"} srcset={`${src}bloom-640.webp 640w, ${src}bloom-1200.webp 1200w`} sizes={sizes} width="1200" height="1350" alt="Steam rising as water hits the ground coffee." loading="lazy" decoding="async" />
+            </div>
+            <button type="button" class="oc-notes" popovertarget="oc-taste" aria-label="Tuesday Roast tasting notes">
+              <img src={src + "ostrel.webp"} width="560" height="800" alt="" loading="lazy" decoding="async" />
+              <span>Roast notes <Icon name="plus" /></span>
+            </button>
+          </div>
+
+          <div class="oc-story" role="group" aria-label="From roast to cup">
+            {story.map((s, i) => <input class="sr-only oc-radio" type="radio" name="oc-scene" id={`oc-${s.id}`} value={s.id} checked={i === 0} aria-describedby={`oc-fact-${s.id}`} />)}
+            <div class="oc-photos" aria-hidden="true">
+              {story.map((s, i) => (
+                <img src={`${src}${s.id}-640.webp`} srcset={`${src}${s.id}-640.webp 640w, ${src}${s.id}-1200.webp 1200w`} sizes="(max-width: 679px) 94vw, (max-width: 1200px) 70vw, 830px" width="1200" height={i === 1 ? 1350 : 800} alt="" loading="lazy" decoding="async" />
+              ))}
+            </div>
+            <div class="oc-product" aria-hidden="true">
+              <div class="oc-orbit">
+                <div class="oc-bag">
+                  <img src={src + "ostrel.webp"} width="560" height="800" alt="" loading="lazy" decoding="async" />
+                  <span class="oc-film" data-turn={src + "turn.webp"}></span>
+                </div>
+              </div>
+              {[1,2,3,4,5,6].map(i => <img class={`oc-bean bean-${i}`} src={src + (i % 2 ? "bean.webp" : "bean-side.webp")} width={i % 2 ? 164 : 140} height={i % 2 ? 142 : 121} alt="" loading="lazy" decoding="async" />)}
+            </div>
+            <div class="oc-steps">
+              <div class="oc-facts">
+                {story.map(s => <p id={`oc-fact-${s.id}`}>{s.detail}</p>)}
+              </div>
+              <div class="oc-rail">
+                {story.map((s, i) => <label for={`oc-${s.id}`}><span aria-hidden="true">0{i+1}</span>{s.label}</label>)}
+              </div>
+            </div>
+          </div>
         </div>
       </div>
-      <div class="oc-strip"><span>Open 7–3 daily</span><span>Fenwick Street</span><span>Beans ship Tuesdays</span></div>
     </div>
     <figcaption class="tl-cap">
-      {modes.map((m) => <p data-cap={m.id}><strong>{m.label}:</strong> {m.text}</p>)}
-      <p class="tl-label">NUXY DEMONSTRATION · Ostrel Coffee is a made-up café drawn by Nuxy Automation to show the three levels. It is not a client.</p>
+      {modes.map(m => (
+        <div data-cap={m.id}>
+          <p>
+            <strong>{m.name}</strong>{" "}
+            <span class="tl-action">{m.id === "immersive" && <span class="tl-turn">Move across the bag to turn it.{" "}</span>}{m.cue}</span>
+            <span class="tl-static">{m.id === "immersive"
+              ? "Pick Roast, Bloom or Pour to explore the brew one step at a time."
+              : m.id === "signature"
+                ? "The bag and photo normally move at different speeds. Select the bag for tasting notes."
+                : "A quick fade normally introduces the café. Try the menu or find the shop."}</span>
+          </p>
+          <a href={m.page}>What {m.name} includes <Icon name="arrowRight" /></a>
+        </div>
+      ))}
+      <p class="tl-label">Ostrel Coffee is a fictional café by NUXY.</p>
     </figcaption>
   </figure>
+
+  {[
+    { id: "menu", title: "Café menu", rows: [["Pour-over", "Tuesday Roast"], ["Flat white", "Espresso and steamed milk"], ["Whole beans", "340 g bag"]] },
+    { id: "visit", title: "Visit Ostrel", rows: [["Where", "Fenwick Street, on the corner"], ["Every day", "7 am – 3 pm"], ["Pickups", "At the window by the roaster"]] },
+    { id: "taste", title: "Tuesday Roast", rows: [["Tasting notes", "Cherry and cocoa"], ["Roast", "Medium, every Tuesday"], ["Process", "Washed"]] },
+  ].map(card => (
+    <div class="oc-card" id={`oc-${card.id}`} popover="auto" role="dialog" aria-labelledby={`oc-${card.id}-h`}>
+      <button type="button" aria-label="Close" popovertarget={`oc-${card.id}`} popovertargetaction="hide" autofocus><Icon name="x" /></button>
+      <p class="oc-kicker">Ostrel Coffee</p>
+      <h4 id={`oc-${card.id}-h`}>{card.title}</h4>
+      <dl>{card.rows.map(([k,v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+      <p class="oc-disclosure">Fictional café · NUXY demonstration</p>
+    </div>
+  ))}
 </div>
 
 <style>
-  .tl { --oc-cream: #f4ede2; --oc-ink: #2a1d14; --oc-roast: #3b2618; --oc-espresso: #1a110b; --oc-clay: #a24f28; --oc-sand: #d9c6a8; --oc-moss: #5d6b4a; }
-
-  /* the switch */
-  .tl-pick { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; padding: 4px; margin-bottom: 16px; border: 1px solid var(--hairline); border-radius: var(--r-md); background: var(--panel); }
-  .tl-pick-label { grid-column: 1 / -1; padding: 6px 10px 2px; color: var(--muted); font-size: 0.8125rem; font-weight: 600; }
-  .tl-pick label { display: grid; gap: 2px; place-content: center; min-height: 56px; padding: 8px; border-radius: 8px; text-align: center; cursor: pointer; transition: background-color 160ms ease; }
-  .tl-pick label strong { color: var(--ink); font-size: 0.9375rem; }
-  .tl-pick label span { color: var(--muted); font-size: 0.75rem; }
-  .tl-pick label:hover { background: var(--surface-strong); }
+  /* The switch and browser stay in the parent site's Relay palette. */
+  .tl { position: relative; --paper: #f8f1de; --coffee: #362114; --copper: #904316; --wine: #5f1215; --foam: #fff3de; }
+  .tl button { display: inline-flex; justify-content: center; align-items: center; gap: 8px; min-height: 44px; background: none; border: 0; padding: 0; cursor: pointer; }
+  .tl-pick { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; padding: 4px; margin-bottom: 12px; border-radius: var(--r-md); background: var(--panel); border: 1px solid var(--hairline); }
+  .tl-pick label { display: grid; justify-items: center; align-content: center; padding: 9px 2px; gap: 4px; border-radius: var(--r-sm); cursor: pointer; text-align: center; line-height: 1.3; }
+  .tl-pick strong { font-size: 1rem; }
+  .tl-pick label span { font-size: .8125rem; color: var(--muted); }
   #tl-business:checked ~ .tl-pick [data-for="business"],
   #tl-signature:checked ~ .tl-pick [data-for="signature"],
   #tl-immersive:checked ~ .tl-pick [data-for="immersive"] { background: var(--accent-soft); box-shadow: inset 0 0 0 1px var(--link); }
+  #tl-business:checked ~ .tl-pick [data-for="business"] span,
+  #tl-signature:checked ~ .tl-pick [data-for="signature"] span,
+  #tl-immersive:checked ~ .tl-pick [data-for="immersive"] span { color: var(--cyan); }
   #tl-business:focus-visible ~ .tl-pick [data-for="business"],
   #tl-signature:focus-visible ~ .tl-pick [data-for="signature"],
   #tl-immersive:focus-visible ~ .tl-pick [data-for="immersive"] { outline: 2px solid var(--focus); outline-offset: 2px; }
-
-  /* the browser frame */
   .tl-frame { margin: 0; border: 1px solid var(--hairline); border-radius: var(--r-lg); overflow: hidden; background: var(--bg-2); }
-  .tl-bar { display: flex; align-items: center; gap: 6px; padding: 10px 14px; border-bottom: 1px solid var(--hairline-soft); }
-  .tl-bar i { width: 9px; height: 9px; border-radius: 50%; background: var(--hairline-strong); }
-  .tl-bar span { margin-left: 10px; color: var(--muted); font-size: 0.75rem; font-family: var(--mono); }
-  .tl-cap { display: grid; gap: 8px; padding: 16px 18px; border-top: 1px solid var(--hairline-soft); }
-  .tl-cap [data-cap] { display: none; color: var(--body); }
-  .tl-cap strong { color: var(--ink); }
-  .tl-label { color: var(--muted); font-size: 0.8125rem; letter-spacing: 0.02em; }
+  .tl-bar, .tl-address { display: flex; align-items: center; }
+  .tl-bar { min-height: 46px; padding: 0 8px 0 18px; border-bottom: 1px solid var(--hairline-soft); font-size: .8125rem; color: var(--body); }
+  .tl-address { margin-right: auto; gap: 6px; color: var(--muted); font: .75rem/1.35 var(--mono); }
+  .tl-address i { width: 8px; height: 8px; border-radius: 50%; background: var(--hairline-strong); }
+  .tl-address span { margin-left: 9px; }
+  .tl-bar button { padding-inline: 10px; min-width: 44px; font-weight: 550; }
+  .tl-bar button:focus-visible { outline-offset: -3px; }
+  .tl-bar button :global(svg) { width: 17px; height: 17px; }
+  .tl-bar :is([data-play], [data-pause]) span { display: inline-flex; align-items: center; gap: 6px; }
+  .tl-bar [data-play] span:last-child::before { content: ""; width: 10px; height: 10px; margin: 4px; border-radius: 1px; background: currentColor; }
+  .tl-bar [data-pause] { position: relative; }
+  .tl-bar [data-pause]::before { content: ""; position: absolute; left: 0; height: 16px; border-left: 1px solid var(--hairline-strong); }
+  .tl:not([data-playing]) [data-play] span:last-child,
+  .tl[data-playing] [data-play] span:first-child,
+  .tl[data-can-play] .tl-still,
+  .tl:not([data-paused]) [data-pause] span:last-child,
+  .tl[data-paused] [data-pause] span:first-child { display: none; }
+  .tl-still { padding-right: 10px; color: var(--muted); }
+  .tl-cap { display: grid; padding: 14px 20px; border-top: 1px solid var(--hairline-soft); }
+  .tl-cap [data-cap] { grid-area: 1/1; visibility: hidden; display: flex; align-items: baseline; gap: 4px 22px; justify-content: space-between; }
+  .tl-cap [data-cap] p { max-width: 74ch; font-size: .9375rem; line-height: 1.5; }
+  .tl-cap strong { margin-right: .25em; }
+  .tl-cap a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin-block: -10px; flex-shrink: 0; font-size: .875rem; font-weight: 550; text-decoration: none; }
+  .tl-cap a:hover { text-decoration: underline; }
+  .tl-label { font-size: .8125rem; line-height: 1.5; margin-top: 6px; color: var(--muted); }
   #tl-business:checked ~ .tl-frame [data-cap="business"],
   #tl-signature:checked ~ .tl-frame [data-cap="signature"],
-  #tl-immersive:checked ~ .tl-frame [data-cap="immersive"] { display: block; }
+  #tl-immersive:checked ~ .tl-frame [data-cap="immersive"] { visibility: visible; }
+  .tl-action, .tl[data-effects] .tl-still, .tl[data-effects] .tl-static { display: none; }
+  .tl[data-effects] .tl-action { display: inline; }
+  .tl:has(.oc-radio:checked:not(#oc-roast)) .tl-turn,
+  .tl[data-no-turn] .tl-turn,
+  .tl[data-paused] [data-cap="immersive"] .tl-action,
+  .tl[data-effects="light"] [data-cap="signature"] .tl-action { display: none; }
+  .tl[data-paused] [data-cap="immersive"] .tl-static,
+  .tl[data-effects="light"] [data-cap="signature"] .tl-static { display: inline; }
 
-  /* ---- the café site, Business by default ---- */
-  .tl-site { position: relative; overflow: hidden; padding: clamp(14px, 3vw, 28px); background: var(--oc-cream); color: var(--oc-ink); font-size: clamp(0.75rem, 1.6vw, 0.9375rem); line-height: 1.45; transition: background-color 500ms ease, color 500ms ease; }
-  .oc-nav { display: flex; align-items: center; gap: 1.2em; padding-bottom: 1em; margin-bottom: 1.4em; border-bottom: 1px solid rgba(42, 29, 20, 0.15); font-size: 0.9em; }
-  .oc-logo { margin-right: auto; font-size: 1.15em; letter-spacing: 0.02em; }
-  .oc-hero { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 1.4em; align-items: center; min-height: 15em; }
-  .oc-kicker { color: var(--oc-moss); font-weight: 600; font-size: 0.85em; }
-  .oc-h { margin: 0.35em 0 0.5em; font-size: 1.85em; font-weight: 700; line-height: 1.12; letter-spacing: -0.02em; }
+  /* One café. Keep hours, actions, line breaks and image bounds stable across all three levels. */
+  .tl-site { --ground: #fbf6ea; --ink-cafe: var(--coffee); --accent-cafe: var(--copper); --line: rgb(54 33 20 / .18);
+    --pad: clamp(22px, 4.2vw, 56px); --serif-cafe: ui-serif, Georgia, "Times New Roman", serif;
+    position: relative; isolation: isolate; overflow: hidden; padding-inline: var(--pad); background: var(--ground); color: var(--ink-cafe); }
+  .tl-site :focus-visible, .oc-card :focus-visible { outline: 3px solid currentColor; outline-offset: 4px; }
+  .oc-nav { display: flex; align-items: center; min-height: clamp(60px, 5.6vw, 68px); border-bottom: 1px solid var(--line); gap: 20px; font-size: .875rem; font-weight: 500; position: relative; z-index: 1; }
+  .oc-logo { display: flex; align-items: center; gap: 8px; margin-right: auto; font: bold 1.875rem/1 Georgia, serif; letter-spacing: -.045em; }
+  .oc-logo svg { width: 1em; height: 1em; color: var(--accent-cafe); }
+  .oc-address { border-right: 1px solid var(--line); padding-right: 20px; }
+  .oc-hero { display: grid; grid-template-columns: 47% 53%; align-items: center; min-height: clamp(355px, 34.5vw, 402px); }
+  .oc-copy { position: relative; z-index: 1; padding: 22px 0; }
+  .oc-kicker { color: var(--accent-cafe); font: .75rem/1.4 var(--mono); text-transform: uppercase; letter-spacing: .08em; }
+  .oc-h { color: inherit; font-size: clamp(1.875rem, 4.25vw, 3.375rem); font-weight: 650; line-height: 1.06; letter-spacing: -.045em; margin-block: 14px; }
+  .oc-h > span { display: block; }
+  .oc-h span span, .oc-h em { display: inline-block; }
   .oc-h em { font-style: normal; }
-  .oc-p { max-width: 30ch; opacity: 0.85; }
-  .oc-btns { display: flex; flex-wrap: wrap; gap: 0.6em; margin-top: 1em; }
-  .oc-btns span { padding: 0.55em 1.1em; border-radius: 6px; font-weight: 600; font-size: 0.9em; }
-  .oc-b1 { background: var(--oc-roast); color: var(--oc-cream); }
-  .oc-b2 { border: 1px solid var(--oc-roast); }
-  .oc-art { position: relative; display: grid; place-items: center; height: 100%; min-height: 13em; perspective: 900px; }
-  .oc-bag { --bw: 7.2em; --bh: 9.6em; --bd: 3em; position: relative; width: var(--bw); height: var(--bh); transform-style: preserve-3d; transition: transform 700ms var(--ease-out, ease); }
-  .oc-face { position: absolute; display: grid; align-content: center; justify-items: center; gap: 0.4em; border-radius: 4px 4px 6px 6px; backface-visibility: hidden; }
-  .oc-front { inset: 0; background: var(--oc-clay); color: var(--oc-cream); text-align: center; }
-  .oc-front b { font-size: 1.05em; letter-spacing: 0.18em; }
-  .oc-front small { font-size: 0.75em; line-height: 1.35; }
-  .oc-side, .oc-back, .oc-side2 { display: none; }
-  .oc-beans, .oc-note { display: none; }
-  .oc-strip { display: flex; flex-wrap: wrap; gap: 0.4em 1.6em; margin-top: 1.4em; padding-top: 1em; border-top: 1px solid rgba(42, 29, 20, 0.15); font-size: 0.85em; opacity: 0.8; }
+  .oc-p { max-width: min(35ch, 94%); font-size: clamp(.875rem, 1.3vw, 1rem); line-height: 1.55; text-wrap: pretty; }
+  .oc-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
+  .oc-actions button { padding: 0 clamp(14px, 1.65vw, 22px); min-height: 46px; border: 1px solid var(--ink-cafe); border-radius: var(--r-sm); font-size: .9375rem; font-weight: 600; }
+  .oc-actions button:first-child { color: var(--ground); background: var(--ink-cafe); outline-color: var(--ink-cafe); }
+  .oc-actions button:active { opacity: .78; }
+  .oc-art { position: relative; min-width: 0; align-self: stretch; }
+  .oc-counter { position: absolute; inset: 9% 0; height: 82%; width: 100%; object-fit: cover; border-radius: var(--r-sm); }
+  .oc-edition, .oc-story, #tl-signature:checked ~ .tl-frame .oc-counter, #tl-immersive:checked ~ .tl-frame .oc-counter { display: none; }
+  .oc-edition, .oc-story { position: absolute; inset: 0; }
+  #tl-signature:checked ~ .tl-frame .oc-edition, #tl-immersive:checked ~ .tl-frame .oc-story { display: block; }
 
-  /* ---- Signature: dark roast, editorial type, layered pieces ---- */
-  #tl-signature:checked ~ .tl-frame .tl-site { background: var(--oc-roast); color: var(--oc-cream); }
-  #tl-signature:checked ~ .tl-frame .oc-nav, #tl-signature:checked ~ .tl-frame .oc-strip { border-color: rgba(244, 237, 226, 0.16); }
-  #tl-signature:checked ~ .tl-frame .oc-kicker { color: var(--oc-sand); letter-spacing: 0.14em; text-transform: uppercase; font-size: 0.72em; }
-  #tl-signature:checked ~ .tl-frame .oc-h { font-family: ui-serif, serif; font-weight: 400; font-size: 2.2em; letter-spacing: -0.01em; }
-  #tl-signature:checked ~ .tl-frame .oc-h em { font-style: italic; color: var(--oc-sand); }
-  #tl-signature:checked ~ .tl-frame .oc-b1 { background: var(--oc-clay); color: var(--oc-cream); border-radius: 99px; }
-  #tl-signature:checked ~ .tl-frame .oc-b2 { border-color: rgba(244, 237, 226, 0.5); border-radius: 99px; }
-  #tl-signature:checked ~ .tl-frame .oc-bag { transform: rotate(-6deg); }
-  /* the label sits a layer above the bag, over a hard offset plate */
-  #tl-signature:checked ~ .tl-frame .oc-bag::before { content: ""; position: absolute; inset: 0; border-radius: 4px 4px 6px 6px; background: var(--oc-sand); transform: translate(0.7em, 0.7em); z-index: -1; }
-  #tl-signature:checked ~ .tl-frame .oc-front { background: var(--oc-clay); box-shadow: inset 0 0 0 0.35em var(--oc-roast), inset 0 0 0 0.45em var(--oc-sand); }
-  #tl-signature:checked ~ .tl-frame .oc-n1 { display: block; }
+  /* Signature pairs an editorial photo with a separate, inspectable pouch. */
+  #tl-signature:checked ~ .tl-frame .tl-site,
+  #tl-immersive:checked ~ .tl-frame .tl-site { --ground: var(--wine); --ink-cafe: var(--foam); --accent-cafe: #f4be8b; --line: rgb(255 243 222 / .28); }
+  #tl-signature:checked ~ .tl-frame .oc-h,
+  #tl-immersive:checked ~ .tl-frame .oc-h { font-family: var(--serif-cafe); font-weight: 400; font-size: clamp(2.125rem, 4.9vw, 3.75rem); line-height: 1; letter-spacing: -.035em; }
+  #tl-signature:checked ~ .tl-frame .oc-h em,
+  #tl-immersive:checked ~ .tl-frame .oc-h em { color: var(--accent-cafe); font-style: italic; letter-spacing: -.035em; }
+  #tl-signature:checked ~ .tl-frame .oc-actions button,
+  #tl-immersive:checked ~ .tl-frame .oc-actions button { border-radius: var(--r-full); }
+  .oc-arch { position: absolute; inset: 7% 5% 8% 25%; overflow: hidden; border-radius: 50% 50% 2px 2px / 46% 46% 2px 2px; }
+  .oc-arch img { width: 100%; height: 115%; object-fit: cover; object-position: 32% 45%; transform: translateY(-6.5%); }
+  .oc-edition::before { content: ""; position: absolute; inset: 5% 3% 10% 27%; border: 1px solid var(--accent-cafe); border-radius: 50% 50% 2px 2px / 46% 46% 2px 2px; opacity: .7; }
+  .oc-edition .oc-notes { position: absolute; bottom: 7%; left: 3%; height: 71%; aspect-ratio: .7; }
+  .oc-notes img { width: 100%; height: 100%; object-fit: contain; transform: rotate(-10deg); filter: drop-shadow(4px 12px 14px rgb(33 9 4 / .36)); }
+  .oc-notes span { position: absolute; bottom: 3%; right: -48%; display: flex; align-items: center; justify-content: center; gap: 7px; min-height: 44px; padding-inline: 15px; border-radius: var(--r-full); font-size: .8125rem; font-weight: 600; color: var(--wine); background: var(--foam); box-shadow: 0 4px 15px rgb(42 22 6 / .2); white-space: nowrap; }
+  .oc-notes:focus-visible span { outline: 3px solid var(--coffee); }
 
-  /* ---- Immersive: espresso dark, the bag in 3D, beans in layers, notes around it ---- */
-  #tl-immersive:checked ~ .tl-frame .tl-site { background: radial-gradient(120% 90% at 75% 40%, #2b1b11, var(--oc-espresso) 70%); color: var(--oc-cream); }
-  #tl-immersive:checked ~ .tl-frame .oc-nav, #tl-immersive:checked ~ .tl-frame .oc-strip { border-color: rgba(244, 237, 226, 0.12); }
-  #tl-immersive:checked ~ .tl-frame .oc-kicker { color: var(--oc-clay); letter-spacing: 0.14em; text-transform: uppercase; font-size: 0.72em; }
-  #tl-immersive:checked ~ .tl-frame .oc-h { font-family: ui-serif, serif; font-weight: 400; font-size: 2.2em; }
-  #tl-immersive:checked ~ .tl-frame .oc-h em { font-style: italic; color: var(--oc-clay); }
-  #tl-immersive:checked ~ .tl-frame .oc-b1 { background: var(--oc-cream); color: var(--oc-espresso); border-radius: 99px; }
-  #tl-immersive:checked ~ .tl-frame .oc-b2 { border-color: rgba(244, 237, 226, 0.4); border-radius: 99px; }
-  #tl-immersive:checked ~ .tl-frame .oc-bag { transform: rotateX(-12deg) rotateY(-32deg); }
-  #tl-immersive:checked ~ .tl-frame .oc-side, #tl-immersive:checked ~ .tl-frame .oc-back, #tl-immersive:checked ~ .tl-frame .oc-side2 { display: block; }
-  .oc-side { top: 0; left: calc(50% - var(--bd) / 2); width: var(--bd); height: 100%; background: #8f4a28; transform: rotateY(90deg) translateZ(calc(var(--bw) / 2)); }
-  .oc-side2 { top: 0; left: calc(50% - var(--bd) / 2); width: var(--bd); height: 100%; background: #8f4a28; transform: rotateY(-90deg) translateZ(calc(var(--bw) / 2)); }
-  .oc-back { inset: 0; background: #a5552f; transform: rotateY(180deg) translateZ(calc(var(--bd) / 2)); }
-  #tl-immersive:checked ~ .tl-frame .oc-front { transform: translateZ(calc(var(--bd) / 2)); }
-  #tl-immersive:checked ~ .tl-frame .oc-beans { display: block; position: absolute; inset: 0; pointer-events: none; transform-style: preserve-3d; }
-  .oc-beans i { position: absolute; width: 0.9em; height: 0.62em; border-radius: 50%; background: radial-gradient(ellipse at 40% 35%, #6b4129, #2e1a0f 70%); box-shadow: inset 0 0 0 0 transparent; }
-  .oc-beans i::after { content: ""; position: absolute; left: 48%; top: 12%; width: 1px; height: 76%; background: rgba(0, 0, 0, 0.45); transform: rotate(8deg); }
-  .oc-beans i:nth-child(1) { top: 12%; left: 8%; transform: translateZ(60px) rotate(20deg); }
-  .oc-beans i:nth-child(2) { top: 70%; left: 14%; transform: translateZ(20px) rotate(-30deg) scale(0.8); }
-  .oc-beans i:nth-child(3) { top: 20%; left: 82%; transform: translateZ(90px) rotate(60deg) scale(1.2); }
-  .oc-beans i:nth-child(4) { top: 80%; left: 76%; transform: translateZ(40px) rotate(-10deg); }
-  .oc-beans i:nth-child(5) { top: 46%; left: 2%; transform: translateZ(-30px) rotate(80deg) scale(0.7); opacity: 0.6; }
-  .oc-beans i:nth-child(6) { top: 4%; left: 56%; transform: translateZ(-40px) rotate(-50deg) scale(0.7); opacity: 0.6; }
-  .oc-note { position: absolute; padding: 0.3em 0.7em; border: 1px solid currentColor; border-radius: 99px; font-size: 0.7em; white-space: nowrap; }
-  .oc-n1 { right: 0; bottom: 6%; }
-  .oc-n2 { left: -2%; top: 8%; }
-  #tl-immersive:checked ~ .tl-frame .oc-note { display: block; border-color: rgba(244, 237, 226, 0.35); }
 
-  /* the Immersive loop: the bag turns slowly and the beans drift, only while the drawing is on screen
-     (the script sets .run) and only when looping motion is allowed */
-  @keyframes oc-turn { from { transform: rotateX(-12deg) rotateY(-32deg); } 50% { transform: rotateX(-8deg) rotateY(28deg); } to { transform: rotateX(-12deg) rotateY(-32deg); } }
-  @keyframes oc-drift { 50% { translate: 0 -0.5em; } }
-  :global(html[data-ambient]) .tl.run #tl-immersive:checked ~ .tl-frame .oc-bag { animation: oc-turn 9s var(--ease-io, ease-in-out) infinite; }
-  :global(html[data-ambient]) .tl.run #tl-immersive:checked ~ .tl-frame .oc-beans i { animation: oc-drift 5s ease-in-out infinite; }
-  :global(html[data-ambient]) .tl.run #tl-immersive:checked ~ .tl-frame .oc-beans i:nth-child(even) { animation-duration: 7s; animation-delay: -2s; }
+  /* Immersive uses real photographs behind the orbit and an always-available story rail. */
+  #tl-immersive:checked ~ .tl-frame .tl-site { --ground: #100b09; --accent-cafe: #ffc18b; }
+  .oc-photos { position: absolute; inset: -88px calc(-1 * var(--pad)) 0 -45%; overflow: hidden; }
+  .oc-photos img { position: absolute; width: 100%; height: 100%; object-fit: cover; object-position: 50% 55%; opacity: 0; }
+  .oc-photos img:nth-child(2) { object-position: 50% 49%; }
+  .oc-photos::after { content: ""; position: absolute; inset: 0; background:
+    linear-gradient(90deg, var(--ground), rgb(16 11 9 / .94) 17%, transparent 62%),
+    linear-gradient(0deg, var(--ground), rgb(16 11 9 / .79) 16%, transparent 42%, rgb(16 11 9 / .08) 64%, rgb(16 11 9 / .95)); }
+  #oc-roast:checked ~ .oc-photos img:first-child { opacity: .54; }
+  #oc-bloom:checked ~ .oc-photos img:nth-child(2),
+  #oc-pour:checked ~ .oc-photos img:nth-child(3) { opacity: 1; }
+  .oc-product { position: absolute; inset: 0 0 22%; opacity: 0; pointer-events: none; }
+  #oc-roast:checked ~ .oc-product { opacity: 1; }
+  .oc-orbit { position: absolute; inset: 4% 0 2%; display: grid; place-items: center; }
+  .oc-bag { position: absolute; height: 96%; aspect-ratio: .7; transform: rotate(10deg); overflow: hidden; }
+  .oc-bag > img, .oc-film :global(img) { width: 100%; height: 100%; }
+  .oc-bag.has-film > img { visibility: hidden; }
+  .oc-film { position: absolute; left: 0; top: 0; height: 100%; width: 2900%; }
+  .oc-bean { position: absolute; width: 8.5%; height: auto; }
+  .bean-1 { top: 14%; left: 20%; rotate: -42deg; }
+  .bean-2 { top: 61%; right: 8%; width: 15%; rotate: -110deg; filter: blur(1px); }
+  .bean-3 { top: 68%; left: 9%; width: 13%; rotate: 54deg; filter: blur(1.6px); }
+  .bean-4 { top: 29%; left: 6%; width: 6%; rotate: 12deg; }
+  .bean-5 { top: 18%; right: 10%; width: 9%; rotate: 74deg; }
+  .bean-6 { top: 83%; left: 66%; width: 6%; rotate: 48deg; }
+  .oc-steps { position: absolute; bottom: 4%; width: 100%; padding-inline: 4%; }
+  .oc-facts { display: grid; margin-bottom: 10px; justify-items: center; align-items: end; text-align: center; }
+  .oc-facts p { grid-area: 1/1; visibility: hidden; font-size: .875rem; line-height: 1.35; color: var(--foam); }
+  #oc-roast:checked ~ .oc-steps #oc-fact-roast,
+  #oc-bloom:checked ~ .oc-steps #oc-fact-bloom,
+  #oc-pour:checked ~ .oc-steps #oc-fact-pour { visibility: visible; }
+  .oc-radio { bottom: 24px; }
+  .oc-rail { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 8px; }
+  .oc-rail label { min-height: 44px; position: relative; display: flex; gap: 8px; align-items: center; justify-content: center; cursor: pointer; font-size: .875rem; font-weight: 550; color: #e8d6cd; }
+  .oc-rail label span { font: .75rem var(--mono); }
+  .oc-rail label::before { content: ""; position: absolute; inset: 0 0 auto; height: 2px; background: rgb(255 246 228 / .32); }
+  #oc-roast:checked ~ .oc-steps [for="oc-roast"],
+  #oc-bloom:checked ~ .oc-steps [for="oc-bloom"],
+  #oc-pour:checked ~ .oc-steps [for="oc-pour"] { color: var(--accent-cafe); font-weight: 700; }
+  #oc-roast:checked ~ .oc-steps [for="oc-roast"]::before,
+  #oc-bloom:checked ~ .oc-steps [for="oc-bloom"]::before,
+  #oc-pour:checked ~ .oc-steps [for="oc-pour"]::before { background: currentColor; }
+  #oc-roast:focus-visible ~ .oc-steps [for="oc-roast"],
+  #oc-bloom:focus-visible ~ .oc-steps [for="oc-bloom"],
+  #oc-pour:focus-visible ~ .oc-steps [for="oc-pour"] { outline: 2px solid var(--foam); outline-offset: 2px; }
 
-  /* Signature's settle: when it is chosen the pieces arrive one after another (short, once) */
-  @keyframes oc-in { from { opacity: 0; translate: 0 0.8em; } }
-  :global(html[data-motion]:not([data-motion="reduced"])) #tl-signature:checked ~ .tl-frame :is(.oc-kicker, .oc-h, .oc-p, .oc-btns, .oc-art),
-  :global(html[data-motion]:not([data-motion="reduced"])) #tl-immersive:checked ~ .tl-frame :is(.oc-kicker, .oc-h, .oc-p, .oc-btns, .oc-art) { animation: oc-in 600ms var(--ease-out, ease) both; }
-  :global(html[data-motion]:not([data-motion="reduced"])) #tl-signature:checked ~ .tl-frame .oc-h, :global(html[data-motion]:not([data-motion="reduced"])) #tl-immersive:checked ~ .tl-frame .oc-h { animation-delay: 80ms; }
-  :global(html[data-motion]:not([data-motion="reduced"])) #tl-signature:checked ~ .tl-frame .oc-p, :global(html[data-motion]:not([data-motion="reduced"])) #tl-immersive:checked ~ .tl-frame .oc-p { animation-delay: 160ms; }
-  :global(html[data-motion]:not([data-motion="reduced"])) #tl-signature:checked ~ .tl-frame .oc-btns, :global(html[data-motion]:not([data-motion="reduced"])) #tl-immersive:checked ~ .tl-frame .oc-btns { animation-delay: 240ms; }
-  :global(html[data-motion]:not([data-motion="reduced"])) #tl-signature:checked ~ .tl-frame .oc-art, :global(html[data-motion]:not([data-motion="reduced"])) #tl-immersive:checked ~ .tl-frame .oc-art { animation-delay: 120ms; }
-  /* Business only fades */
-  @keyframes oc-fade { from { opacity: 0; } }
-  :global(html[data-motion]:not([data-motion="reduced"])) #tl-business:checked ~ .tl-frame .oc-hero { animation: oc-fade 300ms ease both; }
+  .oc-card { width: min(384px, 100% - 32px); padding: clamp(18px, 4vw, 30px); background: var(--paper); border: none; border-radius: var(--r-lg); color: var(--coffee); --accent-cafe: var(--copper); }
+  .oc-card::backdrop { background: rgb(6 4 2 / .75); }
+  .oc-card button { position: absolute; top: 8px; right: 8px; width: 44px; }
+  .oc-card h4 { font: 400 2rem/1.2 Georgia, serif; letter-spacing: -.04em; margin: 8px 0 18px; color: inherit; }
+  .oc-card dl { margin: 0; }
+  .oc-card dl div { display: flex; justify-content: space-between; align-items: baseline; gap: 1em; border-top: 1px solid #cdbda4; padding: 12px 0; line-height: 1.45; font-size: .9375rem; }
+  .oc-card dt { font-weight: 600; }
+  .oc-card dd { text-align: right; margin: 0; }
+  .oc-disclosure { margin-top: 12px; font-size: .8125rem; color: #684830; }
+  @supports not selector(:popover-open) { .oc-card { display: none; } }
 
-  @media (max-width: 520px) {
-    .oc-hero { grid-template-columns: 1fr; min-height: 0; }
-    .oc-art { min-height: 11em; }
-    .tl-pick label span { display: none; }
+  @media (max-width: 940px) {
+    .tl-cap [data-cap] { flex-direction: column; gap: 0; }
+    .tl-cap a { margin-block: 0; }
+    .tl-label { margin-top: 0; }
+    .oc-actions button { font-size: .875rem; }
+    .oc-actions { gap: 8px; }
+    .oc-rail label { gap: 4px; }
+    .oc-steps { padding: 0; }
+    .oc-product { bottom: 28%; }
+    .oc-orbit { top: 9%; }
+    .oc-facts p { font-size: .8125rem; }
+    .oc-h { margin-block: 12px; }
   }
-  @media (prefers-reduced-motion: reduce) { .tl *, .tl *::before, .tl *::after { animation: none !important; transition: none !important; } }
+  @media (max-width: 679px) {
+    .tl-site { --pad: clamp(16px, 5vw, 28px); }
+    .tl-pick { margin-bottom: 8px; gap: 2px; }
+    .tl-pick strong { font-size: .875rem; }
+    .tl-pick label span { font-size: .6875rem; }
+    .tl-address { font-size: .6875rem; gap: 4px; }
+    .tl-address i { width: 6px; height: 6px; }
+    .tl-address span { margin-left: 4px; }
+    .tl-bar { padding: 0 4px 0 12px; font-size: .75rem; }
+    .tl-cap { padding: 14px; }
+    .tl-cap [data-cap] p { font-size: .875rem; }
+    .tl-label { font-size: .75rem; }
+    .oc-nav { min-height: 54px; font-size: .75rem; gap: 4px; }
+    .oc-address, .oc-copy .oc-kicker { display: none; }
+    .oc-logo { gap: 5px; font-size: 1.5rem; }
+    .oc-hero { grid-template-columns: minmax(0,1fr); }
+    .oc-copy { padding: 18px 0 16px; }
+    .oc-h, #tl-signature:checked ~ .tl-frame .oc-h, #tl-immersive:checked ~ .tl-frame .oc-h { font-size: clamp(1.4375rem, 7.5vw, 2.375rem); line-height: 1.08; margin: 0 0 10px; }
+    .oc-h > span, .oc-h span span, .oc-h em { display: inline; }
+    .oc-p { max-width: 42ch; line-height: 1.45; }
+    .oc-actions { margin-top: 14px; }
+    .oc-actions button { min-height: 44px; padding-inline: clamp(10px, 3.2vw, 18px); }
+    .oc-art { height: clamp(222px, 62vw, 292px); }
+    .oc-counter { inset: 0; height: calc(100% - var(--pad)); }
+    .oc-arch { inset: 2% 7% 10% 26%; border-radius: 50% 50% 2px 2px / 53% 53% 2px 2px; }
+    .oc-edition::before { inset: 0 5% 12% 28%; border-radius: 50% 50% 2px 2px / 53% 53% 2px 2px; }
+    .oc-edition .oc-notes { left: 6%; bottom: 8%; height: 78%; }
+    .oc-notes span { font-size: .75rem; right: -66%; bottom: 1%; padding-inline: 12px; gap: 4px; }
+    .oc-photos { inset: -20px calc(-1 * var(--pad)) 0; }
+    .oc-photos::after { background: linear-gradient(0deg, var(--ground) 0%, rgb(16 11 9 / .84) 26%, transparent 54%, transparent 78%, var(--ground)); }
+    .oc-product { inset: -3% 0 35%; }
+    .oc-orbit { top: 0; }
+    .oc-steps { bottom: 2%; }
+    .oc-facts { margin-bottom: 6px; }
+    .oc-rail { gap: 5px; }
+    .oc-rail label { font-size: .8125rem; }
+    .oc-rail label span { font-size: .6875rem; }
+  }
+  @media (max-width: 374px) {
+    .tl-pick strong { font-size: .8125rem; }
+    .tl-pick label span { letter-spacing: -.035em; }
+    .tl-address i, .oc-rail label span { display: none; }
+    .tl-address span { margin: 0; }
+    .oc-actions button { gap: 5px; }
+    .oc-nav { font-size: .6875rem; }
+  }
+
+
+  /* Only the enhanced demo opts in. All layers start in their final, legible state. */
+  @keyframes oc-fade { from { opacity: .15; } }
+  @keyframes oc-line { from { transform: translateY(104%); } }
+  @keyframes oc-settle { from { transform: translateY(18px); opacity: 0; } 45% { opacity: 1; } }
+  @keyframes oc-open { from { transform: translateY(0); } to { transform: translateY(-101%); } }
+  @keyframes oc-land { from { transform: translate(-12%, 26%) rotate(-12deg); opacity: 0; } 35% { opacity: 1; } }
+  @keyframes oc-orbit-in { from { transform: translate(12%, 14%) rotate(-28deg) scale(.65); } }
+  @keyframes oc-sweep { from { transform: scale(1.42); opacity: 0; } }
+  @keyframes oc-float { 50% { transform: translateY(-3%) rotate(6deg); } }
+  @keyframes oc-drift { 50% { transform: translateY(-18%) rotate(12deg); } }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .tl[data-enter="business"] .oc-hero,
+    .tl[data-enter][data-effects="light"] .oc-hero { animation: oc-fade var(--dur-2) ease-out backwards; }
+    .tl[data-effects="full"][data-enter="signature"] .oc-h > span { overflow: hidden; padding-bottom: .14em; margin-bottom: -.14em; }
+    .tl[data-effects="full"][data-enter="signature"] .oc-h > span > * { animation: oc-line 960ms var(--ease-out) backwards; }
+    .tl[data-effects="full"][data-enter="signature"] .oc-h > span:nth-child(2) > * { animation-delay: 100ms; }
+    .tl[data-effects="full"][data-enter="signature"] .oc-h > span:nth-child(3) > * { animation-delay: 200ms; }
+    .tl[data-effects="full"][data-enter="signature"] .oc-p { animation: oc-settle var(--dur-4) var(--ease-out) var(--dur-2) backwards; }
+    .tl[data-effects="full"][data-enter="signature"] .oc-actions { animation: oc-settle var(--dur-4) var(--ease-out) var(--dur-3) backwards; }
+    .tl[data-effects="full"][data-enter="signature"] .oc-arch::after { content: ""; position: absolute; inset: 0; background: var(--ground); transform: translateY(-101%); animation: oc-open 900ms var(--ease-out) backwards; }
+    .tl[data-effects="full"][data-enter="signature"] .oc-notes { animation: oc-land 900ms var(--ease-out) var(--dur-1) backwards; }
+    @media (max-width: 679px) {
+      .tl[data-effects="full"][data-enter="signature"] .oc-h { animation: oc-settle var(--dur-4) var(--ease-out) backwards; }
+      .tl[data-effects="full"][data-enter="signature"] .oc-h > span > * { animation: none; }
+    }
+    .tl[data-effects="full"][data-enter="immersive"] .oc-copy { animation: oc-fade var(--dur-4) ease-out backwards; }
+    .tl[data-effects="full"][data-enter="immersive"] .oc-orbit { animation: oc-orbit-in 1100ms var(--ease-out) backwards; }
+    .tl[data-effects="full"][data-enter="immersive"] .oc-product { animation: oc-sweep 900ms var(--ease-out) backwards; }
+    .tl:is([data-effects="full"], [data-playing]):not([data-paused]) .oc-photos img { transition: transform 960ms var(--ease-out), opacity var(--dur-4) ease; transform: scale(1.13); }
+    .tl:is([data-effects="full"], [data-playing]) #oc-roast:checked ~ .oc-photos img:first-child,
+    .tl:is([data-effects="full"], [data-playing]) #oc-bloom:checked ~ .oc-photos img:nth-child(2),
+    .tl:is([data-effects="full"], [data-playing]) #oc-pour:checked ~ .oc-photos img:nth-child(3) { transform: none; }
+    .tl:is([data-effects="full"], [data-playing]):not([data-paused]) .oc-product { transition: opacity var(--dur-3) ease, transform var(--dur-4) var(--ease-out); transform: translateX(-10%) scale(.86); }
+    .tl:is([data-effects="full"], [data-playing]):not([data-paused]) #oc-roast:checked ~ .oc-product { transform: none; transition-delay: 0s; }
+    :global(html[data-ambient]) .tl.run[data-effects="full"] #tl-immersive:checked ~ .tl-frame #oc-roast:checked ~ .oc-product .oc-bag { animation: oc-float 6s var(--ease-io) 10; }
+    :global(html[data-ambient]) .tl.run[data-effects="full"] #oc-roast:checked ~ .oc-product .oc-bean { animation: oc-drift 5s var(--ease-io) 12; }
+    :global(html[data-ambient]) .tl.run[data-effects="full"] #oc-roast:checked ~ .oc-product .oc-bean:nth-child(even) { animation-delay: -2s; animation-duration: 7s; animation-iteration-count: 8; }
+    .tl[data-paused] .tl-site *, .tl:not(.run) .tl-site *, .tl:not(.run) .oc-arch::after { animation-play-state: paused !important; }
+    .tl[data-effects="full"] .oc-actions :global(svg), .tl[data-effects="full"] .oc-notes img { transition: transform var(--dur-3) var(--ease-out); }
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .tl-pick label:hover { background: var(--surface-strong); }
+    .tl-bar button:hover { color: var(--cyan); }
+    .oc-actions button:hover { text-decoration: underline; text-underline-offset: 3px; }
+    .tl[data-effects="full"] #tl-signature:checked ~ .tl-frame .oc-actions button:first-child:hover :global(svg) { transform: translateX(4px); }
+    .tl[data-effects="full"] .oc-notes:is(:hover, :focus-visible) img { transform: translateY(-5%) rotate(-4deg) scale(1.05); }
+    .oc-rail label:hover { color: white; text-decoration: underline; text-underline-offset: 4px; }
+  }
+  /* The site's near-zero reduced duration would otherwise briefly transition
+     visibility on every chapter, including those with no declared transition. */
+  :global(html[data-motion="reduced"]) .tl * { transition-property: none !important; }
+  @media (forced-colors: active) {
+    .tl-pick label, .oc-rail label { border: 1px solid ButtonText; }
+    #tl-business:checked ~ .tl-pick [data-for="business"],
+    #tl-signature:checked ~ .tl-pick [data-for="signature"],
+    #tl-immersive:checked ~ .tl-pick [data-for="immersive"],
+    #oc-roast:checked ~ .oc-steps [for="oc-roast"],
+    #oc-bloom:checked ~ .oc-steps [for="oc-bloom"],
+    #oc-pour:checked ~ .oc-steps [for="oc-pour"] { border: 3px solid Highlight; text-decoration: underline; }
+  }
 </style>
 
 <script>
-  // start the Immersive loop only while the drawing is on screen and the tab is visible
-  for (const root of document.querySelectorAll<HTMLElement>("[data-tl]")) {
-    let seen = false;
-    const set = () => root.classList.toggle("run", seen && !document.hidden);
-    new IntersectionObserver(([e]) => { seen = e.isIntersecting; set(); }).observe(root);
-    document.addEventListener("visibilitychange", set);
-  }
+  import { setupCafe } from "../../scripts/ostrel";
+  document.querySelectorAll<HTMLElement>("[data-tl]").forEach(setupCafe);
 </script>

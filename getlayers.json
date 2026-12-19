@@ -209,7 +209,16 @@
   },
   "licensing": "Workbench prompts/specs used as GetLayers intends (build-from-prompt). orbloom MIT. Fonts OFL (Fragment Mono, Instrument Serif), Inter OFL. Studio outputs generated on the owner account.",
   "related": {
-    "halvane-audio demo state": "docs/getlayers/halvane-audio.getlayers.json"
+    "halvane-audio demo state": "docs/getlayers/halvane-audio.getlayers.json",
+    "ostrel": {
+      "placement": "/web-design/#preview",
+      "component": "src/components/levels/ThreeLevels.astro",
+      "reference": "brewns",
+      "compositions": ["artist-hero", "lumora-hero"],
+      "paletteReferences": ["desert-sediment", "crimson-ember", "noir-vermillion"],
+      "scope": "Fictional café only. The switch, controls and captions keep the surrounding Relay style.",
+      "assets": "assets/ostrel/README.md"
+    }
   },
   "notes": "Report and specs outside the repo: D:/Work/Business/Nuxy-Flagship-2026-12/ (getlayers/ holds every tool_look prompt and config)."
 }

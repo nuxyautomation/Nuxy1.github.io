@@ -186,7 +186,7 @@ A second exception, from the owner's website levels brief (2026-11-12), which se
 to show what the higher ones look like: real-time 3D appears in exactly one place, the Halvane Audio concept
 (`/example-sites/halvane-audio/`, a made-up speaker brand labelled as a Nuxy demonstration), as the Immersive
 level's example. Nuxy's own pages stay flat: the level pages, `/web-design/` and `/portfolio/` use the tokens
-below, and the only "deeper" motion on them is the CSS-only three-levels café (ThreeLevels). The 3D is held to the
+below, and the only "deeper" motion on them is the three-levels café (ThreeLevels). The 3D is held to the
 rules under "Halvane 3D" in Motion. "Make everything 3D" stays a don't.
 
 A third exception, and the current one, from the owner's flagship brief (2026-12-01, "NUXY AUTOMATION — DEFINITIVE
@@ -456,10 +456,14 @@ part coming forward), `--dur-4` 520ms (section reveals, the hero's camera move);
   nothing on the site can start it.
 - **Creative Studio demos** (`CreativeGallery.astro`): nothing plays until the visitor presses play, one player at
   a time, each labelled a fictional concept demonstration. The gallery is all three demos or none. `VideoTeasers.astro` shows the same three posters, each with that label, under the home page's four service cards and on `/portfolio/`: plain links to the gallery, lazy-loaded pictures, no video file requested, no price, and nothing at all unless all three demos exist.
-- **The three-levels café** (`ThreeLevels.astro`): one made-up café drawn as a Business, a Signature and an
-  Immersive site, switched by three radio buttons and CSS (works without JavaScript). The Signature and Immersive
-  versions fade their parts in on switching unless motion is reduced; the Immersive loop runs only with
-  `html[data-ambient]`, while the drawing is on screen and the tab is visible (the script sets `.run`).
+- **The three-levels café** (`ThreeLevels.astro` and `src/scripts/ostrel.ts`) keeps the same café, hours, menu and
+  directions across three native radio choices. Business fades in once. Signature reveals the headline, photo and
+  pouch separately, with light parallax and tasting notes. Immersive follows the roast, bloom and pour on normal
+  page scroll, manual selection or one pass of Play story. It never traps scrolling. Fine pointers can turn the
+  pouch through 29 locally rendered views. Ambient movement needs `html[data-ambient]`, stops off screen or in
+  a hidden tab, has a pause control and ends within a minute. Phones get still chapters with optional playback.
+  Light, reduced and script-free views keep manual chapters. None of these fallbacks needs the turn strip.
+  Photo credits and artwork details are in `assets/ostrel/README.md`.
 - **Halvane speaker** (`src/lib/halvane/stage.js`): a prerendered photo, no 3D model (the Three.js speaker, its
   GLB and `scene.ts` were removed on 2026-11-24). On motion tiers 1-2 the walnut speaker turns through 49 orbit
   frames drawn on a 2D canvas (`#product-orbit`), 800 or 520 px by the box's device size; tier 3 (reduced motion,

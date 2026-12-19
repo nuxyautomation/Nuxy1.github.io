@@ -313,6 +313,107 @@ test("the three-levels café switches versions, loops only while on screen, and 
   }
 });
 
+test("Ostrel keeps the same café, replays the fade, reveals the Signature layers and lets a keyboard explore the details", async () => {
+  const tab = await open({ base: site });
+  const { page } = tab;
+  try {
+    await tab.go("/web-design/");
+    await page.locator("[data-tl]").scrollIntoViewIfNeeded();
+    await page.waitForSelector('[data-tl][data-enter="business"]');
+    const heading = await page.locator(".oc-h").textContent();
+    assert.equal(heading.trim().replace(/\s+/g, " "), "Coffee roasted on the corner, every Tuesday.");
+    assert.equal(await page.locator(".tl-cap a:visible").getAttribute("href"), "/business-websites/");
+    await page.click("[data-tl] [data-replay]");
+    const animation = s => page.$eval(s, e => getComputedStyle(e).animationName);
+    assert.match(await animation(".oc-hero"), /oc-fade/);
+    const detail = async id => {
+      await page.focus(`[popovertarget="oc-${id}"]:not([popovertargetaction])`);
+      await page.keyboard.press("Enter");
+      await page.waitForSelector(`#oc-${id}:popover-open`);
+      assert.equal(await page.locator(`#oc-${id} button:focus`).count(), 1);
+      await page.keyboard.press("Escape");
+      assert.equal(await page.isVisible(`#oc-${id}`), false);
+      assert.equal(await page.locator(`[popovertarget="oc-${id}"]:focus`).count(), 1);
+    };
+    await detail("menu");
+    await detail("visit");
+    await page.focus("#tl-business");
+    await page.keyboard.press("ArrowRight");
+    assert.equal(await page.isChecked("#tl-signature"), true);
+    assert.equal(await page.locator(".oc-h").textContent(), heading);
+    assert.equal(await page.locator(".tl-cap a:visible").getAttribute("href"), "/signature-websites/");
+    assert.match(await animation(".oc-notes"), /oc-land/);
+    await page.waitForFunction(() => document.querySelector(".oc-arch img").style.transform);
+    const start = await page.$eval(".oc-arch img", e => e.style.transform);
+    await page.evaluate(() => window.scrollBy({ top: 100, behavior: "instant" }));
+    await page.waitForFunction(before => document.querySelector(".oc-arch img").style.transform !== before, start);
+    await detail("taste");
+    assert.ok(!tab.asked.includes("/images/ostrel/turn.webp"), "Business and Signature never load the orbit");
+    assert.deepEqual([...tab.errors, ...tab.outside], []);
+  } finally {
+    await tab.context.close();
+  }
+});
+
+test("the Immersive café turns on demand, pauses and follows ordinary page scroll or explicit chapters", async () => {
+  const tab = await open({ base: site });
+  const { page } = tab;
+  try {
+    await tab.go("/web-design/");
+    await page.locator("[data-tl]").scrollIntoViewIfNeeded();
+    await page.click('[for="tl-immersive"]');
+    await page.waitForSelector(".oc-bag.has-film");
+    assert.equal(await page.locator(".tl-cap a:visible").getAttribute("href"), "/immersive-websites/");
+    const art = await page.locator(".oc-art").boundingBox();
+    await page.mouse.move(art.x + art.width * .9, art.y + art.height / 2);
+    await page.waitForFunction(() => document.querySelector(".oc-film").style.transform.startsWith("translateX(-96."));
+    await page.click("[data-tl] [data-pause]");
+    assert.equal(await page.$eval(".oc-bag", e => getComputedStyle(e).animationPlayState), "paused");
+    const scroll = () => page.evaluate(() => window.scrollBy({ top: 140, behavior: "instant" }));
+    await scroll();
+    await settle(page);
+    assert.ok(await page.isChecked("#oc-roast"), "scrolling while paused keeps the same step");
+    await page.click("[data-tl] [data-pause]");
+    await scroll();
+    await page.waitForSelector("#oc-bloom:checked", { state: "attached" });
+    await page.click('[for="oc-pour"]');
+    assert.ok(await page.isVisible("#oc-fact-pour"));
+    await page.focus("#oc-pour");
+    await page.keyboard.press("ArrowLeft");
+    assert.ok(await page.isChecked("#oc-bloom"));
+    assert.equal(tab.asked.filter(path => path === "/images/ostrel/turn.webp").length, 1, "load the turn strip only once");
+    assert.deepEqual([...tab.errors, ...tab.outside], []);
+  } finally {
+    await tab.context.close();
+  }
+});
+
+test("the café stays usable without a turn download on phones, with reduced motion, or without scripts", async () => {
+  for (const options of [{ width: 390, hasTouch: true }, { reducedMotion: "reduce" }, { javaScriptEnabled: false }]) {
+    const tab = await open({ base: site, ...options });
+    const { page } = tab;
+    try {
+      await tab.go("/web-design/");
+      await page.click('[for="tl-immersive"]');
+      assert.equal(await page.isVisible("[data-tl] [data-pause]"), false);
+      assert.equal(await page.isVisible("[data-tl] [data-play]"), !!options.hasTouch);
+      if (options.hasTouch) {
+        await page.tap("[data-tl] [data-play]");
+        await page.waitForSelector("[data-tl][data-playing]");
+      }
+      await page.click('[for="oc-bloom"]');
+      assert.ok(await page.isChecked("#oc-bloom"));
+      assert.equal(await page.locator("[data-tl][data-playing]").count(), 0, "a step selection ends playback");
+      await page.click('[for="oc-pour"]');
+      await page.waitForSelector("#oc-fact-pour");
+      assert.ok(!tab.asked.includes("/images/ostrel/turn.webp"));
+      assert.deepEqual([...tab.errors, ...tab.outside], []);
+    } finally {
+      await tab.context.close();
+    }
+  }
+});
+
 test("the portfolio filters examples by level and counts each change", async () => {
   const tab = await open();
   const { page } = tab;
