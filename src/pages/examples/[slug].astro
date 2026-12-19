@@ -9,7 +9,8 @@ import Base from "../../layouts/Base.astro";
 import { crumbs } from "../../lib/crumbs";
 import { noWidow } from "../../lib/no-widow";
 import Icon from "../../components/Icon.astro";
-import { demoSites, listedServices, type DemoSite } from "../../data/demo-sites";
+import { demoQuoteHref, demoSites, listedServices, type DemoSite } from "../../data/demo-sites";
+import ExampleScope from "../../components/demo/ExampleScope.astro";
 import { serviceById, variantById } from "../../data/services";
 import { levelById } from "../../data/tiers";
 
@@ -33,13 +34,11 @@ const store = d.project === "E-commerce store";
 const kindTitle = d.kind.replace(/\b\w/g, (c) => c.toUpperCase());
 const level = levelById[d.tier];
 const steps = { Lower: 1, Moderate: 2, High: 3, Bespoke: 4 }[level.complexity];
-// a Business example keeps the plain website quote; Signature and Immersive examples start that level's conversation
-// (site audit 2026-11-21, finding 1: the Signature candle shop sent its quote to the $1,200 Online shop service, a theme
-// set up in a builder, so the form opened on the wrong price. A store above Business asks for a store at its level.)
 const business = d.tier === "business";
-const cta = business
-  ? { href: store ? "/contact/?service=online-shop" : "/contact/?service=new-website", text: store ? "Get a Free Store Quote" : "Get a Free Website Quote" }
-  : { href: store ? `/contact/?want=shopify&level=${d.tier}` : level.href, text: store ? "Get a Free Store Quote" : level.cta };
+const cta = {
+  href: demoQuoteHref(d),
+  text: store ? "Get a Free Store Quote" : business ? "Get a Free Website Quote" : level.cta,
+};
 // Above Business: what the level price buys, and how it differs from the smaller service on the same subject, in the
 // site's own words for each (data/tiers.ts, /ecommerce/, /websites/).
 // (site audit 2026-11-21, critique round 4: five price figures on the candle shop and no single answer) the level price
@@ -72,6 +71,7 @@ const mini = store && !business ? variantById["mini-store"] : undefined;
         <h1>{d.name}</h1>
         <p class="lead">{d.summary}</p>
         <p class="ex-level"><a class="ex-tier" href={level.page}>{level.name} level<span aria-hidden="true">·</span>{headPrice}</a><span>{built.map((b, i) => <>{i > 0 && " "}<span class="ex-built">{b}</span></>)}</span></p>
+        <ExampleScope demo={d} />
         {smaller && <p class="ex-smaller">Smaller budget? Our <a href={smaller.href}>{smaller.name}</a> is {smaller.price}: {smaller.text}{mini ? <>, or the {mini.name} is {mini.price} for up to 5 products</> : ""}.</p>}
       </div>
     </header>
@@ -114,7 +114,7 @@ const mini = store && !business ? variantById["mini-store"] : undefined;
         <div><dt>Mobile</dt><dd>{d.mobile}</dd></div>
       </dl>
       <div class="case-inc panel">
-        <h3>What a Project Like This Would Include</h3>
+        <h3>{d.examplePages ? "A Sample 4-Page Plan" : "What a Project Like This Would Include"}</h3>
         <ul class="ticks">{d.includes.map((x) => <li><Icon name="check" />{noWidow(x)}</li>)}</ul>
         <p class="note">Your written plan sets the exact pages, features, price and timeline for your own project.</p>
       </div>

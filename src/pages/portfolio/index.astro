@@ -1,6 +1,7 @@
 ---
 import { titleCase } from "../../lib/title-case";
 import Ser from "../../components/Ser.astro";
+import ExampleScope from "../../components/demo/ExampleScope.astro";
 import { noWidow } from "../../lib/no-widow";
 // Portfolio: the example websites and the example store (data/demo-sites.ts), each with its industry, project type,
 // features, the services it shows, a computer-and-phone picture, the viewer (/examples/<slug>/) and the demo itself.
@@ -158,6 +159,7 @@ const count = (n: number, one: string, many: string) => `${["no", "one", "two", 
               <p class="case-kind"><Icon name={d.icon} />{d.kind} · concept demo<a class="case-tier tap" href={levelById[d.tier].page}><span class="case-steps" aria-hidden="true">{[1, 2, 3, 4].map((n) => <i class:list={{ on: n <= steps[levelById[d.tier].complexity] }}></i>)}</span>{levelById[d.tier].name}<span class="case-price">{d.tier === "business" && store ? serviceById["online-shop"].price : levelById[d.tier].price}</span></a></p>
               <h3 id={`${d.slug}-h`}>{d.name}</h3>
               <p class="case-sum">{d.summary}</p>
+              <ExampleScope demo={d} />
               <h4 class="case-h3">Features</h4>
               <ul class="ticks case-ticks">{d.shows.map((s) => <li><Icon name="check" />{s}</li>)}</ul>
               {/* (critique round 15: a phone card carried about six links and buttons) the facts and the optional services

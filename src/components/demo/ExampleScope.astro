@@ -1,0 +1,19 @@
+---
+import type { DemoSite } from "../../data/demo-sites";
+import { serviceById } from "../../data/services";
+
+interface Props { demo: DemoSite }
+const { demo } = Astro.props;
+const price = serviceById["new-website"].price;
+---
+{demo.tier === "business" && demo.examplePages && demo.examplePages > 4 && (
+  <p class="example-scope">
+    <strong>{demo.examplePages}-page example.</strong>{" "}
+    {price} covers up to 4 pages. We quote extra pages and automation separately.
+  </p>
+)}
+
+<style>
+  .example-scope { max-width: 61ch; margin-block: 0.5rem 0; color: var(--body, #c9cdd2); font-size: 0.9375rem; line-height: 1.55; text-wrap: pretty; }
+  .example-scope strong { color: var(--cyan, #8fd8ff); font-weight: 650; }
+</style>

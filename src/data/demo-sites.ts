@@ -19,6 +19,8 @@ export type DemoSite = {
   // The case study (website levels brief, 2026-11-12): which level the concept shows and what a real project like it
   // would involve. Every one of these is a concept project; the pages say so in those words.
   tier: LevelId;
+  /** Show the size of an expanded Business example beside the standard price. */
+  examplePages?: number;
   objective: string;
   direction: string;
   technology: string;
@@ -44,6 +46,7 @@ export const demoSites: DemoSite[] = [
     shows: ["Quote form with job type, yard size and photos", "Seasonal services and a clear service area", "Click-to-call and click-to-text on phones"],
     services: ["new-website", "quotes", "follow-up"],
     tier: "business",
+    examplePages: 6,
     objective: "More quote requests in spring, and fewer calls to answer while the crew is out on jobs.",
     direction: "Deep greens on ivory, big photos of finished yards and plain, friendly words.",
     technology: "For a client: built in their own Squarespace or Wix account, so they can edit it. This demonstration is coded to show the layout.",
@@ -84,6 +87,7 @@ export const demoSites: DemoSite[] = [
     shows: ["Instant price range by home size and extras", "Arrival-window booking that carries the estimate", "Room-by-room checklist for each clean"],
     services: ["new-website", "booking", "invoices"],
     tier: "business",
+    examplePages: 5,
     objective: "Show a fair price range and take a cleaning request in under a minute.",
     direction: "Soft, clean colours, plenty of white space and prices written plainly.",
     technology: "For a client: built in their own Squarespace or Wix account, so they can edit it. This demonstration is coded to show the layout.",
@@ -118,7 +122,7 @@ export const demoSites: DemoSite[] = [
     cta: { label: "Build My Store", href: "/contact/?want=shopify&level=signature" },
   },
   {
-    // The Immersive concept (website levels brief): a made-up speaker brand, its page built with Three.js. Names
+    // The Immersive concept uses product frames and a separate Three.js background. Names
     // "Halvane" and "Lumen One" checked for real audio businesses on 2026-11-12 (none found).
     slug: "halvane-audio",
     name: "Halvane Audio",
@@ -126,7 +130,7 @@ export const demoSites: DemoSite[] = [
     project: "Immersive product launch",
     icon: "speakerHifi",
     summary: "A speaker maker launching its first bookshelf speaker, Lumen One, that needs the launch to be remembered.",
-    shows: ["A speaker you turn by scrolling, hovering or dragging", "Scroll to bring the studio light up while the five parts are named", "Three finishes, with notes on what each part does"],
+    shows: ["Drag the walnut speaker to turn it", "Scroll to see the light reveal five parts", "Compare Walnut, Chalk and Graphite"],
     services: ["email-list", "follow-up"],
     tier: "immersive",
     objective: "Make the launch memorable enough that visitors join the pre-order list before they leave.",
@@ -134,14 +138,22 @@ export const demoSites: DemoSite[] = [
     technology: "Custom-coded: the speaker is prerendered product imagery drawn frame by frame, with Three.js (WebGL) only for the background, all loaded after the page.",
     automation: "Pre-order sign-ups sent to the brand’s email tool, with an instant confirmation to the buyer.",
     performance: "Product frames and the 3D background load after the page; the background lowers its resolution when frames run slow and pauses off screen or in a hidden tab.",
-    mobile: "Drag to turn the speaker; phones get lighter frames, and reduced motion gets still images.",
+    mobile: "On supported phones, drag the walnut speaker to turn it. Slower devices and reduced motion get still images.",
     includes: ["A creative direction and storyboard before the build", "A product sequence made from prerendered imagery, turned by scroll", "A finish selector and annotated parts", "A still, fast version for reduced motion and slower phones"],
-    capabilities: ["A speaker you can turn, made from prerendered frames", "Scroll-driven light-up with the five parts named", "Three finishes with notes on each part", "Still images for slower phones and reduced motion", "Pre-order list with an instant confirmation"],
+    capabilities: ["Drag the walnut speaker to turn it", "Scroll to see five parts in the studio light", "Compare all three finishes in still photos", "Still images for slower phones and reduced motion", "Pre-order list with an instant confirmation"],
     cta: { label: "Plan My Launch", href: "/immersive-websites/" },
   },
 ];
 
 export const demoSiteBySlug = Object.fromEntries(demoSites.map((d) => [d.slug, d]));
+
+/** Carry the same offer from the preview and the demo's own drawer. */
+export function demoQuoteHref(d: DemoSite): string {
+  if (d.project === "E-commerce store") {
+    return d.tier === "business" ? "/contact/?service=online-shop" : `/contact/?want=shopify&level=${d.tier}`;
+  }
+  return `/contact/?level=${d.tier}`;
+}
 
 // The services a demo lists beside its price. A Signature or Immersive demo is the website itself, priced by its level,
 // so it never also lists the Business website ($900) or the Business shop ($1,200): that read as the price of the

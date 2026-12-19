@@ -490,6 +490,36 @@ test("each level page counts one view and its button opens the form with that le
   }
 });
 
+test("closing the demo drawer restores internal navigation and the quote opens on the right level", async () => {
+  const tab = await open({ base: site });
+  const { page } = tab;
+  try {
+    await tab.go("/example-sites/fernway-lawn/");
+    const opener = page.locator(".nx-about");
+    const drawer = page.locator("[data-nuxy-drawer]");
+    await opener.click();
+    await drawer.waitFor({ state: "visible" });
+    await page.keyboard.press("Escape");
+    await page.waitForFunction(() => document.activeElement === document.querySelector(".nx-about"));
+    assert.equal(await page.locator("#demo-navigation").evaluate((style) => style.sheet.disabled), false);
+    await Promise.all([
+      page.waitForURL(/\/fernway-lawn\/services\/$/),
+      page.locator(".fw-nav a[href$='/services/']").click(),
+    ]);
+    await opener.click();
+    await Promise.all([
+      page.waitForURL(/\/contact\/\?level=business$/),
+      drawer.locator(".nx-cta").first().click(),
+    ]);
+    await page.waitForLoadState("load");
+    assert.equal(await page.locator("#f-level").inputValue(), "business");
+    assert.equal(await page.locator("input[name=want]:checked").inputValue(), "new-website");
+    assert.deepEqual([...tab.errors, ...tab.outside], []);
+  } finally {
+    await tab.context.close();
+  }
+});
+
 test("the Immersive page opens the Halvane concept, whose speaker turns through photo frames only when motion is allowed", async () => {
   const tab = await open();
   const { page } = tab;

@@ -6,6 +6,7 @@
 // and Features (the viewer's feature list). Used on the homepage, /websites/, /ecommerce/ and /demos/. The note under the cards is part of the
 // component on purpose: the cards never appear without saying they are made-up businesses.
 import Icon from "./Icon.astro";
+import ExampleScope from "./demo/ExampleScope.astro";
 import { demoSites, shotSrcset } from "../data/demo-sites";
 
 interface Props {
@@ -66,6 +67,7 @@ const phoneSizes = cols === 3 ? "90px" : "(min-width: 720px) 120px, 90px";
         <H class="demo-name">{d.name}</H>
         <p class="demo-project">{d.project}</p>
         <p class="demo-sum">{d.summary}</p>
+        <ExampleScope demo={d} />
         <ul class="demo-built" aria-label="What was built">
           {d.shows.map((s) => <li><Icon name="check" />{s}</li>)}
         </ul>

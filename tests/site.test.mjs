@@ -85,6 +85,39 @@ test("every demo card offers two links, Open the Demo Site (Store for a shop) an
   for (const d of demoSites) assert.match(pages.get(`/examples/${d.slug}/`), /<section id="features"/, `/examples/${d.slug}/ has #features`);
 });
 
+test("demo previews and drawers carry the advertised package, including a Signature shop", () => {
+  for (const d of demoSites) {
+    const store = d.project === "E-commerce store";
+    const href = store && d.tier === "business" ? "/contact/?service=online-shop"
+      : `/contact/?${store ? "want=shopify&" : ""}level=${d.tier}`;
+    const preview = pages.get(`/examples/${d.slug}/`);
+    assert.ok(decode(preview).includes(`href="${href}" data-track="cta_example_quote"`), d.slug);
+    for (const [url, html] of pages) {
+      if (!url.startsWith(`/example-sites/${d.slug}/`)) continue;
+      assert.ok(decode(html).includes(`class="nx-cta" href="${href}" target="_top"`), url);
+    }
+  }
+});
+
+test("expanded Business examples disclose the real page count and the standard page limit", () => {
+  const price = services.find((s) => s.id === "new-website").price;
+  for (const d of demoSites.filter((d) => d.tier === "business" && d.project !== "E-commerce store")) {
+    const routes = [...pages.keys()].filter((url) => url.startsWith(`/example-sites/${d.slug}/`));
+    if (routes.length <= 4 && !d.examplePages) continue;
+    assert.equal(d.examplePages, routes.length, d.slug);
+    for (const url of ["/business-websites/", "/portfolio/", `/examples/${d.slug}/`, ...routes]) {
+      assert.ok(visible(pages.get(url)).includes(`${routes.length}-page example. ${price} covers up to 4 pages.`), url);
+    }
+  }
+});
+
+test("the Halvane offer describes the walnut turn and the five-part lighting sequence", () => {
+  const offer = visible(pages.get("/immersive-websites/"));
+  assert.match(offer, /drag the walnut speaker/i);
+  assert.match(offer, /five parts/i);
+  assert.doesNotMatch(offer, /real-time 3D speaker|take (?:it|the speaker) apart/i);
+});
+
 test("every page has a language, a viewport, one title, one h1 and a description of a useful length", () => {
   for (const [u, html] of pages) {
     assert.match(html, /<html lang="en"/, `${u}: lang`);
@@ -221,7 +254,7 @@ test("every demonstration says it is made up, where a reader sees it", () => {
 test("demo pages opt in to view transitions before any stylesheet, with the inline style allowed by the CSP", () => {
   // In a bundled stylesheet the opt-in was missed on pages whose CSS was not active at Chromium's first style pass,
   // and the transition aborted (fix row 25).
-  const optIn = "<style>@view-transition{navigation:auto}</style>";
+  const optIn = '<style id="demo-navigation">@view-transition{navigation:auto}</style>';
   const hash = "'sha256-" + createHash("sha256").update("@view-transition{navigation:auto}").digest("base64") + "'";
   for (const u of demoUrls) {
     const h = pages.get(u), head = h.slice(0, h.indexOf("</head>"));

@@ -11,7 +11,9 @@
 // with the browser's cross-document view transitions (CSS only, 260 ms, never delaying the next page), switched off
 // under reduced motion. lib/demo/tier.ts sets <html data-tier> for the effects (it runs before any of them).
 import { createHash } from "node:crypto";
-import { demoSiteBySlug } from "../data/demo-sites";
+import { demoQuoteHref, demoSiteBySlug } from "../data/demo-sites";
+import { levelById } from "../data/tiers";
+import ExampleScope from "../components/demo/ExampleScope.astro";
 
 interface Props {
   slug: string;
@@ -26,6 +28,7 @@ interface Props {
 }
 const { slug, description, theme, title, fonts = ["/fonts/inter-var-latin.woff2"], bodyClass } = Astro.props;
 const demo = demoSiteBySlug[slug];
+const quoteHref = demoQuoteHref(demo);
 const fullTitle = `${title ? `${title} | ` : ""}${demo.name} (demonstration) | Nuxy Automation`;
 const about = `/examples/${slug}/`;
 // The view-transition opt-in sits in a tiny inline style at the top of <head>, not in the bundled stylesheet: Chromium
@@ -38,7 +41,7 @@ Astro.csp?.insertStyleHash(`sha256-${createHash("sha256").update(optIn).digest("
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <style is:inline set:html={optIn}></style>
+    <style id="demo-navigation" is:inline set:html={optIn}></style>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
@@ -72,8 +75,8 @@ Astro.csp?.insertStyleHash(`sha256-${createHash("sha256").update(optIn).digest("
           </button>
         </div>
         <h2 id="nx-drawer-title">What this demo shows</h2>
-        <p class="nx-lead"><strong>{demo.name}</strong> is a fictional business. Nuxy Automation built this site to show
-          what a {demo.project.toLowerCase()} can do, working end to end.</p>
+        <p class="nx-lead"><strong>{demo.name}</strong> is a fictional business. Nuxy Automation built this example to show the {levelById[demo.tier].name} website package.</p>
+        <ExampleScope demo={demo} />
         <ul class="nx-caps" role="list">
           {demo.capabilities.map((c) => <li><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="m4.5 10.5 3.5 3.5 7.5-8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" /></svg>{c}</li>)}
         </ul>
@@ -82,8 +85,8 @@ Astro.csp?.insertStyleHash(`sha256-${createHash("sha256").update(optIn).digest("
           <p>No payments, bookings, texts or emails are made. Nothing you type leaves this page, and photos stay in your browser.</p>
         </div>
         <div class="nx-ctas">
-          <a class="nx-cta" href="/contact/" target="_top">Build something like this</a>
-          <a class="nx-cta ghost" href={demo.cta.href} target="_top">{demo.cta.label}</a>
+          <a class="nx-cta" href={quoteHref} target="_top">Build something like this</a>
+          {demo.cta.href !== quoteHref && <a class="nx-cta ghost" href={demo.cta.href} target="_top">{demo.cta.label}</a>}
           <a class="nx-cta ghost" href={about} target="_top">About this example</a>
         </div>
       </div>
@@ -238,6 +241,9 @@ Astro.csp?.insertStyleHash(`sha256-${createHash("sha256").update(optIn).digest("
 
   // The Built by Nuxy drawer. Without JavaScript its openers are plain links to the example's page.
   const drawer = document.querySelector<HTMLDialogElement>("[data-nuxy-drawer]")!;
+  // All drawer links exit the demo. Nuxy's main pages do not opt into the
+  // cross-document transition used between pages of the same demo.
+  const navigation = document.querySelector<HTMLStyleElement>("#demo-navigation")?.sheet;
   let opener: HTMLElement | null = null;
   document.addEventListener("click", (e) => {
     const t = e.target as Element;
@@ -246,11 +252,15 @@ Astro.csp?.insertStyleHash(`sha256-${createHash("sha256").update(optIn).digest("
       e.preventDefault();
       opener = open;
       drawer.showModal();
+      if (navigation) navigation.disabled = true;
       return;
     }
     if (t.closest("[data-nuxy-close]") || t === drawer) drawer.close(); // a click on the backdrop lands on the dialog itself
   });
-  drawer.addEventListener("close", () => opener?.focus());
+  drawer.addEventListener("close", () => {
+    if (navigation) navigation.disabled = false;
+    opener?.focus();
+  });
 
   // The pill steps aside while the page scrolls down, so it never sits on a card or a form field (fix row 22).
   const pill = document.querySelector<HTMLElement>(".nx-pill");
