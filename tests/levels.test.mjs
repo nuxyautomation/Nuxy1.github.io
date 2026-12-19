@@ -355,6 +355,30 @@ test("Ostrel keeps the same café, replays the fade, reveals the Signature layer
   }
 });
 
+test("the café starts the visible headline on a short phone and Replay brings the offscreen photo into view", async () => {
+  const tab = await open({ base: site, width: 320, height: 568, hasTouch: true, isMobile: true });
+  const { page } = tab;
+  try {
+    await tab.go("/web-design/");
+    await page.evaluate(() => document.fonts.ready);
+    const tl = page.locator("[data-tl]");
+    await tl.evaluate(e => window.scrollBy({ top: e.getBoundingClientRect().top - (innerHeight - 345), behavior: "instant" }));
+    const art = page.locator(".oc-art");
+    assert.ok((await art.boundingBox()).y > 568);
+    await page.waitForSelector('[data-tl][data-enter="business"]');
+    const initial = await page.evaluate(() => scrollY);
+    await page.tap('[for="tl-signature"]');
+    await page.waitForSelector('[data-tl][data-enter="signature"]');
+    assert.equal(await page.evaluate(() => scrollY), initial, "choosing a level keeps the page in place");
+    await page.tap("[data-tl] [data-replay]");
+    await page.waitForFunction(() => document.querySelector(".oc-art").getBoundingClientRect().bottom <= innerHeight + 1);
+    assert.match(await page.$eval(".oc-notes", e => getComputedStyle(e).animationName), /oc-land/);
+    assert.deepEqual([...tab.errors, ...tab.outside], []);
+  } finally {
+    await tab.context.close();
+  }
+});
+
 test("the Immersive café turns on demand, pauses and follows ordinary page scroll or explicit chapters", async () => {
   const tab = await open({ base: site });
   const { page } = tab;

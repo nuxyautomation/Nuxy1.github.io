@@ -2,6 +2,7 @@
 // moving tier is on screen, and never capture a wheel, scroll or touch gesture.
 export function setupCafe(root: HTMLElement) {
   const find = <T extends HTMLElement = HTMLElement>(s: string) => root.querySelector<T>(s)!;
+  const hero = find(".oc-hero");
   const art = find(".oc-art");
   const arch = find(".oc-arch img");
   const film = find("[data-turn]");
@@ -15,7 +16,7 @@ export function setupCafe(root: HTMLElement) {
   const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
   const selected = () => find<HTMLInputElement>(".tl-radio:checked").value;
   let mode = selected();
-  let visible = false, paused = false, active = false;
+  let heroVisible = false, artVisible = false, paused = false, active = false;
   let request = 0, anchor = 0, entered = false;
   let timer = 0, decoded = false;
   let strip: HTMLImageElement | undefined;
@@ -124,7 +125,9 @@ export function setupCafe(root: HTMLElement) {
       root.dataset.effects = full ? "full" : "light";
     }
     if (still || (immersive && paused)) delete root.dataset.enter;
-    const onScreen = visible && !document.hidden;
+    // On narrow screens the headline can be fully visible a screenful
+    // before the photograph. Only the story needs the artwork on screen.
+    const onScreen = (immersive ? artVisible : heroVisible) && !document.hidden;
     root.classList.toggle("run", onScreen);
     replay.hidden = still || immersive;
     play.hidden = !full || reduce.matches || !immersive;
@@ -199,7 +202,12 @@ export function setupCafe(root: HTMLElement) {
     advance(0);
   });
   replay.addEventListener("click", () => {
-    // Restart just this comparison, keeping the page and keyboard focus in place.
+    // Keep focus on Replay. If the art is below the fold, bring it into
+    // view on explicit replay only. Switching levels never moves the page.
+    const rect = art.getBoundingClientRect();
+    if (rect.top + rect.height / 2 > innerHeight) {
+      art.scrollIntoView({ block: "nearest", behavior: "instant" });
+    }
     delete root.dataset.enter;
     void art.offsetWidth;
     start();
@@ -222,8 +230,13 @@ export function setupCafe(root: HTMLElement) {
     refresh();
   });
   sync();
-  new IntersectionObserver(([entry]) => {
-    visible = entry.isIntersecting;
+  const observer = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      if (entry.target === hero) heroVisible = entry.isIntersecting;
+      if (entry.target === art) artVisible = entry.isIntersecting;
+    }
     sync();
-  }, { rootMargin: "0px 0px -10% 0px" }).observe(art);
+  }, { rootMargin: "0px 0px -10% 0px" });
+  observer.observe(hero);
+  observer.observe(art);
 }
